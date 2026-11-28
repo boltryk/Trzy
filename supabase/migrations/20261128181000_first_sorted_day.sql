@@ -74,14 +74,13 @@ create policy items_update_own on public.items for update to authenticated
 create policy items_delete_own on public.items for delete to authenticated
   using (user_id = (select auth.uid()));
 
+-- ai_runs jest licznikiem dziennego limitu, więc tylko do dopisywania: bez update i delete
+-- użytkownik nie skasuje ani nie przestawi własnych wierszy, żeby obejść limit (przegląd fazy 1, F1).
+-- Usuwanie danych (S-08) idzie kaskadą z auth.users albo osobną funkcją.
 create policy ai_runs_select_own on public.ai_runs for select to authenticated
   using (user_id = (select auth.uid()));
 create policy ai_runs_insert_own on public.ai_runs for insert to authenticated
   with check (user_id = (select auth.uid()));
-create policy ai_runs_update_own on public.ai_runs for update to authenticated
-  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
-create policy ai_runs_delete_own on public.ai_runs for delete to authenticated
-  using (user_id = (select auth.uid()));
 
 -- Zapis zatwierdzonego planu („Biorę to”): zrzut i wszystkie pozycje razem albo wcale.
 -- security invoker: funkcja działa z uprawnieniami wołającego, więc RLS dalej obowiązuje.
@@ -102,6 +101,11 @@ begin
 
   if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
     raise exception 'create_plan wymaga niepustej tablicy pozycji' using errcode = '22023';
+  end if;
+
+  -- druga linia obrony reguły 1: walidator w kodzie obcina do 3, baza też nie przyjmie więcej (F2)
+  if (select count(*) from jsonb_array_elements(p_items) as e where e ->> 'bucket' = 'today') > 3 then
+    raise exception 'create_plan przyjmuje najwyżej 3 pozycje na dziś' using errcode = '22023';
   end if;
 
   insert into public.dumps (user_id, content)
