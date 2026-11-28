@@ -286,7 +286,7 @@ Brak; nowe pliki i jedna nowa zależność deweloperska.
 
 - [ ] 2.1 W PR job `ci` jest zielony i zawiera krok `npm test`
 - [ ] 2.2 Job `smoke` jest zielony
-- [ ] 2.3 Linting i formatowanie przechodzą na zmienionych plikach: `npm run lint`
+- [x] 2.3 Linting i formatowanie przechodzą na zmienionych plikach: `npm run lint`
 
 #### Manual
 
