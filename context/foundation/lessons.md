@@ -29,3 +29,10 @@
 - **Problem**: Po wdrożeniu `SUPABASE_URL` zawierał `/rest/v1`, więc logowanie szło pod `/rest/v1/auth/v1/otp` (404 w logach Auth). Baner „Supabase nie jest skonfigurowany” zniknął, bo sprawdzał tylko, czy zmienna istnieje, a nie czy działa.
 - **Rule**: Po każdym wdrożeniu lub zmianie sekretu wykonaj jedno prawdziwe zapytanie przez całą ścieżkę (np. wysłanie magic linku) i sprawdź wynik w logach. Obecność zmiennej, zielony build ani brak banera nie są dowodem działania.
 - **Applies to**: plan, implement, impl-review
+
+## Sprawdź gałąź i HEAD, zanim użyjesz stanu repo
+
+- **Context**: Start każdej sesji agenta, zanim przeczyta handoff, plan, Progress albo cokolwiek z repo.
+- **Problem**: Nowa sesja przeczytała pliki z niewłaściwej gałęzi (stary handoff), choć widziała w CI najnowszy commit PR, i chciała „poprawić” aktualny handoff nieaktualną treścią.
+- **Rule**: Zanim użyjesz stanu repo, porównaj `git branch --show-current` z gałęzią wskazaną w handoffie, a lokalny HEAD z najnowszym commitem PR. Jeśli coś się nie zgadza, zatrzymaj się i zapytaj autora, zanim cokolwiek zaraportujesz lub zmienisz.
+- **Applies to**: all

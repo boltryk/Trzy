@@ -1,8 +1,17 @@
 ---
-import Welcome from "@/components/Welcome.astro";
+import DumpFlow from "@/components/dump/DumpFlow";
+import Topbar from "@/components/Topbar.astro";
 import Layout from "@/layouts/Layout.astro";
 ---
 
 <Layout>
-  <Welcome />
+  <main class="bg-cosmic min-h-screen p-4 text-white">
+    <div class="mx-auto max-w-xl">
+      <Topbar />
+      <h1 id="dump-heading" class="mb-4 text-2xl font-semibold">
+        Co masz teraz w głowie?
+      </h1>
+      <DumpFlow client:load />
+    </div>
+  </main>
 </Layout>

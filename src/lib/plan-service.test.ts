@@ -1,0 +1,228 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { MockProvider, SAMPLE_DUMP, type MockScenario } from "./ai/mock-provider";
+import {
+  DAILY_LIMIT,
+  MESSAGES,
+  runPlan,
+  runProposal,
+  StoreError,
+  type AiRun,
+  type PlanItem,
+  type PlanStore,
+} from "./plan-service";
+
+// 10:00 w Warszawie, 28.11.2026: REPORT z MockProvider (termin 29.11) jest „na jutro”.
+const NOW = () => new Date("2026-11-28T09:00:00Z");
+const TODAY = "2026-11-28";
+
+class FakeStore implements PlanStore {
+  runs: AiRun[] = [];
+  plans: { content: string; day: string; items: PlanItem[] }[] = [];
+  runsBefore = 0;
+  failCount = false;
+  failRecord = false;
+  failCreate = false;
+  titles: string[] = [];
+
+  countRunsOn(day: string) {
+    if (this.failCount) return Promise.reject(new StoreError("PGRST301"));
+    return Promise.resolve(this.runsBefore + this.runs.filter((r) => r.day_key === day).length);
+  }
+  laterTitles() {
+    return Promise.resolve(this.titles);
+  }
+  recordRun(run: AiRun) {
+    if (this.failRecord) return Promise.reject(new StoreError("42501"));
+    this.runs.push(run);
+    return Promise.resolve();
+  }
+  createPlan(content: string, day: string, items: PlanItem[]) {
+    if (this.failCreate) return Promise.reject(new StoreError("22023"));
+    this.plans.push({ content, day, items });
+    return Promise.resolve();
+  }
+}
+
+const deps = (store: PlanStore, scenario: MockScenario = "valid") => ({
+  store,
+  provider: new MockProvider(scenario),
+  providerName: "mock",
+  model: null,
+  now: NOW,
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("runProposal", () => {
+  it("200: propozycja z walidatora, jeden wiersz ai_runs bez treści", async () => {
+    const store = new FakeStore();
+    const result = await runProposal({ dumpText: SAMPLE_DUMP }, deps(store));
+
+    expect(result.status).toBe(200);
+    expect(result.body).toMatchObject({ rejected: 0 });
+    expect(result.body.today).toHaveLength(3);
+    expect(store.runs).toEqual([
+      {
+        day_key: TODAY,
+        provider: "mock",
+        model: null,
+        latency_ms: expect.any(Number) as number,
+        outcome: "ok",
+        rejected_count: 0,
+      },
+    ]);
+    expect(JSON.stringify(store.runs)).not.toContain("Sadika");
+    expect(store.plans).toHaveLength(0); // nic nie zapisane przed „Biorę to” (reguła 3)
+  });
+
+  it.each([
+    ["pusty", { dumpText: "   " }],
+    ["za długi", { dumpText: "a".repeat(5001) }],
+    ["brak pola", {}],
+  ])("400 przy złym zrzucie (%s), bez wołania modelu", async (_name, body) => {
+    const store = new FakeStore();
+    expect(await runProposal(body, deps(store))).toEqual({ status: 400, body: { error: MESSAGES.badDump } });
+    expect(store.runs).toHaveLength(0);
+  });
+
+  it(`429 po ${String(DAILY_LIMIT)} uporządkowaniach dziś, bez wołania modelu`, async () => {
+    const store = new FakeStore();
+    store.runsBefore = DAILY_LIMIT;
+    const propose = vi.spyOn(MockProvider.prototype, "propose");
+    expect(await runProposal({ dumpText: SAMPLE_DUMP }, deps(store))).toEqual({
+      status: 429,
+      body: { error: MESSAGES.limit },
+    });
+    expect(propose).not.toHaveBeenCalled();
+  });
+
+  it("dwudzieste uporządkowanie jeszcze przechodzi", async () => {
+    const store = new FakeStore();
+    store.runsBefore = DAILY_LIMIT - 1;
+    expect((await runProposal({ dumpText: SAMPLE_DUMP }, deps(store))).status).toBe(200);
+  });
+
+  it.each([
+    ["timeout", 503, "error"],
+    ["unavailable", 503, "error"],
+    ["malformed", 502, "rejected"],
+  ] as const)("%s → %i, ai_runs outcome %s", async (scenario, status, outcome) => {
+    const store = new FakeStore();
+    const result = await runProposal({ dumpText: SAMPLE_DUMP }, deps(store, scenario));
+    expect(result.status).toBe(status);
+    expect(store.runs[0]?.outcome).toBe(outcome);
+  });
+
+  it("pozycja bez pokrycia: 200 i rejected_count w ai_runs", async () => {
+    const store = new FakeStore();
+    const result = await runProposal({ dumpText: SAMPLE_DUMP }, deps(store, "ungrounded-item"));
+    expect(result.body).toMatchObject({ rejected: 1 });
+    expect(store.runs[0]).toMatchObject({ outcome: "ok", rejected_count: 1 });
+  });
+
+  it("licznik niedostępny → 503 (fail closed), log samego kodu", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const store = new FakeStore();
+    store.failCount = true;
+    expect((await runProposal({ dumpText: SAMPLE_DUMP }, deps(store))).status).toBe(503);
+    expect(warn).toHaveBeenCalledWith("plan.count_runs.failed", { code: "PGRST301" });
+  });
+
+  it("nieoczekiwany błąd → 500, wiersz ai_runs z outcome error, w logu sama nazwa błędu (F3)", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    vi.spyOn(MockProvider.prototype, "propose").mockRejectedValue(new TypeError(`zepsute: ${SAMPLE_DUMP}`));
+    const store = new FakeStore();
+
+    expect(await runProposal({ dumpText: SAMPLE_DUMP }, deps(store))).toEqual({
+      status: 500,
+      body: { error: MESSAGES.failed },
+    });
+    expect(store.runs[0]?.outcome).toBe("error");
+    expect(warn).toHaveBeenCalledWith("plan.proposal.failed", { name: "TypeError" });
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("Sadika");
+  });
+
+  it("nieudany zapis ai_runs nie zabiera użytkownikowi propozycji", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const store = new FakeStore();
+    store.failRecord = true;
+    expect((await runProposal({ dumpText: SAMPLE_DUMP }, deps(store))).status).toBe(200);
+  });
+
+  it("tytuły z „Później” trafiają do dostawcy", async () => {
+    const store = new FakeStore();
+    store.titles = ["Umówić dentystę"];
+    const propose = vi.spyOn(MockProvider.prototype, "propose");
+    await runProposal({ dumpText: SAMPLE_DUMP }, deps(store));
+    expect(propose).toHaveBeenCalledWith({ dumpText: SAMPLE_DUMP, laterTitles: ["Umówić dentystę"] });
+  });
+});
+
+describe("runPlan", () => {
+  async function proposalItems() {
+    const result = await runProposal({ dumpText: SAMPLE_DUMP }, deps(new FakeStore()));
+    const body = result.body as { today: unknown[]; later: unknown[] };
+    return [...body.today, ...body.later];
+  }
+
+  it("200: zapis zrzutu i pozycji z position w każdej liście, przekierowanie do /dzisiaj", async () => {
+    const store = new FakeStore();
+    const result = await runPlan({ dumpText: SAMPLE_DUMP, items: await proposalItems() }, { store, now: NOW });
+
+    expect(result).toEqual({ status: 200, body: { redirect: "/dzisiaj" } });
+    expect(store.plans).toHaveLength(1);
+    const plan = store.plans[0];
+    expect(plan.day).toBe(TODAY);
+    expect(plan.items.filter((i) => i.bucket === "today").map((i) => i.position)).toEqual([0, 1, 2]);
+    expect(plan.items.filter((i) => i.bucket === "later").map((i) => i.position)).toEqual([0, 1]);
+  });
+
+  it("podmienione dane z przeglądarki: 5 pozycji na dziś → zapisane najwyżej 3", async () => {
+    const store = new FakeStore();
+    const forged = (await proposalItems()).map((i) => ({ ...(i as object), bucket: "today" }));
+    await runPlan({ dumpText: SAMPLE_DUMP, items: forged }, { store, now: NOW });
+    expect(store.plans[0]?.items.filter((i) => i.bucket === "today")).toHaveLength(3);
+  });
+
+  it("pozycja spoza zrzutu dopisana w przeglądarce nie trafia do bazy", async () => {
+    const store = new FakeStore();
+    const forged = [
+      ...(await proposalItems()),
+      {
+        title: "Wymysł",
+        next_action: "x",
+        source_text: "Tego nie było.",
+        bucket: "today",
+        is_hard: false,
+        due_date: null,
+      },
+    ];
+    await runPlan({ dumpText: SAMPLE_DUMP, items: forged }, { store, now: NOW });
+    expect(store.plans[0]?.items.map((i) => i.title)).not.toContain("Wymysł");
+  });
+
+  it("422, gdy po walidacji nic nie zostaje", async () => {
+    const store = new FakeStore();
+    const result = await runPlan({ dumpText: "Coś innego.", items: await proposalItems() }, { store, now: NOW });
+    expect(result).toEqual({ status: 422, body: { error: MESSAGES.nothingToSave } });
+    expect(store.plans).toHaveLength(0);
+  });
+
+  it("400 przy złym kształcie żądania", async () => {
+    expect((await runPlan({ dumpText: SAMPLE_DUMP, items: "x" }, { store: new FakeStore(), now: NOW })).status).toBe(
+      400,
+    );
+  });
+
+  it("błąd bazy → 500, log samego kodu", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const store = new FakeStore();
+    store.failCreate = true;
+    const result = await runPlan({ dumpText: SAMPLE_DUMP, items: await proposalItems() }, { store, now: NOW });
+    expect(result.status).toBe(500);
+    expect(warn).toHaveBeenCalledWith("plan.create.failed", { code: "22023" });
+  });
+});

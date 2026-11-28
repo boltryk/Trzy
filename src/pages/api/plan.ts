@@ -1,0 +1,14 @@
+import type { APIRoute } from "astro";
+
+import { handleJson } from "@/lib/api-request";
+import { runPlan } from "@/lib/plan-service";
+import { supabaseStore } from "@/lib/plan-store";
+
+const MESSAGES = {
+  signIn: "Zaloguj się, żeby zapisać plan.",
+  unavailable: "Zapisywanie planu jest chwilowo niedostępne. Spróbuj za chwilę.",
+};
+
+// „Biorę to”: POST { dumpText, items } → ponowna walidacja → create_plan → { redirect: "/dzisiaj" }.
+export const POST: APIRoute = (context) =>
+  handleJson(context, MESSAGES, (body, db, userId) => runPlan(body, { store: supabaseStore(db, userId) }));
