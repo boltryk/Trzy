@@ -418,8 +418,8 @@ Pierwsza migracja projektu; produkcyjny Supabase dostaje ją przez `npx supabase
 
 #### Manual
 
-- [ ] 4.5 Autor na telefonie: `/` po zalogowaniu pokazuje pole, „Uporządkuj” z `AI_PROVIDER=mock` lokalnie (albo na podglądzie) pokazuje propozycję, „Biorę to” prowadzi do `/dzisiaj`
-- [ ] 4.6 Autor potwierdza, że ekrany nie mają liczników, czerwonych znaczników ani angielskich napisów startera
+- [ ] 4.5 Autor na telefonie: `/` po zalogowaniu pokazuje pole, „Uporządkuj” z `AI_PROVIDER=mock` lokalnie (albo na podglądzie) pokazuje propozycję, „Biorę to” prowadzi do `/dzisiaj` — przeniesione do 5.5 (decyzja autora 28.11: brak Dockera lokalnie; ekran `/` sprawdzony na zrzutach z prawdziwego komponentu, ścieżka API i `/dzisiaj` w smoke)
+- [x] 4.6 Autor potwierdza, że ekrany nie mają liczników, czerwonych znaczników ani angielskich napisów startera — a39dbb6
 
 ### Phase 5: E2E i produkcja
 
