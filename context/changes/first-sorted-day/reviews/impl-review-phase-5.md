@@ -43,7 +43,7 @@ Zgodność z planem: krok 1 (smoke) — izolacja użytkownika B z osobnym słoik
   - Tradeoff: Przy pierwszym testerze ta sama kolejność może kosztować błędy 500.
   - Confidence: MED.
   - Blind spot: Kolejne wycinki (S-07) też będą miały migracje.
-- **Decision**: PENDING
+- **Decision**: ACCEPTED-AS-RULE: Przegląd w porcjach przed merge'em PR-a wdrażającego kod (autor potwierdził: migracja była przed merge'em; pominięty był tylko przegląd)
 
 ### F2 — `.env.example` twierdzi coś, czego nie sprawdzono
 
@@ -54,3 +54,10 @@ Zgodność z planem: krok 1 (smoke) — izolacja użytkownika B z osobnym słoik
 - **Detail**: Komentarz mówi „Pusta wartość nie przejdzie walidacji enum”. Build z `AI_PROVIDER=` przeszedł, a walidacji sekretów w czasie działania nie sprawdzono — zdanie jest przypuszczeniem zapisanym jako fakt.
 - **Fix**: Zmienić na „Pusta wartość może nie przejść walidacji enum — zostaw linię zakomentowaną”.
 - **Decision**: FIXED — komentarz złagodzony („może nie przejść … zostaw linię zakomentowaną”)
+
+## Triage
+
+| Decyzja | Ustalenia                                     |
+| ------- | --------------------------------------------- |
+| Rule    | F1 — lekcja w `context/foundation/lessons.md` |
+| Fixed   | F2                                            |

@@ -9,7 +9,7 @@ Certyfikacja 6.12.2026 (decyzja D13), zostało 8 dni (stan na 28.11, ok. 23:30).
 | Wymaganie                      | Stan                                                                                                                        |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | Kontrola dostępu               | ✅ magic link (FR-001), PR #8, #9; RLS na danych, izolacja drugiego użytkownika w smoke                                     |
-| Dokumenty kontekstowe          | ✅ `prd.md`, `tech-stack.md`, `infrastructure.md`, `roadmap.md`, `lessons.md` (5 lekcji), `AGENTS.md`                       |
+| Dokumenty kontekstowe          | ✅ `prd.md`, `tech-stack.md`, `infrastructure.md`, `roadmap.md`, `lessons.md` (6 lekcji), `AGENTS.md`                       |
 | Test z perspektywy użytkownika | ✅ `scripts/smoke.mjs` (24 kroki: logowanie, zrzut → propozycja → plan → `/dzisiaj`, użytkownik B) i `npm test` (81) w CI   |
 | Publiczny URL                  | ✅ https://trzy.lukasz-boltryk.workers.dev, auto-deploy po merge'u do `main`                                                |
 | **CRUD sensowny dla domeny**   | 🟡 Create i Read (zrzut, plan, `/dzisiaj`) działają na produkcji (S-01); Update/Delete przychodzą z S-07 (historia zrzutów) |
