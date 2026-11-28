@@ -135,7 +135,7 @@ const steps = [
   ["proposal returns 3 items for today", () => requestProposal(), { status: 200 }],
   ["plan is saved", () => savePlan(), { status: 200 }],
   ["second plan the same day is saved", () => savePlan(), { status: 200 }],
-  ["today shows 3 items of the latest plan", () => todayShowsLatestPlan(), { status: 200 }],
+  ["today shows 3 items, not 6 after two plans", () => todayShowsLatestPlan(), { status: 200 }],
   [
     "used link is rejected",
     () => request("/api/auth/confirm", { method: "POST", form: confirmForm() }),

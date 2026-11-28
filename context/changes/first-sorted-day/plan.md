@@ -272,6 +272,13 @@ Pierwszy ekran z polem zrzutu i propozycją, widok „Dzisiaj”, ochrona tras, 
 - Autor na telefonie: `/` po zalogowaniu pokazuje pole, „Uporządkuj” z `AI_PROVIDER=mock` lokalnie (albo na podglądzie) pokazuje propozycję, „Biorę to” prowadzi do `/dzisiaj`
 - Autor potwierdza, że ekrany nie mają liczników, czerwonych znaczników ani angielskich napisów startera
 
+#### Aneks: zrobione dodatkowo w fazie 4 (F4 z przeglądu fazy 4)
+
+- `src/components/Topbar.astro`: nawigacja po polsku („Nowy zrzut”, „Dzisiaj”, „Wyloguj”), bez e-maila użytkownika; poprzednia wersja linkowała do usuniętego `/dashboard`.
+- `scripts/smoke.mjs` i `ci.yml`: smoke API z F1 przeglądu fazy 3 (`AI_PROVIDER=mock`, `POST /api/proposal`, `POST /api/plan`) oraz kroki „today redirects anonymous user”, „signin page renders”, „today renders for signed-in user” i „today shows 3 items, not 6 after two plans” (wyprzedza część kroku 1 fazy 5).
+- `src/lib/today-plan.ts` z testami: `/dzisiaj` pokazuje tylko najnowszy plan dnia (decyzja autora, wariant A; luka w bazie w `follow-ups/review-fixes.md`).
+- Kryterium 4.5 przeniesione do 5.5 (brak Dockera u autora); ekran `/` sprawdzony na zrzutach ekranu.
+
 **Implementation Note**: After completing this phase and all automated verification passes, pause here for manual confirmation from the human that the manual testing was successful before proceeding to the next phase.
 
 ---
@@ -287,6 +294,8 @@ Test z perspektywy użytkownika w CI na `MockProvider` i włączenie prawdziwego
 #### 1. Smoke
 
 **File**: `scripts/smoke.mjs`, `.github/workflows/ci.yml`
+
+**Already done in phase 4**: kroki zrzut → propozycja → plan → `/dzisiaj` z tytułami (aneks fazy 4); w fazie 5 zostaje izolacja użytkownika B.
 
 **Intent**: Nowe kroki smoke (istniejące poprawia faza 4): po logowaniu `/` → `POST /api/proposal` z `SAMPLE_DUMP` → `POST /api/plan` → `/dzisiaj` zawiera tytuły pozycji; potem drugi użytkownik B loguje się i jego `/dzisiaj` nie zawiera tytułów użytkownika A (FR-002, przegląd planu F3).
 
