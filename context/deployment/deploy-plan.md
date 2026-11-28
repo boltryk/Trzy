@@ -56,15 +56,15 @@ To wdrożenie Workera (`wrangler deploy`), nie Pages; te komendy w Cloudflare ni
 
 ### D. Weryfikacja na produkcji (po sekretach i konfiguracji Supabase)
 
-- [ ] `curl` na `/`, `/auth/signin`, `/auth/check-email`: 200; `/dashboard` bez sesji: 302 do `/auth/signin`.
+- [x] `curl` na `/`, `/auth/signin`, `/auth/check-email`: 200; `/dashboard` bez sesji: 302 do `/auth/signin`.
 - [x] Logowanie end-to-end przez użytkownika: wpisuje swój e-mail na `/auth/signin`, dostaje mail, „Otwórz Trzy” → „Tak, wchodzę” → zalogowany. To jedyny test z prawdziwą skrzynką.
-- [ ] `npx wrangler tail trzy` podczas logowania: w logach nie ma e-maili ani treści (reguła 6).
+- [x] `npx wrangler tail trzy` podczas logowania: w logach nie ma e-maili ani treści (reguła 6). Uwaga: Cloudflare loguje pełny adres żądania, więc `token_hash` z linku jest w logu (dziennik 2026-11-28).
 - [ ] `npx wrangler deployments list`: widać wersję do ewentualnego `npx wrangler rollback`.
 
 ### E. Automatyczne wdrażanie
 
-- [ ] PR `feat/deploy` → CI zielone (job `deploy` na PR się nie uruchamia) → merge.
-- [ ] Po merge'u job `deploy` na `main` wdraża sam; sprawdzić jego log i ponowić krok D (bez maila).
+- [x] PR `feat/deploy` → CI zielone (job `deploy` na PR się nie uruchamia) → merge.
+- [x] Po merge'u job `deploy` na `main` wdraża sam; sprawdzić jego log i ponowić krok D (bez maila).
 
 ## Ryzyka do pilnowania
 
@@ -84,3 +84,4 @@ Własna domena, środowisko podglądów dla PR, cron (poranny mail), własny SMT
 - 2026-11-24: Supabase blokuje edycję szablonów maili bez własnego SMTP, a domyślny szablon zużywa kod przy otwarciu linku (sprzeczne z D16). Podpięty SMTP Gmaila (hasło aplikacji, `smtp.gmail.com:465`, nadawca „Trzy”); szablon z `supabase/templates/magic_link.html` w „Magic Link” i „Confirm signup”. Przy własnej domenie: przejście na Resend (tylko ustawienia Supabase).
 - 2026-11-24: pierwsze logowanie nie działało: `SUPABASE_URL` zawierał `/rest/v1`, więc zapytania szły pod `/rest/v1/auth/v1/otp` (404 w logach Auth). Poprawne: sam adres projektu `https://<ref>.supabase.co`. Baner „nie skonfigurowany” zniknął mimo złej wartości, bo sprawdza tylko obecność zmiennej.
 - 2026-11-24: logowanie magic linkiem na produkcji działa end-to-end (mail z Gmaila, „Otwórz Trzy” → „Tak, wchodzę” → zalogowany). Token API Cloudflare zrotowany; nowa wartość w sekretach GitHuba.
+- 2026-11-28: job `deploy` na `main` wdraża sam (przebiegi po #13–#17 w Actions); krok D powtórzony `curl`-em. Test logu z #15 przez `wrangler tail trzy` u autora: zużyty link → „Tak, wchodzę” → `(warn) auth.confirm.failed { code: 'otp_expired', status: 403 }`, przekierowanie na `/auth/signin` z komunikatem; w naszym logu bez e-maila i tokenu. Znalezisko: Cloudflare sam loguje adres żądania z parametrami, więc `GET /auth/confirm?token_hash=…` zapisuje jednorazowy kod, zanim człowiek go użyje (D16). Ryzyko w `handoff.md`. Pułapka na Windows: PowerShell z zablokowanym Execution Policy nie uruchamia `npx`; obejście `npx.cmd wrangler@4.156.0 tail trzy`. Nie sprawdzone: `npx wrangler deployments list`.
