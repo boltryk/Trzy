@@ -9,6 +9,12 @@ const unconfigured: AIProvider = {
   propose: () => Promise.reject(new AIProviderError("unavailable", "AI provider not configured")),
 };
 
+/** Nazwa dostawcy i model do metadanych w ai_runs (bez treści). */
+export function describeProvider(): { providerName: string; model: string | null } {
+  if (AI_PROVIDER === "mock") return { providerName: "mock", model: null };
+  return { providerName: "openrouter", model: OPENROUTER_MODEL ?? null };
+}
+
 /** Dostawca propozycji dla endpointów, wybrany z konfiguracji (`AI_PROVIDER`). */
 export function getProvider(): AIProvider {
   if (AI_PROVIDER === "mock") return new MockProvider("valid");
