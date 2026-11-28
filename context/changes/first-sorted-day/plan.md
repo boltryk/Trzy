@@ -397,14 +397,14 @@ Pierwsza migracja projektu; produkcyjny Supabase dostaje ją przez `npx supabase
 
 #### Automated
 
-- [x] 3.1 Testy przechodzą: `npm test`
-- [x] 3.2 Linting przechodzi: `npm run lint`
-- [x] 3.3 Sprawdzanie typów przechodzi: `npx astro check`
-- [x] 3.4 Build przechodzi: `npm run build`
+- [x] 3.1 Testy przechodzą: `npm test` — 125f684
+- [x] 3.2 Linting przechodzi: `npm run lint` — 125f684
+- [x] 3.3 Sprawdzanie typów przechodzi: `npx astro check` — 125f684
+- [x] 3.4 Build przechodzi: `npm run build` — 125f684
 
 #### Manual
 
-- [ ] 3.5 Autor przegląda oba endpointy i potwierdza, że żaden nie loguje treści zrzutu ani propozycji
+- [x] 3.5 Autor przegląda oba endpointy i potwierdza, że żaden nie loguje treści zrzutu ani propozycji — 125f684
 
 ### Phase 4: Ekrany
 
