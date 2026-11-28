@@ -296,11 +296,11 @@ Brak; nowe pliki i jedna nowa zależność deweloperska.
 
 #### Automated
 
-- [ ] 3.1 Po commicie z czerwonym testem job `ci` w PR jest czerwony, a krokiem, który padł, jest `npm test`
-- [ ] 3.2 Po revercie job `ci` i `smoke` w PR są zielone
-- [ ] 3.3 Revert przywraca kod do stanu z fazy 2: `git diff <sha-fazy-2> HEAD -- src/` jest pusty
+- [x] 3.1 Po commicie z czerwonym testem job `ci` w PR jest czerwony, a krokiem, który padł, jest `npm test`
+- [x] 3.2 Po revercie job `ci` i `smoke` w PR są zielone
+- [x] 3.3 Revert przywraca kod do stanu z fazy 2: `git diff <sha-fazy-2> HEAD -- src/` jest pusty
 
 #### Manual
 
-- [ ] 3.4 Autor ogląda czerwony przebieg w zakładce Checks i potwierdza, że padł krok `npm test`
-- [ ] 3.5 Autor potwierdza, że rozumie, dlaczego ogniwo `ci` → `deploy` dowodzi konfiguracja, a nie przebieg
+- [x] 3.4 Autor ogląda czerwony przebieg w zakładce Checks i potwierdza, że padł krok `npm test`
+- [x] 3.5 Autor potwierdza, że rozumie, dlaczego ogniwo `ci` → `deploy` dowodzi konfiguracja, a nie przebieg
