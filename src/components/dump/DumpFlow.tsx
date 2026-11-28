@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { ProposalItem } from "@/lib/proposal";
 
@@ -59,6 +59,18 @@ export default function DumpFlow() {
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const [proposal, setProposal] = useState<Proposal | null>(null);
+
+  // Po „Wstecz” z /dzisiaj przeglądarka może przywrócić stronę z pamięci (bfcache) ze stanem „saving”;
+  // bez tego przyciski zostałyby wyłączone do przeładowania (F3 z przeglądu fazy 4).
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setStatus("idle");
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, []);
 
   async function sort() {
     setStatus("sorting");
