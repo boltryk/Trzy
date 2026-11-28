@@ -44,7 +44,7 @@ function ItemCard({ item }: { item: ProposalItem }) {
   return (
     <li className="rounded-xl border border-white/10 bg-white/5 p-4">
       <p className="font-medium">{item.title}</p>
-      <p className="mt-1 text-sm text-blue-100/80">Pierwszy krok: {item.next_action}</p>
+      <p className="mt-1 text-sm text-blue-100">Pierwszy krok: {item.next_action}</p>
       {item.is_hard && item.due_date ? (
         <p className="mt-2 inline-block rounded-md bg-white/10 px-2 py-0.5 text-xs text-blue-100">
           Termin: {formatDue(item.due_date)}
