@@ -37,7 +37,7 @@ Zalogowany użytkownik na `/` wkleja zrzut, dostaje do 3 rzeczy na dziś z pierw
 - `dayKey`, walidator, `OpenRouterProvider`, prompt, wybór dostawcy, testy jednostkowe
 - `POST /api/proposal`, `POST /api/plan`
 - ekrany `/` i `/dzisiaj`, ochrona tras, polski layout
-- smoke e2e w CI, sekrety OpenRoutera i test na produkcji
+- smoke e2e w CI (z testem izolacji dwóch użytkowników), aktualizacja `AGENTS.md`, migracja produkcyjna przed merge'em, sekrety OpenRoutera i test na produkcji
 
 **Out of scope:**
 
@@ -51,15 +51,15 @@ Wyspa React na `/` wysyła zrzut do `POST /api/proposal` → limit dzienny (`ai_
 
 ## Phases at a Glance
 
-| Phase                | What it delivers                         | Key risk                                             |
-| -------------------- | ---------------------------------------- | ---------------------------------------------------- |
-| 1. Dane              | 3 tabele z RLS, `create_plan`            | błąd w RLS widoczny dopiero przy dwóch użytkownikach |
-| 2. Logika propozycji | walidator reguł, OpenRouter, testy       | prompt i schemat niezgodne z tym, co zwraca model    |
-| 3. API               | uporządkowanie i zatwierdzenie           | limit dzienny i mapowanie błędów                     |
-| 4. Ekrany            | `/` i `/dzisiaj` po polsku, jedną ręką   | middleware na `/` przechwytujący trasy logowania     |
-| 5. E2E i produkcja   | smoke w CI, prawdziwy model na produkcji | wybór modelu z ZDR i `json_schema`                   |
+| Phase                | What it delivers                                                    | Key risk                                             |
+| -------------------- | ------------------------------------------------------------------- | ---------------------------------------------------- |
+| 1. Dane              | 3 tabele z RLS, `create_plan`                                       | błąd w RLS widoczny dopiero przy dwóch użytkownikach |
+| 2. Logika propozycji | walidator reguł, OpenRouter, testy                                  | prompt i schemat niezgodne z tym, co zwraca model    |
+| 3. API               | uporządkowanie i zatwierdzenie                                      | limit dzienny i mapowanie błędów                     |
+| 4. Ekrany            | `/` i `/dzisiaj` po polsku, jedną ręką, smoke po zmianie tras       | middleware na `/` przechwytujący trasy logowania     |
+| 5. E2E i produkcja   | smoke z RLS A/B, migracja i sekrety przed merge'em, prawdziwy model | wybór modelu z ZDR i `json_schema`                   |
 
-**Prerequisites:** F-01 w `main` (jest); klucz OpenRouter i potwierdzony model przed fazą 5; migracja na produkcyjnym Supabase przed testem 5.5.
+**Prerequisites:** F-01 w `main` (jest); klucz OpenRouter i potwierdzony model przed fazą 5; migracja na produkcyjnym Supabase przed merge'em PR (merge od razu wdraża kod).
 **Estimated effort:** ~2–3 sesje w 5 fazach.
 
 ## Open Risks & Assumptions

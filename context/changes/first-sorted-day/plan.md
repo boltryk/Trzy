@@ -249,6 +249,14 @@ Pierwszy ekran z polem zrzutu i propozycją, widok „Dzisiaj”, ochrona tras, 
 
 **Contract**: `PROTECTED_ROUTES = ["/", "/dzisiaj"]` z dopasowaniem dokładnym dla `/` (nie przechwytuje `/auth/*` ani `/api/auth/*`); `lang="pl"`, domyślny tytuł „Trzy”; przekierowanie po zalogowaniu (`/api/auth/confirm`) na `/`.
 
+#### 4. Istniejące kroki smoke
+
+**File**: `scripts/smoke.mjs`
+
+**Intent**: Smoke nadal przechodzi po zmianie tras (przegląd planu F1): bez tego job `smoke` w PR będzie czerwony od tej fazy.
+
+**Contract**: krok „home renders” (`/` → 200) zamieniony na „/ bez sesji → 302 do /auth/signin”; kroki z `/dashboard` (linie 67, 82, 88, 95) przepisane na `/dzisiaj`; po zalogowaniu `/` → 200.
+
 ### Success Criteria:
 
 #### Automated Verification:
@@ -257,6 +265,7 @@ Pierwszy ekran z polem zrzutu i propozycją, widok „Dzisiaj”, ochrona tras, 
 - Sprawdzanie typów przechodzi: `npx astro check`
 - Build przechodzi: `npm run build`
 - Testy przechodzą: `npm test`
+- W PR job `smoke` jest zielony po zmianie tras
 
 #### Manual Verification:
 
@@ -279,17 +288,25 @@ Test z perspektywy użytkownika w CI na `MockProvider` i włączenie prawdziwego
 
 **File**: `scripts/smoke.mjs`, `.github/workflows/ci.yml`
 
-**Intent**: Po logowaniu smoke przechodzi: `/` → `POST /api/proposal` z `SAMPLE_DUMP` → `POST /api/plan` → `/dzisiaj` zawiera tytuły pozycji; niezalogowany na `/` dostaje przekierowanie do logowania.
+**Intent**: Nowe kroki smoke (istniejące poprawia faza 4): po logowaniu `/` → `POST /api/proposal` z `SAMPLE_DUMP` → `POST /api/plan` → `/dzisiaj` zawiera tytuły pozycji; potem drugi użytkownik B loguje się i jego `/dzisiaj` nie zawiera tytułów użytkownika A (FR-002, przegląd planu F3).
 
-**Contract**: krok 1 smoke zmieniony z „/ daje 200” na „/ bez sesji → 302 do /auth/signin”; w jobie `smoke` `AI_PROVIDER=mock` w `.env` i `.dev.vars`; tekst zrzutu identyczny z `SAMPLE_DUMP`.
+**Contract**: w jobie `smoke` `AI_PROVIDER=mock` w `.env` i `.dev.vars`; tekst zrzutu identyczny z `SAMPLE_DUMP`; drugi adres e-mail i osobny słoik cookies dla B.
 
-#### 2. Produkcja (bramka ręczna autora)
+#### 2. Dokumentacja dla agentów
+
+**File**: `AGENTS.md`, `.env.example`
+
+**Intent**: Agent zna nowe trasy, zmienne AI i to, że migracje już istnieją (przegląd planu F4).
+
+**Contract**: `AGENTS.md` — trasy `/` i `/dzisiaj` w `PROTECTED_ROUTES`, zmienne `AI_PROVIDER` (tylko CI/lokalnie), `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, pierwsza migracja i funkcja `create_plan`; `.env.example` — te trzy zmienne bez wartości.
+
+#### 3. Produkcja (bramka ręczna autora)
 
 **File**: — (panel Cloudflare, OpenRouter)
 
 **Intent**: Prawdziwy model na produkcji zgodnie z polityką prywatności.
 
-**Contract**: autor zakłada klucz OpenRouter, potwierdza w panelu model z endpointem ZDR i obsługą `json_schema`, ustawia sekrety Workera `OPENROUTER_API_KEY` i `OPENROUTER_MODEL`; `AI_PROVIDER` na produkcji nieustawiony.
+**Contract**: kolejność (przegląd planu F2): (1) migracja na produkcyjnym Supabase (SQL Editor albo `npx supabase db push`), (2) klucz OpenRouter, potwierdzony w panelu model z endpointem ZDR i obsługą `json_schema`, sekrety Workera `OPENROUTER_API_KEY` i `OPENROUTER_MODEL`, (3) merge PR, który wdraża kod, (4) test na produkcji; `AI_PROVIDER` na produkcji nieustawiony.
 
 ### Success Criteria:
 
@@ -298,9 +315,12 @@ Test z perspektywy użytkownika w CI na `MockProvider` i włączenie prawdziwego
 - W PR job `smoke` jest zielony i przechodzi kroki zrzut → propozycja → plan → `/dzisiaj`
 - W PR job `ci` jest zielony
 - Testy przechodzą: `npm test`
+- Smoke: użytkownik B nie widzi w `/dzisiaj` tytułów użytkownika A
+- `AGENTS.md` i `.env.example` wymieniają `AI_PROVIDER`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`: `grep -c OPENROUTER_MODEL AGENTS.md .env.example`
 
 #### Manual Verification:
 
+- Autor stosuje migrację na produkcyjnym Supabase przed merge'em PR
 - Autor ustawia sekrety `OPENROUTER_API_KEY` i `OPENROUTER_MODEL` w Cloudflare i potwierdza model z ZDR w panelu OpenRoutera
 - Autor na produkcji wkleja prawdziwy zrzut, dostaje propozycję z najwyżej 3 pozycjami na dziś i po „Biorę to” widzi je w `/dzisiaj` (lekcja nr 4)
 - `wrangler tail trzy` podczas tego testu nie pokazuje treści zrzutu ani propozycji
@@ -319,7 +339,7 @@ Test z perspektywy użytkownika w CI na `MockProvider` i włączenie prawdziwego
 
 ### Integration Tests:
 
-- `smoke.mjs` w CI na lokalnym Supabase z migracją i `AI_PROVIDER=mock`: logowanie → zrzut → propozycja → plan → `/dzisiaj`.
+- `smoke.mjs` w CI na lokalnym Supabase z migracją i `AI_PROVIDER=mock`: logowanie → zrzut → propozycja → plan → `/dzisiaj`; drugi użytkownik nie widzi planu pierwszego (RLS).
 
 ### Manual Testing Steps:
 
@@ -333,7 +353,7 @@ Jedno wywołanie modelu na uporządkowanie (timeout 20 s, jedna ponowna próba);
 
 ## Migration Notes
 
-Pierwsza migracja projektu; produkcyjny Supabase dostaje ją przez `npx supabase db push` (autor) lub panel SQL — krok opisany przy fazie 5, przed testem na produkcji. Wycofanie: tabele są nowe, więc `drop table` bez utraty istniejących danych.
+Pierwsza migracja projektu; produkcyjny Supabase dostaje ją przez `npx supabase db push` (autor) lub SQL Editor w panelu — kryterium 5.9, **przed merge'em**, bo merge od razu wdraża kod czytający nowe tabele. Wycofanie: tabele są nowe, więc `drop table` bez utraty istniejących danych.
 
 ## References
 
@@ -394,6 +414,7 @@ Pierwsza migracja projektu; produkcyjny Supabase dostaje ją przez `npx supabase
 - [ ] 4.2 Sprawdzanie typów przechodzi: `npx astro check`
 - [ ] 4.3 Build przechodzi: `npm run build`
 - [ ] 4.4 Testy przechodzą: `npm test`
+- [ ] 4.7 W PR job `smoke` jest zielony po zmianie tras
 
 #### Manual
 
@@ -407,9 +428,12 @@ Pierwsza migracja projektu; produkcyjny Supabase dostaje ją przez `npx supabase
 - [ ] 5.1 W PR job `smoke` jest zielony i przechodzi kroki zrzut → propozycja → plan → `/dzisiaj`
 - [ ] 5.2 W PR job `ci` jest zielony
 - [ ] 5.3 Testy przechodzą: `npm test`
+- [ ] 5.7 Smoke: użytkownik B nie widzi w `/dzisiaj` tytułów użytkownika A
+- [ ] 5.8 `AGENTS.md` i `.env.example` wymieniają `AI_PROVIDER`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`: `grep -c OPENROUTER_MODEL AGENTS.md .env.example`
 
 #### Manual
 
+- [ ] 5.9 Autor stosuje migrację na produkcyjnym Supabase przed merge'em PR
 - [ ] 5.4 Autor ustawia sekrety `OPENROUTER_API_KEY` i `OPENROUTER_MODEL` w Cloudflare i potwierdza model z ZDR w panelu OpenRoutera
 - [ ] 5.5 Autor na produkcji wkleja prawdziwy zrzut, dostaje propozycję z najwyżej 3 pozycjami na dziś i po „Biorę to” widzi je w `/dzisiaj` (lekcja nr 4)
 - [ ] 5.6 `wrangler tail trzy` podczas tego testu nie pokazuje treści zrzutu ani propozycji
