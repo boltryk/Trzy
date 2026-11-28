@@ -59,6 +59,7 @@ export const MESSAGES = {
   invalid: "Nie udało się ułożyć propozycji. Twój tekst zostaje w polu — spróbuj jeszcze raz.",
   nothingToSave: "Nie ma czego zapisać. Uporządkuj tekst jeszcze raz.",
   saveFailed: "Nie udało się zapisać planu. Spróbuj jeszcze raz.",
+  failed: "Coś poszło nie tak. Twój tekst zostaje w polu — spróbuj jeszcze raz.",
 } as const;
 
 const dumpText = z.string().trim().min(1).max(5000);
@@ -115,7 +116,11 @@ export async function runProposal(input: unknown, deps: ProposalDeps): Promise<S
       result = error(503, MESSAGES.unavailable);
       run = { outcome: "error", rejected_count: 0 };
     } else {
-      throw err;
+      // Nieoczekiwany błąd też liczy się do limitu (F3, przegląd fazy 3); w logu tylko nazwa błędu.
+      // eslint-disable-next-line no-console -- celowy log samej nazwy błędu do wrangler tail
+      console.warn("plan.proposal.failed", { name: err instanceof Error ? err.name : "unknown" });
+      result = error(500, MESSAGES.failed);
+      run = { outcome: "error", rejected_count: 0 };
     }
   }
 

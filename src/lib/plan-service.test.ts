@@ -131,6 +131,20 @@ describe("runProposal", () => {
     expect(warn).toHaveBeenCalledWith("plan.count_runs.failed", { code: "PGRST301" });
   });
 
+  it("nieoczekiwany błąd → 500, wiersz ai_runs z outcome error, w logu sama nazwa błędu (F3)", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    vi.spyOn(MockProvider.prototype, "propose").mockRejectedValue(new TypeError(`zepsute: ${SAMPLE_DUMP}`));
+    const store = new FakeStore();
+
+    expect(await runProposal({ dumpText: SAMPLE_DUMP }, deps(store))).toEqual({
+      status: 500,
+      body: { error: MESSAGES.failed },
+    });
+    expect(store.runs[0]?.outcome).toBe("error");
+    expect(warn).toHaveBeenCalledWith("plan.proposal.failed", { name: "TypeError" });
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("Sadika");
+  });
+
   it("nieudany zapis ai_runs nie zabiera użytkownikowi propozycji", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const store = new FakeStore();

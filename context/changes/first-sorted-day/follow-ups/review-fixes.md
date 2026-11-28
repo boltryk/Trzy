@@ -8,3 +8,7 @@
 ## Z przeglądu fazy 2 (`reviews/impl-review-phase-2.md`)
 
 - **F3 → faza 4 (krok 4.5) i faza 5 (smoke)**: `AI_PROVIDER=mock` zwraca stałe pozycje scenariusza `valid`, które cytują `SAMPLE_DUMP` z `src/lib/ai/mock-provider.ts`. Smoke i ręczny test na telefonie wklejają dokładnie `SAMPLE_DUMP`; smoke sprawdza w odpowiedzi `/api/proposal` `rejected: 0` i 3 pozycje na dziś. Inny tekst da puste listy (wszystko odrzucone), co wygląda jak błąd.
+
+## Z przeglądu fazy 3 (`reviews/impl-review-phase-3.md`)
+
+- **F1 (Fix A) → faza 4, razem z poprawką smoke po zmianie tras**: w jobie `smoke` (`.github/workflows/ci.yml`) ustawić `AI_PROVIDER=mock` w `.env`/`.dev.vars` przed buildem; w `scripts/smoke.mjs` po zalogowaniu dodać dwa kroki: `POST /api/proposal` z `SAMPLE_DUMP` (200, 3 pozycje na dziś, `rejected: 0`) i `POST /api/plan` z tymi pozycjami (200, `redirect: "/dzisiaj"`). Cel: adapter `src/lib/plan-store.ts`, RLS i `create_plan` sprawdzone na prawdziwym Supabase, zanim faza 4 zbuduje na nich ekrany. Faza 5 dokłada tylko ekran `/dzisiaj` w smoke i izolację A/B.
