@@ -269,12 +269,12 @@ Brak; nowe pliki i jedna nowa zależność deweloperska.
 
 #### Automated
 
-- [x] 1.1 Testy przechodzą lokalnie: `npm test`
-- [x] 1.2 Linting przechodzi: `npm run lint`
-- [x] 1.3 Sprawdzanie typów przechodzi: `npx astro check`
-- [x] 1.4 Build przechodzi: `npm run build`
-- [x] 1.5 `vitest` jest w `package.json` w dokładnej wersji `5.1.2`
-- [x] 1.7 W PR do `main` joby `ci` i `smoke` są zielone
+- [ ] 1.1 Testy przechodzą lokalnie: `npm test`
+- [ ] 1.2 Linting przechodzi: `npm run lint`
+- [ ] 1.3 Sprawdzanie typów przechodzi: `npx astro check`
+- [ ] 1.4 Build przechodzi: `npm run build`
+- [ ] 1.5 `vitest` jest w `package.json` w dokładnej wersji `5.1.2`
+- [ ] 1.7 W PR do `main` joby `ci` i `smoke` są zielone
 
 #### Manual
 
