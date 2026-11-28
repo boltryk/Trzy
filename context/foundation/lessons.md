@@ -36,3 +36,10 @@
 - **Problem**: Nowa sesja przeczytała pliki z niewłaściwej gałęzi (stary handoff), choć widziała w CI najnowszy commit PR, i chciała „poprawić” aktualny handoff nieaktualną treścią.
 - **Rule**: Zanim użyjesz stanu repo, porównaj `git branch --show-current` z gałęzią wskazaną w handoffie, a lokalny HEAD z najnowszym commitem PR. Jeśli coś się nie zgadza, zatrzymaj się i zapytaj autora, zanim cokolwiek zaraportujesz lub zmienisz.
 - **Applies to**: all
+
+## Przegląd w porcjach przed merge'em PR-a wdrażającego kod
+
+- **Context**: Merge PR do `main`, który od razu wdraża kod na produkcję (job `deploy`), zwłaszcza PR z migracją lub nowymi sekretami.
+- **Problem**: PR #25 (S-01) zmergowano bez przeglądu w porcjach (CLAUDE.md, punkt 5); migracja była przed merge'em, ale przegląd bezpieczeństwa, ścieżki użytkownika i testów odbył się dopiero po wdrożeniu.
+- **Rule**: Przed merge'em PR-a wdrażającego kod zleć agentowi przegląd w porcjach i odpowiedz na jego pytania; merge zrób dopiero po zamknięciu ostatniej porcji. Po oznaczeniu PR-a jako Ready for review nie merguj go tego samego dnia, jeśli nie przeszedł przeglądu w porcjach.
+- **Applies to**: implement, impl-review
