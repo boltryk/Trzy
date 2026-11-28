@@ -15,17 +15,17 @@ F-01 z `context/foundation/roadmap.md`: runner testów jednostkowych działając
 
 - `npm test` uruchamia testy jednostkowe lokalnie i kończy się kodem 0 przy zielonych testach.
 - W CI krok `npm test` w jobie `ci`; czerwony test daje czerwony job `ci`, a przez `needs` blokuje `deploy`.
-- `src/lib/ai/` zawiera interfejs `AIProvider`, błąd `AIProviderError` i `MockProvider` z 8 scenariuszami, każdy pokryty testem kontraktu.
+- `src/lib/ai/` zawiera interfejs `AIProvider`, błąd `AIProviderError` i `MockProvider` z 9 scenariuszami, każdy pokryty testem kontraktu.
 - `AGENTS.md` opisuje komendę `npm test` i konwencję testów obok kodu.
 
 ### Key Discoveries:
 
-- `tsconfig.json:4` — `include: ["**/*"]`, więc pliki `*.test.ts` są objęte sprawdzaniem typów i ESLint z `projectService` (`eslint.config.js:20-24`) bez zmian w konfiguracji.
+- `tsconfig.json:3` — `include: ["**/*"]`, więc pliki `*.test.ts` są objęte sprawdzaniem typów i ESLint z `projectService` (`eslint.config.js:20-24`) bez zmian w konfiguracji.
 - `tsconfig.json:9-11` — alias `@/*` → `./src/*`; runner musi rozwiązywać ten sam alias.
 - `.github/workflows/ci.yml:57-60` — `deploy` zależy od `ci` i `smoke`; krok w `ci` automatycznie blokuje wdrożenie.
 - `context/foundation/lessons.md` (lekcja 3) — dokładne wersje narzędzi, bez `^` i `latest`.
 - `context/research/idea-brief.md:26,31` — kształt pozycji (`title`, `next_action`, `source_text`, `bucket`, `is_hard`, `due_date`) i reguła pokrycia `source_text`.
-- `context/research/backlog.md` (US-003, „Przypadki testowe”) — 0 pozycji, 1 pozycja, 20 pozycji, 4 w „Dzisiaj”, uszkodzony JSON, timeout, LLM niedostępny, twardy termin.
+- `context/research/backlog.md:86` (US-003, „Przypadki testowe”) — 0 pozycji, 1 pozycja, 20 pozycji, 4 w „Dzisiaj”, uszkodzony JSON, timeout, LLM niedostępny, twardy termin.
 
 ## What We're NOT Doing
 
@@ -86,6 +86,7 @@ export interface AIProvider {
 export type AIProviderErrorKind = "unavailable" | "timeout";
 export class AIProviderError extends Error {
   readonly kind: AIProviderErrorKind;
+  constructor(kind: AIProviderErrorKind, message?: string);
 }
 ```
 
@@ -99,6 +100,7 @@ export class AIProviderError extends Error {
 
 - `valid` — 3 pozycje „Dzisiaj” (jedna z `is_hard: true`) i 2 „Później”, każda z `source_text` występującym w `SAMPLE_DUMP`;
 - `empty` — 0 pozycji;
+- `single-item` — 1 pozycja w „Dzisiaj” i puste „Później”, z `source_text` występującym w `SAMPLE_DUMP`;
 - `many-items` — 20 pozycji;
 - `too-many-today` — 4 pozycje z `bucket: "today"`;
 - `ungrounded-item` — jedna pozycja z `source_text`, którego nie ma w `SAMPLE_DUMP`;
@@ -128,7 +130,7 @@ Kształt pozycji jak w `context/research/idea-brief.md:31` (`title`, `next_actio
 
 #### Manual Verification:
 
-- Autor uruchamia `npm test` (na Windows `npm.cmd test`) u siebie i widzi 8 zielonych testów
+- Autor u siebie (Windows, PowerShell): `git clone https://github.com/boltryk/Trzy` albo `git pull` w istniejącym klonie, `git switch feat/test-harness-with-mock-ai`, `npm.cmd ci`, `npm.cmd test` i widzi „9 passed”
 
 **Implementation Note**: After completing this phase and all automated verification passes, pause here for manual confirmation from the human that the manual testing was successful before proceeding to the next phase.
 
@@ -219,7 +221,7 @@ Udowodnić przebiegiem, że czerwony test daje czerwony job `ci`, i zapisać, dl
 
 ### Unit Tests:
 
-- Po jednym teście na każdy z 8 scenariuszy `MockProvider`.
+- Po jednym teście na każdy z 9 scenariuszy `MockProvider`.
 - Pokrycie `source_text` w `valid` i jego brak w `ungrounded-item` względem `SAMPLE_DUMP`.
 - Odrzucenie z właściwym `kind` dla `timeout` i `unavailable`.
 
@@ -229,7 +231,7 @@ Udowodnić przebiegiem, że czerwony test daje czerwony job `ci`, i zapisać, dl
 
 ### Manual Testing Steps:
 
-1. `npm test` u autora: 8 zielonych testów.
+1. `npm test` u autora (kroki w kryterium 1.6): 9 zielonych testów.
 2. Zakładka Checks w PR: czerwony `ci` na kroku `npm test` po tymczasowym commicie.
 3. Ta sama zakładka po revercie: zielone `ci` i `smoke`.
 
@@ -266,7 +268,7 @@ Brak; nowe pliki i jedna nowa zależność deweloperska.
 
 #### Manual
 
-- [ ] 1.6 Autor uruchamia `npm test` (na Windows `npm.cmd test`) u siebie i widzi 8 zielonych testów
+- [ ] 1.6 Autor u siebie (Windows, PowerShell): `git clone https://github.com/boltryk/Trzy` albo `git pull` w istniejącym klonie, `git switch feat/test-harness-with-mock-ai`, `npm.cmd ci`, `npm.cmd test` i widzi „9 passed”
 
 ### Phase 2: CI i dokumentacja
 

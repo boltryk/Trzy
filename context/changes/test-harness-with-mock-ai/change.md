@@ -1,7 +1,7 @@
 ---
 change_id: test-harness-with-mock-ai
 title: Testy jednostkowe w CI i wymienny dostawca propozycji z wersją testową
-status: planned
+status: plan_reviewed
 created: 2026-11-28
 updated: 2026-11-28
 archived_at: null
