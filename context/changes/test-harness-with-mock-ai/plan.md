@@ -118,6 +118,14 @@ Kształt pozycji jak w `context/research/idea-brief.md:31` (`title`, `next_actio
 
 **Contract**: po jednym teście na scenariusz; dla `valid` sprawdzenie, że każdy `source_text` występuje w `SAMPLE_DUMP`; dla `ungrounded-item`, że dokładnie jeden nie występuje; dla `malformed`, że `JSON.parse` rzuca; dla `timeout`/`unavailable`, że obietnica jest odrzucona `AIProviderError` z właściwym `kind`.
 
+#### 6. Pull request
+
+**File**: — (GitHub)
+
+**Intent**: Po wypchnięciu fazy 1 otworzyć PR z gałęzi `feat/test-harness-with-mock-ai` do `main`, żeby CI sprawdziło lint i `astro check` na plikach testów, zanim w fazie 2 dojdzie krok `npm test`; fazy 2 i 3 korzystają z tego samego PR.
+
+**Contract**: jeden PR do `main` dla całej zmiany; merge dopiero po fazie 3 i przeglądzie autora.
+
 ### Success Criteria:
 
 #### Automated Verification:
@@ -127,6 +135,7 @@ Kształt pozycji jak w `context/research/idea-brief.md:31` (`title`, `next_actio
 - Sprawdzanie typów przechodzi: `npx astro check`
 - Build przechodzi: `npm run build`
 - `vitest` jest w `package.json` w dokładnej wersji `5.1.2`
+- W PR do `main` joby `ci` i `smoke` są zielone
 
 #### Manual Verification:
 
@@ -265,6 +274,7 @@ Brak; nowe pliki i jedna nowa zależność deweloperska.
 - [ ] 1.3 Sprawdzanie typów przechodzi: `npx astro check`
 - [ ] 1.4 Build przechodzi: `npm run build`
 - [ ] 1.5 `vitest` jest w `package.json` w dokładnej wersji `5.1.2`
+- [ ] 1.7 W PR do `main` joby `ci` i `smoke` są zielone
 
 #### Manual
 

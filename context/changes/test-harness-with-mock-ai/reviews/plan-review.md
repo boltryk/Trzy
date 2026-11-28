@@ -32,7 +32,7 @@
 - **Location**: Faza 2 i 3
 - **Detail**: Kryteria 2.1, 2.2 i 3.1 odnoszą się do PR, ale żadna faza nie zakłada PR do `main`.
 - **Fix**: W fazie 2 dodać zmianę „otwórz PR do main po wypchnięciu fazy 2” przed kryteriami 2.1–2.2.
-- **Decision**: PENDING
+- **Decision**: FIXED (inaczej: PR po fazie 1, nowe kryterium 1.7)
 
 ### F2 — Ręczne „npm test u autora” zakłada lokalny klon
 

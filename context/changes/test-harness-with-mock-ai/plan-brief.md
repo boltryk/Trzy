@@ -32,6 +32,7 @@ Projekt ma tylko test smoke logowania (`scripts/smoke.mjs`). Nie ma runnera test
 
 - `vitest` 5.1.2, `npm test`, `vitest.config.ts` z aliasem `@`
 - `src/lib/ai/provider.ts` (z `AIProviderError(kind, message?)`), `mock-provider.ts`, `mock-provider.test.ts`
+- PR do `main` po fazie 1 (jeden PR na całą zmianę)
 - krok `npm test` w jobie `ci`, opis w `AGENTS.md`
 - dowód blokady: tymczasowy czerwony test na gałęzi PR i jego revert
 
