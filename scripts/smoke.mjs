@@ -92,6 +92,20 @@ async function savePlan() {
   return { status: ok ? 200 : result.status || 0, location: ok ? "" : JSON.stringify(result.body) };
 }
 
+// Reguła 1 przy odczycie: po dwóch „Biorę to” jednego dnia /dzisiaj pokazuje 3 pozycje najnowszego planu, nie 6.
+async function todayShowsLatestPlan() {
+  const response = await fetch(BASE_URL + "/dzisiaj", { redirect: "manual", headers: { Cookie: cookieHeader() } });
+  const html = await response.text();
+  const cards = html.split('data-testid="today-item"').length - 1;
+  const titles = (proposal?.today ?? []).map((item) => item.title);
+  const eachOnce = titles.every((title) => html.split(title).length - 1 === 1);
+  const ok = response.status === 200 && cards === 3 && eachOnce;
+  return {
+    status: ok ? 200 : response.status,
+    location: ok ? "" : `cards=${String(cards)} eachOnce=${String(eachOnce)}`,
+  };
+}
+
 const steps = [
   ["home redirects anonymous user", () => request("/"), { status: 302, location: "/auth/signin" }],
   ["today redirects anonymous user", () => request("/dzisiaj"), { status: 302, location: "/auth/signin" }],
@@ -120,6 +134,8 @@ const steps = [
   ["today renders for signed-in user", () => request("/dzisiaj"), { status: 200 }],
   ["proposal returns 3 items for today", () => requestProposal(), { status: 200 }],
   ["plan is saved", () => savePlan(), { status: 200 }],
+  ["second plan the same day is saved", () => savePlan(), { status: 200 }],
+  ["today shows 3 items of the latest plan", () => todayShowsLatestPlan(), { status: 200 }],
   [
     "used link is rejected",
     () => request("/api/auth/confirm", { method: "POST", form: confirmForm() }),
