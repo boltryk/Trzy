@@ -93,8 +93,9 @@ async function savePlan() {
 }
 
 const steps = [
-  ["home renders", () => request("/"), { status: 200 }],
-  ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
+  ["home redirects anonymous user", () => request("/"), { status: 302, location: "/auth/signin" }],
+  ["today redirects anonymous user", () => request("/dzisiaj"), { status: 302, location: "/auth/signin" }],
+  ["signin page renders", () => request("/auth/signin"), { status: 200 }],
   [
     "signin rejects invalid email",
     () => request("/api/auth/signin", { method: "POST", form: { email: "nie-mail" } }),
@@ -109,13 +110,14 @@ const steps = [
   ["confirm page shows button", () => request(`/auth/confirm?token_hash=${tokenHash}&type=email`), { status: 200 }],
   // D16: opening the link (what mail scanners do) must not sign in. That it also does not consume the code
   // is proven by the next step: it sends the same token_hash and must still succeed. Keep the order.
-  ["opening link does not sign in", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
+  ["opening link does not sign in", () => request("/dzisiaj"), { status: 302, location: "/auth/signin" }],
   [
     "confirm button signs in",
     () => request("/api/auth/confirm", { method: "POST", form: confirmForm() }),
     { status: 302, location: "/" },
   ],
-  ["dashboard renders for signed-in user", () => request("/dashboard"), { status: 200 }],
+  ["home renders for signed-in user", () => request("/"), { status: 200 }],
+  ["today renders for signed-in user", () => request("/dzisiaj"), { status: 200 }],
   ["proposal returns 3 items for today", () => requestProposal(), { status: 200 }],
   ["plan is saved", () => savePlan(), { status: 200 }],
   [
@@ -124,7 +126,7 @@ const steps = [
     { status: 302, location: "/auth/signin?error=" },
   ],
   ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, location: "/" }],
-  ["dashboard redirects after signout", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
+  ["today redirects after signout", () => request("/dzisiaj"), { status: 302, location: "/auth/signin" }],
 ];
 
 let failed = 0;
