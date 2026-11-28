@@ -90,6 +90,16 @@ describe("OpenRouterProvider: błędy", () => {
     await expect(provider(fetchMock).propose(input)).rejects.toMatchObject({ kind: "unavailable" });
   });
 
+  it("200 z zepsutym JSON → unavailable z kodem bad_response, nie network (F4)", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockImplementation(() => Promise.resolve(new Response("<html>", { status: 200 })));
+    await expect(provider(fetchMock).propose(input)).rejects.toMatchObject({ kind: "unavailable" });
+    expect(warn).toHaveBeenCalledWith("ai.openrouter.failed", { status: 200, code: "bad_response" });
+    expect(warn).not.toHaveBeenCalledWith("ai.openrouter.failed", { code: "network" });
+  });
+
   it("log błędu zawiera status i kod, nigdy treści zrzutu (reguła 6)", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const fetchMock = vi.fn<typeof fetch>().mockImplementation(() => Promise.resolve(fail(429)));

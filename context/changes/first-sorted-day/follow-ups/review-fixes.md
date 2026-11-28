@@ -4,3 +4,7 @@
 
 - **F3 → faza 3 (`src/pages/api/plan.ts`, `src/pages/api/proposal.ts`)**: z błędu Supabase/RPC logować wyłącznie `code` (i ewentualnie `status`), wzorzec z #15; nigdy `message`, `details` ani całego obiektu błędu. Endpointy używają klienta z sesją użytkownika (`createClient(headers, cookies)`), nigdy `service_role`: tylko przy RLS Postgres ukrywa `DETAIL: Failing row contains (…)` z treścią zrzutu. Sprawdzić przy przeglądzie fazy 3 (kryterium 3.5).
 - **F1 → S-08 (`delete-all-data`)**: `ai_runs` nie ma polityk `update`/`delete`; usuwanie danych użytkownika musi objąć `ai_runs` kaskadą z `auth.users` albo osobną funkcją.
+
+## Z przeglądu fazy 2 (`reviews/impl-review-phase-2.md`)
+
+- **F3 → faza 4 (krok 4.5) i faza 5 (smoke)**: `AI_PROVIDER=mock` zwraca stałe pozycje scenariusza `valid`, które cytują `SAMPLE_DUMP` z `src/lib/ai/mock-provider.ts`. Smoke i ręczny test na telefonie wklejają dokładnie `SAMPLE_DUMP`; smoke sprawdza w odpowiedzi `/api/proposal` `rejected: 0` i 3 pozycje na dziś. Inny tekst da puste listy (wszystko odrzucone), co wygląda jak błąd.

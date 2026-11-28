@@ -69,12 +69,22 @@ describe("validateProposal: schemat", () => {
   it.each([
     ["null", null],
     ["brak items", {}],
-    ["pusty tytuł", { items: [item({ title: "  " })] }],
-    ["zły bucket", { items: [item({ bucket: "someday" })] }],
-    ["data spoza kalendarza", { items: [item({ due_date: "2026-02-31" })] }],
+    ["items to nie tablica", { items: "raport" }],
     ["ponad 30 pozycji", { items: Array.from({ length: 31 }, () => item()) }],
-  ])("%s → InvalidProposalError", (_name, raw) => {
+  ])("zła koperta (%s) → InvalidProposalError", (_name, raw) => {
     expect(() => validateProposal(raw, SAMPLE_DUMP, TODAY)).toThrow(InvalidProposalError);
+  });
+
+  it.each([
+    ["pusty tytuł", item({ title: "  " })],
+    ["zły bucket", item({ bucket: "someday" })],
+    ["data spoza kalendarza", item({ due_date: "2026-02-31" })],
+    ["data słowem", item({ due_date: "jutro" })],
+    ["nie obiekt", "raport"],
+  ])("wadliwa pozycja (%s) jest odrzucona, poprawna zostaje (F1)", (_name, bad) => {
+    const result = validateProposal({ items: [item({ title: "Dobra" }), bad] }, SAMPLE_DUMP, TODAY);
+    expect(result.today.map((i) => i.title)).toEqual(["Dobra"]);
+    expect(result.rejected).toBe(1);
   });
 
   it("odpowiedź jako tekst JSON jest parsowana", () => {
@@ -97,6 +107,16 @@ describe("validateProposal: pokrycie w zrzucie", () => {
   it("brak ogonków nie przechodzi: to nie jest cytat ze zrzutu", () => {
     const raw = { items: [item({ source_text: "Kupic karme dla Sadika." })] };
     expect(validateProposal(raw, SAMPLE_DUMP, TODAY)).toMatchObject({ today: [], rejected: 1 });
+  });
+
+  it.each([".", "do", " ? ! "])("source_text bez treści (%j) nie udaje cytatu (F2)", (source) => {
+    const raw = { items: [item({ source_text: source })] };
+    expect(validateProposal(raw, "Kupić karmę do domu. Zadzwonić?", TODAY)).toMatchObject({ today: [], rejected: 1 });
+  });
+
+  it("krótki, ale prawdziwy cytat (3 litery) przechodzi", () => {
+    const raw = { items: [item({ source_text: "ZUS" })] };
+    expect(validateProposal(raw, "Zapłacić ZUS", TODAY).rejected).toBe(0);
   });
 
   it("normalize: małe litery, jedna spacja, ogonki zostają", () => {

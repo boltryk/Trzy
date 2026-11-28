@@ -37,14 +37,18 @@ const itemSchema = modelItemSchema.extend({
   source_text: z.string().trim().min(1).max(5000),
   due_date: z.string().refine(isRealDate, "due_date musi być datą YYYY-MM-DD").nullable(),
 });
-const proposalSchema = z.object({ items: z.array(itemSchema).max(MAX_ITEMS) });
+/** Koperta sprawdzana w całości; pozycje osobno, żeby jedna wadliwa nie przekreślała reszty (F1, przegląd fazy 2). */
+const envelopeSchema = z.object({ items: z.array(z.unknown()).max(MAX_ITEMS) });
+
+/** Najmniej liter lub cyfr w `source_text`, żeby „.” czy „do” nie udawały cytatu ze zrzutu (F2, przegląd fazy 2). */
+const MIN_SOURCE_CHARS = 3;
 
 export type ProposalItem = z.infer<typeof itemSchema>;
 
 export interface ValidatedProposal {
   today: ProposalItem[];
   later: ProposalItem[];
-  /** Ile pozycji odrzucono za brak pokrycia w zrzucie (sygnał jakości do ai_runs, bez treści). */
+  /** Ile pozycji odrzucono: wadliwy schemat pozycji albo brak pokrycia w zrzucie (sygnał jakości do ai_runs, bez treści). */
   rejected: number;
 }
 
@@ -61,7 +65,7 @@ export function normalize(s: string): string {
   return s.toLowerCase().replace(/\s+/g, " ").trim();
 }
 
-function parse(raw: unknown): ProposalItem[] {
+function parse(raw: unknown): { items: ProposalItem[]; invalid: number } {
   let data = raw;
   if (typeof raw === "string") {
     try {
@@ -70,10 +74,17 @@ function parse(raw: unknown): ProposalItem[] {
       throw new InvalidProposalError();
     }
   }
-  const result = proposalSchema.safeParse(data);
-  if (!result.success) throw new InvalidProposalError();
-  return result.data.items;
+  const envelope = envelopeSchema.safeParse(data);
+  if (!envelope.success) throw new InvalidProposalError();
+  const items: ProposalItem[] = [];
+  for (const candidate of envelope.data.items) {
+    const item = itemSchema.safeParse(candidate);
+    if (item.success) items.push(item.data);
+  }
+  return { items, invalid: envelope.data.items.length - items.length };
 }
+
+const hasContent = (s: string) => (s.match(/[\p{L}\p{N}]/gu) ?? []).length >= MIN_SOURCE_CHARS;
 
 /**
  * Kolejność kroków ma znaczenie: schemat → pokrycie → pierwszeństwo twardych terminów → limit 3.
@@ -81,13 +92,13 @@ function parse(raw: unknown): ProposalItem[] {
  * pierwszeństwem — wyrzucić twardy termin na jutro na rzecz zwykłej pozycji.
  */
 export function validateProposal(raw: unknown, dumpText: string, today: string): ValidatedProposal {
-  // 1. Schemat (reguła 4)
-  const items = parse(raw);
+  // 1. Schemat (reguła 4): zła koperta → wyjątek, zła pozycja → odrzucona
+  const { items, invalid } = parse(raw);
 
   // 2. Pokrycie: source_text musi występować w zrzucie (po ujednoliceniu)
   const dump = normalize(dumpText);
-  const grounded = items.filter((item) => dump.includes(normalize(item.source_text)));
-  const rejected = items.length - grounded.length;
+  const grounded = items.filter((item) => hasContent(item.source_text) && dump.includes(normalize(item.source_text)));
+  const rejected = invalid + items.length - grounded.length;
 
   // 3. Pierwszeństwo: twarde terminy do jutra (także minione) z dowolnej listy,
   //    po rosnącym due_date, remis rozstrzyga kolejność w zrzucie (reguła 7)

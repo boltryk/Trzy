@@ -73,7 +73,15 @@ export class OpenRouterProvider implements AIProvider {
         console.warn("ai.openrouter.failed", { status: response.status, code });
         throw new AIProviderError(TIMEOUT_STATUSES.has(response.status) ? "timeout" : "unavailable");
       }
-      const data = (await response.json()) as { choices?: { message?: { content?: unknown } }[] };
+      let data: { choices?: { message?: { content?: unknown } }[] };
+      try {
+        data = (await response.json()) as typeof data;
+      } catch (error) {
+        if (controller.signal.aborted) throw error; // przekroczenie czasu przy czytaniu treści → timeout niżej
+        // eslint-disable-next-line no-console -- celowy log statusu i kodu błędu do wrangler tail
+        console.warn("ai.openrouter.failed", { status: response.status, code: "bad_response" });
+        throw new AIProviderError("unavailable");
+      }
       // Surowa treść jako `unknown`: kształt sprawdza dopiero validateProposal (reguła 4).
       return data.choices?.[0]?.message?.content;
     } catch (error) {
