@@ -42,7 +42,7 @@ Pracujący dorosły, który porzucił co najmniej dwa task managery, rano nie wi
 | ID   | Change ID                 | Outcome (user can …)                                                                                                                 | Prerequisites | PRD refs                                                                                          | Status   |
 | ---- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------- | -------- |
 | F-01 | test-harness-with-mock-ai | (foundation) testy jednostkowe działają w CI, a propozycję da się podstawić bez prawdziwego modelu                                   | —             | NFR prywatności, Business Logic                                                                   | done     |
-| S-01 | first-sorted-day          | wkleić zrzut, nacisnąć „Uporządkuj”, zatwierdzić „Biorę to” i zobaczyć do 3 rzeczy w „Dzisiaj”                                       | F-01          | US-01, FR-001, FR-002, FR-003, FR-006, NFR limitu zrzutu, NFR prywatności, NFR obsługi jedną ręką | proposed |
+| S-01 | first-sorted-day          | wkleić zrzut, nacisnąć „Uporządkuj”, zatwierdzić „Biorę to” i zobaczyć do 3 rzeczy w „Dzisiaj”                                       | F-01          | US-01, FR-001, FR-002, FR-003, FR-006, NFR limitu zrzutu, NFR prywatności, NFR obsługi jedną ręką | planning |
 | S-02 | adjust-proposal           | przed zatwierdzeniem przenosić pozycje między listami; twardy termin trafia do „Później” tylko po potwierdzeniu                      | S-01          | US-01, FR-007, FR-008                                                                             | proposed |
 | S-03 | never-lose-dump           | nie stracić wpisanego tekstu: odzyskać szkic po utracie połączenia, a przy niedostępnym AI zapisać zrzut i ręcznie dodać do 3 rzeczy | S-01, F-01    | FR-004, FR-009                                                                                    | proposed |
 | S-04 | today-done-and-undo       | odhaczyć zrobioną rzecz z łagodnym sygnałem i cofnąć ostatnią akcję                                                                  | S-01          | FR-010, FR-011                                                                                    | proposed |
@@ -104,7 +104,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Unknowns:**
   - Którzy dostawcy modeli są dozwoleni (bez przechowywania i trenowania na danych)? — Owner: autor. Block: no (planowanie i testy działają na wersji testowej; decyzja potrzebna przed włączeniem prawdziwego modelu na produkcji).
 - **Risk:** Najwięcej nowego naraz (pierwsze tabele z izolacją danych, pierwsza integracja AI, walidacja odpowiedzi modelu), dlatego stoi zaraz po F-01: jeśli reguła limitu 3 i pokrycia w tekście nie działa, reszta roadmapy traci sens.
-- **Status:** proposed
+- **Status:** planning
 
 ### S-02: Poprawianie propozycji przed zatwierdzeniem
 
