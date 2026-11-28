@@ -436,9 +436,9 @@ Pierwsza migracja projektu; produkcyjny Supabase dostaje ją przez `npx supabase
 
 - [ ] 5.1 W PR job `smoke` jest zielony i przechodzi kroki zrzut → propozycja → plan → `/dzisiaj`
 - [ ] 5.2 W PR job `ci` jest zielony
-- [ ] 5.3 Testy przechodzą: `npm test`
+- [x] 5.3 Testy przechodzą: `npm test`
 - [ ] 5.7 Smoke: użytkownik B nie widzi w `/dzisiaj` tytułów użytkownika A
-- [ ] 5.8 `AGENTS.md` i `.env.example` wymieniają `AI_PROVIDER`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`: `grep -c OPENROUTER_MODEL AGENTS.md .env.example`
+- [x] 5.8 `AGENTS.md` i `.env.example` wymieniają `AI_PROVIDER`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`: `grep -c OPENROUTER_MODEL AGENTS.md .env.example`
 
 #### Manual
 

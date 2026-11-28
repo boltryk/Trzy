@@ -7,8 +7,13 @@ import { setTimeout as sleep } from "node:timers/promises";
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:4321";
 const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
 const email = `smoke-${Date.now()}@example.com`;
-const jar = new Map();
+// Drugi użytkownik z osobnym słoikiem cookies: sprawdza RLS od strony użytkownika (FR-002, kryterium 5.7).
+const emailB = `smoke-b-${Date.now()}@example.com`;
+const jarA = new Map();
+const jarB = new Map();
+let jar = jarA;
 let tokenHash = "";
+let tokenHashB = "";
 
 function cookieHeader() {
   return [...jar.entries()].map(([k, v]) => `${k}=${v}`).join("; ");
@@ -41,10 +46,10 @@ async function request(path, { method = "GET", form, json } = {}) {
   return { status: response.status, location: response.headers.get("location") ?? "", body };
 }
 
-// Reads the newest mail sent to `email` from Mailpit and pulls token_hash out of the magic link.
+// Reads the newest mail sent to `address` from Mailpit and pulls token_hash out of the magic link.
 // Mail delivery is asynchronous, so poll for up to ~10 s.
-async function readMagicLink() {
-  const query = encodeURIComponent(`to:"${email}"`);
+async function readMagicLink(address = email, store = (token) => (tokenHash = token)) {
+  const query = encodeURIComponent(`to:"${address}"`);
   for (let attempt = 0; attempt < 20; attempt++) {
     const list = await fetch(`${MAILPIT_URL}/api/v1/search?query=${query}`).then((r) => r.json());
     const id = list.messages?.[0]?.ID;
@@ -52,7 +57,7 @@ async function readMagicLink() {
       const message = await fetch(`${MAILPIT_URL}/api/v1/message/${id}`).then((r) => r.json());
       const match = /token_hash=([^&"\s]+)/.exec(message.HTML ?? "");
       if (match) {
-        tokenHash = match[1];
+        store(match[1]);
         return { status: 200, location: "" };
       }
       return { status: 0, location: "mail without token_hash" };
@@ -106,6 +111,30 @@ async function todayShowsLatestPlan() {
   };
 }
 
+// Kroki użytkownika B działają na jego słoiku cookies; słoik A zostaje nietknięty.
+const asB = (run) => async () => {
+  jar = jarB;
+  try {
+    return await run();
+  } finally {
+    jar = jarA;
+  }
+};
+
+// B po zalogowaniu ma pusty „Dzisiaj”: zero kart i żaden tytuł z planu A (RLS, nie filtr w UI).
+async function todayOfBHasNothingOfA() {
+  const response = await fetch(BASE_URL + "/dzisiaj", { redirect: "manual", headers: { Cookie: cookieHeader() } });
+  const html = await response.text();
+  const cards = html.split('data-testid="today-item"').length - 1;
+  const titlesOfA = (proposal?.today ?? []).map((item) => item.title);
+  const leaked = titlesOfA.filter((title) => html.includes(title));
+  const ok = response.status === 200 && titlesOfA.length > 0 && cards === 0 && leaked.length === 0;
+  return {
+    status: ok ? 200 : response.status,
+    location: ok ? "" : `cards=${String(cards)} leaked=${JSON.stringify(leaked)}`,
+  };
+}
+
 const steps = [
   ["home redirects anonymous user", () => request("/"), { status: 302, location: "/auth/signin" }],
   ["today redirects anonymous user", () => request("/dzisiaj"), { status: 302, location: "/auth/signin" }],
@@ -136,6 +165,18 @@ const steps = [
   ["plan is saved", () => savePlan(), { status: 200 }],
   ["second plan the same day is saved", () => savePlan(), { status: 200 }],
   ["today shows 3 items, not 6 after two plans", () => todayShowsLatestPlan(), { status: 200 }],
+  [
+    "user B gets a magic link",
+    asB(() => request("/api/auth/signin", { method: "POST", form: { email: emailB } })),
+    { status: 302, location: "/auth/check-email" },
+  ],
+  ["user B mailbox has link", () => readMagicLink(emailB, (token) => (tokenHashB = token)), { status: 200 }],
+  [
+    "user B signs in",
+    asB(() => request("/api/auth/confirm", { method: "POST", form: { token_hash: tokenHashB, type: "email" } })),
+    { status: 302, location: "/" },
+  ],
+  ["user B today shows nothing of user A", asB(todayOfBHasNothingOfA), { status: 200 }],
   [
     "used link is rejected",
     () => request("/api/auth/confirm", { method: "POST", form: confirmForm() }),

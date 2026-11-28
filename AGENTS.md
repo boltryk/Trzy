@@ -22,18 +22,18 @@ Trzy to asystent dnia: „Masz dziś trzy rzeczy. Reszta może poczekać.” Uż
 
 ## Komendy
 
-Node 26 (`.nvmrc`). `npm run dev` (serwer na :4321), `npm run lint`, `npx astro check`, `npm run build`, `npm test` (testy jednostkowe, bez prawdziwego LLM), `npm run smoke` (test logowania na działającym serwerze, `BASE_URL`). Lokalny Supabase: `npx supabase start` (Docker). Produkcja: wdraża job `deploy` w CI po merge’u do `main`; ręcznie `npx wrangler deploy`, logi `npx wrangler tail trzy`. Pozostałe skrypty: `package.json`.
+Node 26 (`.nvmrc`). `npm run dev` (serwer na :4321), `npm run lint`, `npx astro check`, `npm run build`, `npm test` (testy jednostkowe, bez prawdziwego LLM), `npm run smoke` (logowanie, zrzut → propozycja → plan → `/dzisiaj` i izolacja drugiego użytkownika na działającym serwerze, `BASE_URL`; serwer musi mieć `AI_PROVIDER=mock`, a smoke wkleja `SAMPLE_DUMP`). Lokalny Supabase: `npx supabase start` (Docker). Produkcja: wdraża job `deploy` w CI po merge’u do `main`; ręcznie `npx wrangler deploy`, logi `npx wrangler tail trzy`. Pozostałe skrypty: `package.json`.
 
 ## Struktura i konwencje
 
-- Strony i API w `src/pages/` (`api/` dla endpointów), logika i serwisy w `src/lib/`, komponenty UI shadcn w `src/components/ui/`, ochrona tras w `src/middleware.ts` (`PROTECTED_ROUTES`).
+- Strony i API w `src/pages/` (`api/` dla endpointów), logika i serwisy w `src/lib/`, komponenty UI shadcn w `src/components/ui/`, ochrona tras w `src/middleware.ts` (`PROTECTED_ROUTES`: `/` i `/dzisiaj`, dopasowanie całej ścieżki, żeby nie przechwycić `/auth/*` ani `/api/auth/*`).
 - Endpointy API walidują wejście schematem zod (`astro/zod`).
-- Sekrety czytaj przez `astro:env/server`; nowe zmienne deklaruj w `env.schema` w `astro.config.mjs`. Lokalnie `.env` i `.dev.vars` (gitignorowane, wzór: `.env.example`).
-- Migracje w `supabase/migrations/YYYYMMDDHHmmss_opis.sql`; każda nowa tabela ma RLS `user_id = auth.uid()`.
+- Sekrety czytaj przez `astro:env/server`; nowe zmienne deklaruj w `env.schema` w `astro.config.mjs`. Lokalnie `.env` i `.dev.vars` (gitignorowane, wzór: `.env.example`). Zmienne AI: `OPENROUTER_API_KEY` i `OPENROUTER_MODEL` (sekrety Workera na produkcji), `AI_PROVIDER=mock` tylko lokalnie i w CI — na produkcji nieustawione (domyślnie `openrouter`).
+- Migracje w `supabase/migrations/YYYYMMDDHHmmss_opis.sql`; każda nowa tabela ma RLS `user_id = auth.uid()`. Pierwsza: `20261128181000_first_sorted_day.sql` (`dumps`, `items`, `ai_runs`, funkcja `create_plan` zapisująca zrzut z pozycjami w jednej transakcji). Na produkcyjnym Supabase migrację stosuje się przed merge’em kodu, który jej używa.
 
 ## Model danych i stack
 
-Model `items` (type oddzielony od bucket, `day_key` z granicą dnia 4:00 Europe/Warsaw): `context/research/idea-brief.md`. Warstwa AI jest za adapterem `AIProvider` (`src/lib/ai/provider.ts`; `propose` zwraca `unknown`, czyli dane niezaufane do walidacji). `MockProvider` z nazwanymi scenariuszami jest w `src/lib/ai/mock-provider.ts`; `OpenRouterProvider` jeszcze nie istnieje, powstaje z pierwszą funkcją AI (S-01). Testy nie wołają prawdziwego LLM, tylko `MockProvider`. Testy jednostkowe (Vitest) leżą obok kodu jako `*.test.ts`. Playwright nie jest jeszcze zainstalowany — dodaj go przed pierwszym testem e2e.
+Model `items` (type oddzielony od bucket, `day_key` z granicą dnia 4:00 Europe/Warsaw): `context/research/idea-brief.md`. Warstwa AI jest za adapterem `AIProvider` (`src/lib/ai/provider.ts`; `propose` zwraca `unknown`, czyli dane niezaufane do walidacji). `MockProvider` z nazwanymi scenariuszami jest w `src/lib/ai/mock-provider.ts`; `OpenRouterProvider` w `src/lib/ai/openrouter-provider.ts`, wybór przez `getProvider()` (`src/lib/ai/index.ts`). Testy nie wołają prawdziwego LLM, tylko `MockProvider`. Testy jednostkowe (Vitest) leżą obok kodu jako `*.test.ts`. Playwright nie jest jeszcze zainstalowany — dodaj go przed pierwszym testem e2e.
 
 ## Poza zakresem
 
