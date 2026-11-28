@@ -31,7 +31,7 @@ Brak (poza tym PR-em). Ostatnie zmergowane: #13 lekcja nr 4, #14 `AGENTS.md`, #1
 ## Wdrożenie (stan 2026-11-28)
 
 - Job `deploy` działa: po merge'ach #13–#17 zakończony sukcesem (sprawdzone w Actions, przebieg dla #15). `/auth/signin` 200, `/dashboard` bez sesji 302 do `/auth/signin`.
-- Do zrobienia (lekcja nr 4): potwierdzić na produkcji log z #15. `npx wrangler tail trzy`, kliknąć zużyty link, oczekiwane `auth.confirm.failed { code: "otp_expired", status: 403 }`, bez e-maila i tokenu. Wynik dopisać do dziennika w `deploy-plan.md`.
+- Log z #15 potwierdzony na produkcji 2026-11-28 (`auth.confirm.failed { code: 'otp_expired', status: 403 }`); szczegóły w dzienniku `deploy-plan.md`.
 - Token Cloudflare w środowisku sesji wygasł po rotacji: do `wrangler tail` z sesji potrzebny nowy (formularz), albo autor uruchamia `tail` u siebie.
 
 ## Środowisko sesji chmurowej
@@ -51,6 +51,7 @@ Obowiązują zasady z sekcji „Współpraca z autorem: tryb nauki” w `CLAUDE.
 ## Ryzyka do pamiętania
 
 - Termin: rdzeń MVP (CRUD + „Uporządkuj”) nie jest rozpoczęty, a zostało 8 dni. Roadmapę ciąć do minimum spełniającego wymagania.
+- `token_hash` w logach Cloudflare: platforma loguje adres żądania, a jednorazowy kod jest w `?` linku z maila (ważny ok. godzinę przed użyciem). Rozstrzygnąć przed pierwszym testerem: wyłączyć logi żądań (`observability.logs.invocation_logs`, do sprawdzenia w dokumentacji), przenieść kod do `#` albo świadomie zaakceptować. Dziennik: `deploy-plan.md`, 2026-11-28.
 - RODO: brak polityki prywatności i decyzji o dozwolonych dostawcach modeli (OpenRouter) — przed pierwszym testerem.
 - SMTP: Gmail z hasłem aplikacji; przy własnej domenie przejście na Resend (tylko ustawienia Supabase).
 - Plan Workers Paid jest wymagany (10 ms CPU na darmowym).
