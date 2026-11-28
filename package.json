@@ -11,7 +11,8 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "smoke": "node scripts/smoke.mjs",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "vitest run"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
@@ -53,6 +54,7 @@
     "supabase": "^2.122.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.1",
+    "vitest": "5.1.2",
     "wrangler": "^4.156.0"
   },
   "lint-staged": {
