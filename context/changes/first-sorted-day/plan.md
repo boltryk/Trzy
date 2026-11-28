@@ -373,8 +373,8 @@ Pierwsza migracja projektu; produkcyjny Supabase dostaje ją przez `npx supabase
 #### Automated
 
 - [ ] 1.1 Migracja stosuje się na czystej bazie: `npx supabase db reset` (lokalnie, jeśli działa Docker) albo krok „Start local Supabase” w jobie `smoke` w PR jest zielony
-- [ ] 1.2 Linting przechodzi: `npm run lint`
-- [ ] 1.3 Testy przechodzą: `npm test`
+- [x] 1.2 Linting przechodzi: `npm run lint`
+- [x] 1.3 Testy przechodzą: `npm test`
 
 #### Manual
 
