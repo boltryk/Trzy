@@ -427,7 +427,7 @@ Pierwsza migracja projektu; produkcyjny Supabase dostaje ją przez `npx supabase
 
 #### Manual
 
-- [ ] 4.5 Autor na telefonie: `/` po zalogowaniu pokazuje pole, „Uporządkuj” z `AI_PROVIDER=mock` lokalnie (albo na podglądzie) pokazuje propozycję, „Biorę to” prowadzi do `/dzisiaj` — przeniesione do 5.5 (decyzja autora 28.11: brak Dockera lokalnie; ekran `/` sprawdzony na zrzutach z prawdziwego komponentu, ścieżka API i `/dzisiaj` w smoke)
+- [x] 4.5 Autor na telefonie: `/` po zalogowaniu pokazuje pole, „Uporządkuj” z `AI_PROVIDER=mock` lokalnie (albo na podglądzie) pokazuje propozycję, „Biorę to” prowadzi do `/dzisiaj` — przeniesione do 5.5 i potwierdzone razem z nim na produkcji 28.11 (decyzja autora 28.11: brak Dockera lokalnie; ekran `/` sprawdzony na zrzutach z prawdziwego komponentu, ścieżka API i `/dzisiaj` w smoke) — 4ea2b2c
 - [x] 4.6 Autor potwierdza, że ekrany nie mają liczników, czerwonych znaczników ani angielskich napisów startera — a39dbb6
 
 ### Phase 5: E2E i produkcja
@@ -442,7 +442,7 @@ Pierwsza migracja projektu; produkcyjny Supabase dostaje ją przez `npx supabase
 
 #### Manual
 
-- [ ] 5.9 Autor stosuje migrację na produkcyjnym Supabase przed merge'em PR
-- [ ] 5.4 Autor ustawia sekrety `OPENROUTER_API_KEY` i `OPENROUTER_MODEL` w Cloudflare i potwierdza model z ZDR w panelu OpenRoutera
-- [ ] 5.5 Autor na produkcji wkleja prawdziwy zrzut, dostaje propozycję z najwyżej 3 pozycjami na dziś i po „Biorę to” widzi je w `/dzisiaj` (lekcja nr 4)
-- [ ] 5.6 `wrangler tail trzy` podczas tego testu nie pokazuje treści zrzutu ani propozycji
+- [x] 5.9 Autor stosuje migrację na produkcyjnym Supabase przed merge'em PR — 4ea2b2c
+- [x] 5.4 Autor ustawia sekrety `OPENROUTER_API_KEY` i `OPENROUTER_MODEL` w Cloudflare i potwierdza model z ZDR w panelu OpenRoutera — 4ea2b2c
+- [x] 5.5 Autor na produkcji wkleja prawdziwy zrzut, dostaje propozycję z najwyżej 3 pozycjami na dziś i po „Biorę to” widzi je w `/dzisiaj` (lekcja nr 4) — 4ea2b2c
+- [x] 5.6 `wrangler tail trzy` podczas tego testu nie pokazuje treści zrzutu ani propozycji — 4ea2b2c

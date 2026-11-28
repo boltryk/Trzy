@@ -1,57 +1,55 @@
-# Handoff: stan projektu Trzy (2026-11-28, wieczór)
+# Handoff: stan projektu Trzy (2026-11-28, noc)
 
-Punkt startowy dla nowej sesji agenta. **Ta wersja leży na gałęzi `feat/first-sorted-day`** (na `main` jest starsza, sprzed planu S-01): w nowej sesji najpierw `git fetch origin feat/first-sorted-day` i `git switch feat/first-sorted-day`. Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita.
+Punkt startowy dla nowej sesji agenta. Ta wersja jest na `main` (po PR zamykającym S-01). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
 ## Termin
 
-Certyfikacja 6.12.2026 (decyzja D13), zostało 8 dni (stan na 28.11, ok. 19:30). Wymagania obowiązkowe: kontrola dostępu, CRUD sensowny dla domeny, logika biznesowa, dokumenty kontekstowe, co najmniej jeden test z perspektywy użytkownika; mile widziany publiczny URL.
+Certyfikacja 6.12.2026 (decyzja D13), zostało 8 dni (stan na 28.11, ok. 23:30). Wymagania obowiązkowe: kontrola dostępu, CRUD sensowny dla domeny, logika biznesowa, dokumenty kontekstowe, co najmniej jeden test z perspektywy użytkownika; mile widziany publiczny URL.
 
-| Wymaganie                      | Stan                                                                                                  |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| Kontrola dostępu               | ✅ magic link (FR-001), PR #8, #9                                                                     |
-| Dokumenty kontekstowe          | ✅ `prd.md`, `tech-stack.md`, `infrastructure.md`, `roadmap.md`, `lessons.md` (4 lekcje), `AGENTS.md` |
-| Test z perspektywy użytkownika | ✅ `scripts/smoke.mjs` (12 kroków logowania) i `npm test` (9 testów, Vitest) w CI                     |
-| Publiczny URL                  | ✅ https://trzy.lukasz-boltryk.workers.dev, auto-deploy po merge'u do `main`                          |
-| **CRUD sensowny dla domeny**   | 🟡 tabele z RLS i zapis planu gotowe (S-01 fazy 1, 3), brak ekranów (faza 4) i S-07                   |
-| **Logika biznesowa**           | 🟡 walidator, dzień 4:00, limit dzienny, endpointy — 75 testów (S-01 fazy 2–3); brak UI i smoke       |
+| Wymaganie                      | Stan                                                                                                                        |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Kontrola dostępu               | ✅ magic link (FR-001), PR #8, #9; RLS na danych, izolacja drugiego użytkownika w smoke                                     |
+| Dokumenty kontekstowe          | ✅ `prd.md`, `tech-stack.md`, `infrastructure.md`, `roadmap.md`, `lessons.md` (5 lekcji), `AGENTS.md`                       |
+| Test z perspektywy użytkownika | ✅ `scripts/smoke.mjs` (24 kroki: logowanie, zrzut → propozycja → plan → `/dzisiaj`, użytkownik B) i `npm test` (81) w CI   |
+| Publiczny URL                  | ✅ https://trzy.lukasz-boltryk.workers.dev, auto-deploy po merge'u do `main`                                                |
+| **CRUD sensowny dla domeny**   | 🟡 Create i Read (zrzut, plan, `/dzisiaj`) działają na produkcji (S-01); Update/Delete przychodzą z S-07 (historia zrzutów) |
+| **Logika biznesowa**           | ✅ walidator (limit 3, `source_text`, twarde terminy), dzień od 4:00, limit 20/dzień — na produkcji z prawdziwym modelem    |
 
 ## Cel na 6.12 (decyzja autora, 2026-11-28)
 
-Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, wszystkie konieczne FR). Punkt bezpieczny: po F-01 → S-01 → S-07 oba brakujące wymagania (CRUD, logika biznesowa) są domknięte; dlatego te trzy idą pierwsze, a S-09 (zgoda) i decyzja o `token_hash` w logach muszą być gotowe przed pierwszym testerem. F-01 zrobione i zarchiwizowane (#23, #24).
+Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, wszystkie konieczne FR). Punkt bezpieczny: F-01 ✅ → S-01 ✅ → **S-07** (Update/Delete domyka CRUD). S-09 (zgoda), decyzja o `token_hash` w logach i F2 (niżej) muszą być gotowe przed pierwszym testerem.
 
-**S-01 `first-sorted-day` (PR #25, szkic, gałąź `feat/first-sorted-day`):** fazy 1–3 z 5 zaimplementowane, każda po `/10x-impl-review` (APPROVED) i triage; CI zielone. `change.md`: `status: impl_reviewed`. Raporty: `context/changes/first-sorted-day/reviews/impl-review-phase-{1,2,3}.md`; zadania na kolejne fazy: `follow-ups/review-fixes.md` (**przeczytać przed fazą 4**).
+**S-01 `first-sorted-day` — zrobione i zarchiwizowane** (PR #25, merge `4ea2b2c`; zamknięcie i archiwum w PR z gałęzi `claude/upbeat-knuth-aozkzg`). Archiwum: `context/archive/2026-11-28-first-sorted-day/` (plan z Progress 100%, przeglądy faz 1–4, `follow-ups/review-fixes.md`). Na produkcji: migracja zastosowana, model Claude Haiku 5.5 przez OpenRouter (ZDR), test autora 28.11 przeszedł (2 pozycje na dziś → `/dzisiaj`, log bez treści). Przegląd PR #25 w porcjach **nie odbył się przed merge'em** — do zrobienia po fakcie, jeśli autor zechce.
 
-| Faza      | Commit                        | Co jest                                                                                                                                                                                                                                          |
-| --------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1. Dane   | `bd10c4c`, przegląd `8fa6f37` | migracja `supabase/migrations/20261128181000_first_sorted_day.sql`: `dumps`, `items` (klucz `(dump_id, user_id)`), `ai_runs` tylko select+insert, `create_plan` (`security invoker`, ≤ 3 „today”)                                                |
-| 2. Logika | `6c95580`, przegląd `d3dc9de` | `src/lib/day.ts` (`dayKey`, `isDueByTomorrow` — miniony twardy termin = dziś, decyzja autora), `src/lib/proposal.ts` (C → B → D → A, wadliwa pozycja → `rejected`, `source_text` ≥ 3 litery), `src/lib/ai/{openrouter-provider,prompt,index}.ts` |
-| 3. API    | `125f684`, przegląd `bbfb51d` | `src/lib/plan-service.ts` (logika + `PlanStore`), `src/lib/plan-store.ts` (adapter Supabase — **jeszcze niewywołany na prawdziwej bazie**), `src/lib/api-request.ts`, `src/pages/api/{proposal,plan}.ts`                                         |
+**Następne kroki (kolejność uzgodniona z autorem):**
 
-**Następny krok:** nowa sesja → `/10x-implement first-sorted-day phase 4`. Przed kodem: `plan.md` (faza 4), `follow-ups/review-fixes.md` — w fazie 4 dochodzi **smoke API** (F1 z przeglądu fazy 3: `AI_PROVIDER=mock` w jobie `smoke` + `POST /api/proposal` z `SAMPLE_DUMP` i `POST /api/plan`), a test 4.5 wkleja `SAMPLE_DUMP` (F3 z przeglądu fazy 2). Ćwiczenie z autorem przed fazą 4: jak sam zmieniłby `PROTECTED_ROUTES`, żeby chronić `/`, ale nie przechwycić `/auth/*` i `/api/auth/*`.
+1. **Mały PR: jakość pierwszego kroku** (decyzja autora: wariant A). `src/lib/ai/prompt.ts`: jedna czynność (bez „i”/„lub”), najwyżej ok. 2 minuty, bezokolicznik jak w tytułach, 2–3 przykłady dobry/zły; test jednostkowy na obecność reguł w prompcie. Jakość sprawdza autor na produkcji (CI ma mock). Przykład z produkcji: „Sprawdź rozkład autobusu lub kieruj samochód do mamy”.
+2. **Do decyzji autora:** drugie „Tak, wchodzę” przy aktywnej sesji pokazuje „Link wygasł” i skłania do nowej prośby o link (trafia w limit Supabase ~60 s). Propozycja: w `src/pages/api/auth/confirm.ts` przy błędzie `verifyOtp` i istniejącej sesji przekierować na `/`. PR albo backlog.
+3. **S-07 `dump-history`**: `/10x-new` → `/10x-plan` → … (punkt bezpieczny certyfikacji).
 
 ## Kurs (lekcje)
 
 - Moduł 1 (m1l1–m1l5) zamknięty. Z m1l4 zrobiony przegląd `/10x-rule-review` dla `AGENTS.md` (poprawki w #14).
 - m2l1 zrobione: `context/foundation/roadmap.md` (PR #20).
-- m2l2 i m2l3 przećwiczone na F-01: `/10x-new` → `/10x-plan` → `/10x-plan-review` → `/10x-implement` (3 fazy) → `/10x-impl-review` → `/10x-archive`. Archiwum: `context/archive/2026-11-28-test-harness-with-mock-ai/`.
-- Teraz: ten sam łańcuch dla S-01 — `/10x-implement` fazy 1–3 zrobione, po każdej `/10x-impl-review` z triage. Paczka `get m2l3` zawiera wszystkie skille potrzebne do końca M-1.
+- m2l2 i m2l3 przećwiczone dwa razy: na F-01 (archiwum `2026-11-28-test-harness-with-mock-ai/`) i na S-01 (5 faz, przegląd po fazach 1–4, archiwum `2026-11-28-first-sorted-day/`).
 - Materiały kursu nie są w repo (D14). W nowym kontenerze, z `NODE_USE_ENV_PROXY=1`:
   1. `mkdir -p .claude` (bez tego `get` nie ma gdzie pisać),
-  2. `npx @przeprogramowani/10x-cli@latest auth --method email --email <mail autora>`; autor klika link w mailu, sesja CLI ważna kilka godzin,
+  2. `npx @przeprogramowani/10x-cli@latest auth --method email --email <mail autora>`; autor klika link w mailu, sesja CLI ważna ok. godzinę; w trybie auto sesja może zablokować tę komendę — autor zatwierdza ją jawnie,
   3. `npx @przeprogramowani/10x-cli@latest get <lekcja> --course 10xdevs4 --tool claude-code --lang pl --no-course-rules`. Flaga `--no-course-rules` zostawia `CLAUDE.md` nietknięty; paczka zawiera skille wszystkich lekcji do wskazanej włącznie.
+  4. Skille pobrane w trakcie sesji nie są widoczne dla narzędzia Skill (wczytuje je start sesji); wtedy czytaj `.claude/skills/<nazwa>/SKILL.md` i wykonuj procedurę wprost.
 
 ## Otwarte PR i gałęzie
 
-- **PR #25** (szkic) z gałęzi `feat/first-sorted-day`, pierwsza linia opisu: „Nie mergować przed fazą 5”. Roadmapa S-01 → `in-progress`. Progress w `plan.md`: fazy 1–3 odhaczone z SHA. Sesja obserwowała PR (`subscribe_pr_activity`) — nowa sesja musi zasubskrybować ponownie, jeśli ma czekać na CI.
-- Ostatnie zmergowane: #18–#19 handoff i log produkcyjny, #20 roadmapa, #21 przypadkowy merge F-01 po fazie 1 → #22 revert → #23 F-01 od nowa, #24 przegląd implementacji i archiwizacja F-01.
-- Lekcja z #21: merge przed końcem planu wymagał revertu i „revertu revertu”; dlatego ostrzeżenie w opisie PR.
+- PR zamykający S-01 z gałęzi `claude/upbeat-knuth-aozkzg` (Progress, `change.md`, dziennik, handoff, archiwum) — do merge'u przez autora.
+- Ostatnie zmergowane: #23–#24 F-01, #25 S-01 (merge 28.11 wieczorem, bez przeglądu w porcjach).
+- Lekcja z #21: PR, który ma czekać, ma to w pierwszej linii opisu.
 
 ## Wdrożenie (stan 2026-11-28)
 
-- Job `deploy` działa (ostatnio po #23, przebieg 48: `npm test` w jobie `ci`, potem `deploy`).
-- S-01 wymaga przed merge'em: migracji na produkcyjnym Supabase, klucza i modelu OpenRouter (ZDR + `json_schema`, do potwierdzenia w panelu — openrouter.ai jest zablokowany w sesji), sekretów Workera `OPENROUTER_API_KEY` i `OPENROUTER_MODEL`. Kolejność w planie, kryteria 5.9 i 5.4.
-- Log z #15 potwierdzony na produkcji 2026-11-28 (`auth.confirm.failed { code: 'otp_expired', status: 403 }`); szczegóły w dzienniku `deploy-plan.md`.
-- Token Cloudflare w środowisku sesji wygasł po rotacji: do `wrangler tail` z sesji potrzebny nowy (formularz), albo autor uruchamia `tail` u siebie.
+- Job `deploy` działa (ostatnio po #25, przebieg 73).
+- Produkcja: tabele `dumps`, `items`, `ai_runs` i `create_plan` na produkcyjnym Supabase; sekrety Workera `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` (Claude Haiku 5.5); `AI_PROVIDER` nieustawione. Szczegóły i znaleziska z testu: dziennik `deploy-plan.md`, 2026-11-28.
+- Token Cloudflare w środowisku sesji wygasł po rotacji: do `wrangler tail` z sesji potrzebny nowy (formularz), albo autor uruchamia `npx.cmd wrangler tail trzy` u siebie i wkleja log.
+- Lokalnie u autora nie ma Dockera, więc `npx supabase start` nie działa; ręczne testy ekranów robimy na produkcji albo na zrzutach z przeglądarki headless w sesji.
 
 ## Środowisko sesji chmurowej
 
@@ -75,7 +73,8 @@ Obowiązują zasady z sekcji „Współpraca z autorem: tryb nauki” w `CLAUDE.
 
 ## Ryzyka do pamiętania
 
-- Termin: rdzeń MVP ma logikę i API (S-01 fazy 1–3), ale bez ekranów i bez testu na prawdziwej bazie; zostało 8 dni. Punkt bezpieczny: S-01 i S-07. Najbliższe ryzyko: adapter `plan-store.ts` (pierwsze wywołanie w smoke fazy 4).
+- Termin: S-01 na produkcji, zostało 8 dni; brakuje Update/Delete (S-07) do pełnego CRUD. Nie rozszerzać zakresu przed S-07.
+- **F2 z przeglądu fazy 4 S-01 (przed pierwszym testerem):** po drugim „Biorę to” tego samego dnia twardy termin z wcześniejszego planu znika z widoku — nie ma go w „Dzisiaj” ani w „Później” (reguła 7). Rozstrzygnąć w S-02 albo w wycinku z resetem dnia. Szczegóły: `context/archive/2026-11-28-first-sorted-day/follow-ups/review-fixes.md`.
 - `token_hash` w logach Cloudflare: platforma loguje adres żądania, a jednorazowy kod jest w `?` linku z maila (ważny ok. godzinę przed użyciem). Rozstrzygnąć przed pierwszym testerem: wyłączyć logi żądań (`observability.logs.invocation_logs`, do sprawdzenia w dokumentacji), przenieść kod do `#` albo świadomie zaakceptować. Dziennik: `deploy-plan.md`, 2026-11-28.
 - RODO: brak polityki prywatności — przed pierwszym testerem. Polityka dostawcy AI ustalona w planie S-01: `data_collection: "deny"`, `zdr: true`, `require_parameters: true`.
 - SMTP: Gmail z hasłem aplikacji; przy własnej domenie przejście na Resend (tylko ustawienia Supabase).
