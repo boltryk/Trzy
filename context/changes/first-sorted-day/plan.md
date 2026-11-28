@@ -384,14 +384,14 @@ Pierwsza migracja projektu; produkcyjny Supabase dostaje ją przez `npx supabase
 
 #### Automated
 
-- [x] 2.1 Testy przechodzą: `npm test`
-- [x] 2.2 Linting przechodzi: `npm run lint`
-- [x] 2.3 Sprawdzanie typów przechodzi: `npx astro check`
-- [x] 2.4 Build przechodzi: `npm run build`
+- [x] 2.1 Testy przechodzą: `npm test` — 6c95580
+- [x] 2.2 Linting przechodzi: `npm run lint` — 6c95580
+- [x] 2.3 Sprawdzanie typów przechodzi: `npx astro check` — 6c95580
+- [x] 2.4 Build przechodzi: `npm run build` — 6c95580
 
 #### Manual
 
-- [ ] 2.5 Autor przegląda reguły w `src/lib/proposal.ts` i potwierdza, że kolejność kroków (schemat → pokrycie → limit) zgadza się z regułą 4 i decyzjami planu
+- [x] 2.5 Autor przegląda reguły w `src/lib/proposal.ts` i potwierdza, że kolejność kroków (schemat → pokrycie → limit) zgadza się z regułą 4 i decyzjami planu — 6c95580
 
 ### Phase 3: API
 
