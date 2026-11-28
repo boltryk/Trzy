@@ -15,14 +15,10 @@ Certyfikacja 6.12.2026 (decyzja D13), zostało 8 dni. Wymagania obowiązkowe: ko
 | **CRUD sensowny dla domeny**   | ❌ zrzuty i pozycje (FR-003–FR-013)                                                              |
 | **Logika biznesowa**           | ❌ „Uporządkuj”: limit 3, twarde terminy, walidacja `source_text` (reguły 1, 4, 7 w `AGENTS.md`) |
 
-## Cel na 6.12 (decyzja autora, 2026-11-28)
-
-Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, wszystkie konieczne FR). Punkt bezpieczny: po F-01 → S-01 → S-07 oba brakujące wymagania (CRUD, logika biznesowa) są domknięte; dlatego te trzy idą pierwsze, a S-09 (zgoda) i decyzja o `token_hash` w logach muszą być gotowe przed pierwszym testerem. Następny krok: m2l2, `/10x-plan test-harness-with-mock-ai` (F-01).
-
 ## Kurs (lekcje)
 
 - Moduł 1 (m1l1–m1l5) zamknięty. Z m1l4 zrobiony przegląd `/10x-rule-review` dla `AGENTS.md` (poprawki w #14).
-- m2l1 zrobione: `context/foundation/roadmap.md` (PR #20). Następne: **m2l2** `/10x-new` → `/10x-plan` → `/10x-plan-review` → `/10x-implement` dla pierwszego strumienia; **m2l3** `/10x-impl-review`.
+- Następne: **m2l1** `/10x-roadmap` → `context/foundation/roadmap.md`, celem rdzeń MVP (zrzut → „Uporządkuj” → Dzisiaj); **m2l2** `/10x-new` → `/10x-plan` → `/10x-plan-review` → `/10x-implement` dla pierwszego strumienia; **m2l3** `/10x-impl-review`.
 - Materiały kursu nie są w repo (D14). W nowym kontenerze, z `NODE_USE_ENV_PROXY=1`:
   1. `mkdir -p .claude` (bez tego `get` nie ma gdzie pisać),
   2. `npx @przeprogramowani/10x-cli@latest auth --method email --email <mail autora>`; autor klika link w mailu, sesja CLI ważna kilka godzin,
