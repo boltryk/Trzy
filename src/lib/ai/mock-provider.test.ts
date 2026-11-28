@@ -17,6 +17,10 @@ async function itemsOf(scenario: ConstructorParameters<typeof MockProvider>[0]):
 }
 
 describe("MockProvider", () => {
+  it("TYMCZASOWY, faza 3: celowo czerwony test (dowód blokady CI)", () => {
+    expect(1 + 1).toBe(3);
+  });
+
   it("valid: 3 pozycje na dziś (jedna z twardym terminem) i 2 na później, każda z pokryciem w zrzucie", async () => {
     const items = await itemsOf("valid");
     expect(items.filter((i) => i.bucket === "today")).toHaveLength(3);
