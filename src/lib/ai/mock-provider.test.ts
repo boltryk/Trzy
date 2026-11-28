@@ -36,8 +36,11 @@ describe("MockProvider", () => {
     expect(SAMPLE_DUMP).toContain(items[0]?.source_text);
   });
 
-  it("many-items: 20 pozycji", async () => {
-    expect(await itemsOf("many-items")).toHaveLength(20);
+  it("many-items: 20 pozycji, każda z innym source_text obecnym w zrzucie", async () => {
+    const items = await itemsOf("many-items");
+    expect(items).toHaveLength(20);
+    expect(new Set(items.map((i) => i.source_text)).size).toBe(20);
+    for (const item of items) expect(SAMPLE_DUMP).toContain(item.source_text);
   });
 
   it("too-many-today: 4 pozycje na dziś, czyli więcej niż limit 3", async () => {

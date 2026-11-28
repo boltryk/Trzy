@@ -4,14 +4,18 @@ import { AIProviderError, type AIProvider, type ProposalInput } from "./provider
 // Kształt pozycji z context/research/idea-brief.md; schemat i walidację definiuje S-01,
 // więc S-01 może zmienić ten kształt razem z danymi poniżej.
 
-/** Stały przykładowy zrzut; `source_text` pozycji w scenariuszach odnosi się do niego. */
-export const SAMPLE_DUMP = [
+const SAMPLE_LINES = [
   "Jutro do 12 wysłać raport kwartalny do Marty.",
   "Odpisać Michałowi w sprawie weekendu.",
   "Kupić karmę dla Sadika.",
   "Umówić przegląd auta.",
   "Przeczytać artykuł o śnie.",
-].join("\n");
+];
+/** Dodatkowe linie, żeby każda z 20 pozycji `many-items` miała własne pokrycie (F3 z przeglądu F-01). */
+const EXTRA_LINES = Array.from({ length: 15 }, (_, i) => `Drobna sprawa numer ${String(i + 1)}.`);
+
+/** Stały przykładowy zrzut; `source_text` pozycji w scenariuszach odnosi się do niego. */
+export const SAMPLE_DUMP = [...SAMPLE_LINES, ...EXTRA_LINES].join("\n");
 
 interface MockItem {
   title: string;
@@ -63,10 +67,12 @@ const ARTICLE: MockItem = {
   due_date: null,
 };
 
-function manyItems(count: number): MockItem[] {
-  return Array.from({ length: count }, (_, i) => ({
+/** 20 pozycji, każda z unikalnym `source_text` z `SAMPLE_DUMP`; 3 pierwsze model daje na dziś. */
+function manyItems(): MockItem[] {
+  return [...SAMPLE_LINES, ...EXTRA_LINES].map((line, i) => ({
     ...CAR,
     title: `Pozycja ${String(i + 1)}`,
+    source_text: line,
     bucket: i < 3 ? "today" : "later",
   }));
 }
@@ -76,7 +82,7 @@ const scenarios = {
   valid: () => Promise.resolve({ items: [REPORT, REPLY, CAT_FOOD, CAR, ARTICLE] }),
   empty: () => Promise.resolve({ items: [] }),
   "single-item": () => Promise.resolve({ items: [REPLY] }),
-  "many-items": () => Promise.resolve({ items: manyItems(20) }),
+  "many-items": () => Promise.resolve({ items: manyItems() }),
   "too-many-today": () => Promise.resolve({ items: [REPORT, REPLY, CAT_FOOD, { ...CAR, bucket: "today" }] }),
   "ungrounded-item": () =>
     Promise.resolve({
