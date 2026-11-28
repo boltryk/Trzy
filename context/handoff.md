@@ -17,7 +17,7 @@ Certyfikacja 6.12.2026 (decyzja D13), zostało 8 dni. Wymagania obowiązkowe: ko
 
 ## Cel na 6.12 (decyzja autora, 2026-11-28)
 
-Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, wszystkie konieczne FR). Punkt bezpieczny: po F-01 → S-01 → S-07 oba brakujące wymagania (CRUD, logika biznesowa) są domknięte; dlatego te trzy idą pierwsze, a S-09 (zgoda) i decyzja o `token_hash` w logach muszą być gotowe przed pierwszym testerem. Następny krok: m2l2, `/10x-plan test-harness-with-mock-ai` (F-01).
+Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, wszystkie konieczne FR). Punkt bezpieczny: po F-01 → S-01 → S-07 oba brakujące wymagania (CRUD, logika biznesowa) są domknięte; dlatego te trzy idą pierwsze, a S-09 (zgoda) i decyzja o `token_hash` w logach muszą być gotowe przed pierwszym testerem. F-01 zrobione (#23). Następny krok: S-01, `/10x-new first-sorted-day` → `/10x-plan`; przed planem przeczytać `context/archive/2026-11-28-test-harness-with-mock-ai/follow-ups/review-fixes.md` (walidator dostaje bieżący dzień jako parametr).
 
 ## Kurs (lekcje)
 
