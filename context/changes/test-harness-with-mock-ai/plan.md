@@ -269,16 +269,16 @@ Brak; nowe pliki i jedna nowa zależność deweloperska.
 
 #### Automated
 
-- [x] 1.1 Testy przechodzą lokalnie: `npm test`
-- [x] 1.2 Linting przechodzi: `npm run lint`
-- [x] 1.3 Sprawdzanie typów przechodzi: `npx astro check`
-- [x] 1.4 Build przechodzi: `npm run build`
-- [x] 1.5 `vitest` jest w `package.json` w dokładnej wersji `5.1.2`
-- [x] 1.7 W PR do `main` joby `ci` i `smoke` są zielone
+- [x] 1.1 Testy przechodzą lokalnie: `npm test` — b1fc72a
+- [x] 1.2 Linting przechodzi: `npm run lint` — b1fc72a
+- [x] 1.3 Sprawdzanie typów przechodzi: `npx astro check` — b1fc72a
+- [x] 1.4 Build przechodzi: `npm run build` — b1fc72a
+- [x] 1.5 `vitest` jest w `package.json` w dokładnej wersji `5.1.2` — b1fc72a
+- [x] 1.7 W PR do `main` joby `ci` i `smoke` są zielone — b1fc72a
 
 #### Manual
 
-- [x] 1.6 Autor u siebie (Windows, PowerShell): `git clone https://github.com/boltryk/Trzy` albo `git pull` w istniejącym klonie, `git switch feat/test-harness-with-mock-ai`, `npm.cmd ci`, `npm.cmd test` i widzi „9 passed”
+- [x] 1.6 Autor u siebie (Windows, PowerShell): `git clone https://github.com/boltryk/Trzy` albo `git pull` w istniejącym klonie, `git switch feat/test-harness-with-mock-ai`, `npm.cmd ci`, `npm.cmd test` i widzi „9 passed” — b1fc72a
 
 ### Phase 2: CI i dokumentacja
 
