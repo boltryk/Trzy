@@ -410,11 +410,11 @@ Pierwsza migracja projektu; produkcyjny Supabase dostaje ją przez `npx supabase
 
 #### Automated
 
-- [ ] 4.1 Linting przechodzi: `npm run lint`
-- [ ] 4.2 Sprawdzanie typów przechodzi: `npx astro check`
-- [ ] 4.3 Build przechodzi: `npm run build`
-- [ ] 4.4 Testy przechodzą: `npm test`
-- [ ] 4.7 W PR job `smoke` jest zielony po zmianie tras
+- [x] 4.1 Linting przechodzi: `npm run lint` — ecaec10
+- [x] 4.2 Sprawdzanie typów przechodzi: `npx astro check` — ecaec10
+- [x] 4.3 Build przechodzi: `npm run build` — ecaec10
+- [x] 4.4 Testy przechodzą: `npm test` — ecaec10
+- [x] 4.7 W PR job `smoke` jest zielony po zmianie tras — ecaec10
 
 #### Manual
 
