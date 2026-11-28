@@ -1,6 +1,6 @@
 ---
 change_id: first-sorted-day
-title: Pierwszy uporządkowany dzień: zrzut, „Uporządkuj”, „Biorę to”, „Dzisiaj”
+title: Pierwszy uporządkowany dzień — zrzut, „Uporządkuj”, „Biorę to”, „Dzisiaj”
 status: new
 created: 2026-11-28
 updated: 2026-11-28
