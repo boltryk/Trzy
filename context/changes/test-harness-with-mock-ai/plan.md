@@ -284,13 +284,13 @@ Brak; nowe pliki i jedna nowa zależność deweloperska.
 
 #### Automated
 
-- [ ] 2.1 W PR job `ci` jest zielony i zawiera krok `npm test`
-- [ ] 2.2 Job `smoke` jest zielony
+- [x] 2.1 W PR job `ci` jest zielony i zawiera krok `npm test`
+- [x] 2.2 Job `smoke` jest zielony
 - [x] 2.3 Linting i formatowanie przechodzą na zmienionych plikach: `npm run lint`
 
 #### Manual
 
-- [ ] 2.4 Autor przegląda zmianę w `AGENTS.md` i potwierdza, że jest zrozumiała
+- [x] 2.4 Autor przegląda zmianę w `AGENTS.md` i potwierdza, że jest zrozumiała
 
 ### Phase 3: Dowód blokady wdrożenia
 
