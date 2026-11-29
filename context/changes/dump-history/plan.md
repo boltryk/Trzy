@@ -251,8 +251,8 @@ Nowa kolumna `updated_at` (nullable) i trigger; istniejące zrzuty mają `null`.
 
 #### Automated
 
-- [ ] 3.1 W PR job `smoke` jest zielony i przechodzi kroki: lista, edycja A, próby B (404), usunięcie A
-- [ ] 3.2 W PR job `ci` jest zielony
+- [x] 3.1 W PR job `smoke` jest zielony i przechodzi kroki: lista, edycja A, próby B (404), usunięcie A — 2b4405b
+- [x] 3.2 W PR job `ci` jest zielony — 2b4405b
 
 #### Manual
 
