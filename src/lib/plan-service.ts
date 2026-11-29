@@ -2,6 +2,7 @@ import { z } from "astro/zod";
 
 import { AIProviderError, type AIProvider } from "./ai/provider";
 import { hasCurrentConsent, type ConsentStore } from "./consent";
+import { CONSENT_REQUIRED_MESSAGE } from "./consent-text";
 import { dayKey } from "./day";
 import { InvalidProposalError, validateProposal, type ProposalItem } from "./proposal";
 
@@ -63,7 +64,7 @@ export const MESSAGES = {
   nothingToSave: "Nie ma czego zapisać. Uporządkuj tekst jeszcze raz.",
   saveFailed: "Nie udało się zapisać planu. Spróbuj jeszcze raz.",
   failed: "Coś poszło nie tak. Twój tekst zostaje w polu — spróbuj jeszcze raz.",
-  consentRequired: "Bez zgody nie wysyłamy tekstu do AI. Twój tekst zostaje w polu.",
+  consentRequired: CONSENT_REQUIRED_MESSAGE,
 } as const;
 
 const dumpText = z.string().trim().min(1).max(5000);

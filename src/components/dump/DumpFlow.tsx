@@ -1,16 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import ConsentText from "@/components/consent/ConsentText";
+import { CONSENT_REQUIRED_MESSAGE, CONSENT_VERSION } from "@/lib/consent-text";
 import type { ProposalItem } from "@/lib/proposal";
 
 // Ścieżka „zrzut → Uporządkuj → propozycja → Biorę to”. Nic nie jest zapisywane przed „Biorę to” (reguła 3),
 // a tekst zostaje w polu przy każdym błędzie (reguła 5). Bez liczników i czerwieni (reguła 2).
+// Bez zgody na AI (S-09) „Uporządkuj” nie wysyła tekstu, tylko pokazuje kartę zgody nad polem.
 
 interface Proposal {
   today: ProposalItem[];
   later: ProposalItem[];
 }
 
-type Status = "idle" | "sorting" | "saving";
+type Status = "idle" | "consenting" | "sorting" | "saving";
 
 const FALLBACK_ERROR = "Coś poszło nie tak. Twój tekst zostaje w polu — spróbuj jeszcze raz.";
 const EMPTY_PROPOSAL =
@@ -54,11 +57,20 @@ function ItemCard({ item }: { item: ProposalItem }) {
   );
 }
 
-export default function DumpFlow() {
+export default function DumpFlow({ hasConsent }: { hasConsent: boolean }) {
   const [text, setText] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const [proposal, setProposal] = useState<Proposal | null>(null);
+  const [consented, setConsented] = useState(hasConsent);
+  const [askConsent, setAskConsent] = useState(false);
+  const [consentMessage, setConsentMessage] = useState("");
+  const consentCard = useRef<HTMLElement>(null);
+
+  // Karta pojawia się nad polem, a przycisk jest pod nim: fokus przenosi do niej wzrok i czytnik ekranu.
+  useEffect(() => {
+    if (askConsent) consentCard.current?.focus();
+  }, [askConsent]);
 
   // Po „Wstecz” z /dzisiaj przeglądarka może przywrócić stronę z pamięci (bfcache) ze stanem „saving”;
   // bez tego przyciski zostałyby wyłączone do przeładowania (F3 z przeglądu fazy 4).
@@ -72,13 +84,34 @@ export default function DumpFlow() {
     };
   }, []);
 
+  function showConsentCard() {
+    setConsentMessage("");
+    setAskConsent(true);
+  }
+
   async function sort() {
+    setMessage("");
+    setProposal(null);
+    if (!consented) {
+      showConsentCard();
+      return;
+    }
+    await requestProposal();
+  }
+
+  async function requestProposal() {
     setStatus("sorting");
     setMessage("");
     setProposal(null);
     const { ok, data } = await postJson("/api/proposal", { dumpText: text });
     setStatus("idle");
     if (!ok) {
+      if (data.code === "consent_required") {
+        // Zgoda wycofana w międzyczasie (np. w innej karcie): pytamy jeszcze raz, tekst zostaje w polu.
+        setConsented(false);
+        showConsentCard();
+        return;
+      }
       setMessage(errorOf(data));
       return;
     }
@@ -88,6 +121,26 @@ export default function DumpFlow() {
       return;
     }
     setProposal(next);
+  }
+
+  async function agreeAndSort() {
+    setStatus("consenting");
+    setConsentMessage("");
+    const { ok, data } = await postJson("/api/consent", { version: CONSENT_VERSION });
+    if (!ok) {
+      setStatus("idle");
+      setConsentMessage(errorOf(data));
+      return;
+    }
+    setConsented(true);
+    setAskConsent(false);
+    await requestProposal();
+  }
+
+  function notNow() {
+    setAskConsent(false);
+    setConsentMessage("");
+    setMessage(CONSENT_REQUIRED_MESSAGE);
   }
 
   async function accept() {
@@ -111,6 +164,38 @@ export default function DumpFlow() {
 
   return (
     <div className="flex flex-col gap-4">
+      {askConsent ? (
+        <section
+          ref={consentCard}
+          tabIndex={-1}
+          aria-labelledby="consent-card-heading"
+          data-testid="consent-card"
+          className="flex flex-col gap-4 rounded-xl border border-white/20 bg-white/10 p-4 focus:outline-none"
+        >
+          <ConsentText headingId="consent-card-heading" />
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void agreeAndSort()}
+              className={`${button} bg-purple-500 text-white hover:bg-purple-400`}
+            >
+              {status === "consenting" ? "Zapisuję zgodę…" : "Zgadzam się i porządkuj"}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={notNow}
+              className={`${button} border border-white/20 text-white hover:bg-white/10`}
+            >
+              Nie teraz
+            </button>
+          </div>
+          <p role="status" aria-live="polite" className="text-sm text-blue-100">
+            {consentMessage}
+          </p>
+        </section>
+      ) : null}
       <textarea
         aria-labelledby="dump-heading"
         value={text}
@@ -132,6 +217,12 @@ export default function DumpFlow() {
       >
         {status === "sorting" ? "Porządkuję…" : "Uporządkuj"}
       </button>
+      <a
+        href="/zgoda"
+        className="-mt-2 inline-flex min-h-11 items-center self-center rounded-lg px-2 text-sm text-blue-100 underline underline-offset-4 hover:bg-white/10"
+      >
+        Co wysyłamy do AI
+      </a>
 
       <p role="status" aria-live="polite" className="text-sm text-blue-100">
         {message}
