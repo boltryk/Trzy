@@ -50,7 +50,7 @@ Pracujący dorosły, który porzucił co najmniej dwa task managery, rano nie wi
 | S-06 | later-list-review         | przejrzeć zwinięte „Później” bez licznika; stare pozycje znikają po 14 dniach                                                        | S-01          | FR-013                                                                                            | proposed |
 | S-07 | dump-history              | przeglądać, edytować i usuwać zapisane zrzuty                                                                                        | S-01          | FR-005                                                                                            | done     |
 | S-08 | delete-all-data           | usunąć wszystkie swoje dane jednym przyciskiem z jednym potwierdzeniem                                                               | S-01          | FR-014                                                                                            | proposed |
-| S-09 | ai-consent                | przed pierwszym uporządkowaniem zobaczyć, jakie dane idą do zewnętrznego przetwarzania, i wyrazić zgodę                              | S-01          | FR-015                                                                                            | proposed |
+| S-09 | ai-consent                | przed pierwszym uporządkowaniem zobaczyć, jakie dane idą do zewnętrznego przetwarzania, i wyrazić zgodę                              | S-01          | FR-015                                                                                            | planning |
 
 ## Streams
 
@@ -202,7 +202,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Unknowns:**
   - Którzy dostawcy modeli są dozwoleni — od tego zależy treść informacji przed zgodą. — Owner: autor. Block: no (planowanie może ruszyć; treść ekranu zgody uzupełnia się po decyzji).
 - **Risk:** Wymagane przed pierwszym testerem, nie przed autorem; dlatego po gwieździe przewodniej, a nie przed nią.
-- **Status:** proposed
+- **Status:** planning
 
 ## Backlog Handoff
 
