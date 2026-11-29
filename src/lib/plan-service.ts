@@ -1,6 +1,7 @@
 import { z } from "astro/zod";
 
 import { AIProviderError, type AIProvider } from "./ai/provider";
+import { hasCurrentConsent, type ConsentStore } from "./consent";
 import { dayKey } from "./day";
 import { InvalidProposalError, validateProposal, type ProposalItem } from "./proposal";
 
@@ -46,6 +47,8 @@ export interface ServiceResult {
 
 export interface ProposalDeps {
   store: PlanStore;
+  /** Zgoda na wysyłanie tekstu do AI (S-09); bez niej model nie jest wołany. */
+  consent: ConsentStore;
   provider: AIProvider;
   providerName: string;
   model: string | null;
@@ -60,6 +63,7 @@ export const MESSAGES = {
   nothingToSave: "Nie ma czego zapisać. Uporządkuj tekst jeszcze raz.",
   saveFailed: "Nie udało się zapisać planu. Spróbuj jeszcze raz.",
   failed: "Coś poszło nie tak. Twój tekst zostaje w polu — spróbuj jeszcze raz.",
+  consentRequired: "Bez zgody nie wysyłamy tekstu do AI. Twój tekst zostaje w polu.",
 } as const;
 
 const dumpText = z.string().trim().min(1).max(5000);
@@ -74,10 +78,21 @@ function logStoreError(label: string, err: unknown) {
   console.warn(label, { code });
 }
 
-/** „Uporządkuj”: limit → dostawca → walidacja. Zapisuje tylko metadane w ai_runs, nigdy planu ani treści. */
+/** „Uporządkuj”: zgoda → limit → dostawca → walidacja. Zapisuje tylko metadane w ai_runs, nigdy planu ani treści. */
 export async function runProposal(input: unknown, deps: ProposalDeps): Promise<ServiceResult> {
   const parsed = proposalRequest.safeParse(input);
   if (!parsed.success) return error(400, MESSAGES.badDump);
+
+  // Zgoda przed licznikiem: odmowa nie zużywa limitu i nie zapisuje ai_runs (S-09, FR-015).
+  let consented: boolean;
+  try {
+    consented = await hasCurrentConsent(deps.consent);
+  } catch (err) {
+    // Bez odczytu zgody nie wiemy, czy wolno wysłać tekst: odmawiamy (fail closed).
+    logStoreError("plan.consent.failed", err);
+    return error(503, MESSAGES.unavailable);
+  }
+  if (!consented) return { status: 403, body: { error: MESSAGES.consentRequired, code: "consent_required" } };
 
   const now = deps.now ?? (() => new Date());
   const today = dayKey(now());

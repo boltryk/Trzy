@@ -233,6 +233,8 @@ const steps = [
   ],
   ["home renders for signed-in user", () => request("/"), { status: 200 }],
   ["today renders for signed-in user", () => request("/dzisiaj"), { status: 200 }],
+  // S-09: bez zgody „Uporządkuj” dostaje 403. Pełne kroki zgody (odmowa, wycofanie) — faza 3.
+  ["user A gives AI consent", () => request("/api/consent", { method: "POST", json: { version: 1 } }), { status: 200 }],
   ["proposal returns 3 items for today", () => requestProposal(), { status: 200 }],
   ["plan is saved", () => savePlan(), { status: 200 }],
   ["second plan the same day is saved", () => savePlan(), { status: 200 }],
