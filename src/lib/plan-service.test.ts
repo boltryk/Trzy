@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { MockProvider, SAMPLE_DUMP, type MockScenario } from "./ai/mock-provider";
+import { CONSENT_VERSION, type ConsentStore } from "./consent";
 import {
   DAILY_LIMIT,
   MESSAGES,
@@ -44,8 +45,30 @@ class FakeStore implements PlanStore {
   }
 }
 
-const deps = (store: PlanStore, scenario: MockScenario = "valid") => ({
+/** Zgoda na AI (S-09). Domyślnie jest w bieżącej wersji, żeby dotychczasowe testy sprawdzały ścieżkę ze zgodą. */
+class FakeConsent implements ConsentStore {
+  version: number | null = CONSENT_VERSION;
+  reads = 0;
+  failRead = false;
+
+  currentVersion() {
+    this.reads++;
+    if (this.failRead) return Promise.reject(new StoreError("PGRST301"));
+    return Promise.resolve(this.version);
+  }
+  accept(version: number) {
+    this.version = version;
+    return Promise.resolve();
+  }
+  withdraw() {
+    this.version = null;
+    return Promise.resolve();
+  }
+}
+
+const deps = (store: PlanStore, scenario: MockScenario = "valid", consent: ConsentStore = new FakeConsent()) => ({
   store,
+  consent,
   provider: new MockProvider(scenario),
   providerName: "mock",
   model: null,
@@ -158,6 +181,77 @@ describe("runProposal", () => {
     const propose = vi.spyOn(MockProvider.prototype, "propose");
     await runProposal({ dumpText: SAMPLE_DUMP }, deps(store));
     expect(propose).toHaveBeenCalledWith({ dumpText: SAMPLE_DUMP, laterTitles: ["Umówić dentystę"] });
+  });
+});
+
+describe("runProposal: zgoda na AI (S-09)", () => {
+  function spies(store: FakeStore) {
+    return {
+      propose: vi.spyOn(MockProvider.prototype, "propose"),
+      count: vi.spyOn(store, "countRunsOn"),
+      record: vi.spyOn(store, "recordRun"),
+    };
+  }
+
+  it("strażnik: ze zgodą ten sam układ woła licznik, model i zapis ai_runs", async () => {
+    const store = new FakeStore();
+    const consent = new FakeConsent();
+    const { propose, count, record } = spies(store);
+
+    expect((await runProposal({ dumpText: SAMPLE_DUMP }, deps(store, "valid", consent))).status).toBe(200);
+    expect(consent.reads).toBe(1);
+    expect(count).toHaveBeenCalledTimes(1);
+    expect(propose).toHaveBeenCalledTimes(1);
+    expect(record).toHaveBeenCalledTimes(1);
+    expect(store.runs).toHaveLength(1);
+  });
+
+  it.each([
+    ["brak zgody", null],
+    ["zgoda na starą wersję", CONSENT_VERSION - 1],
+  ])("403 consent_required (%s): bez licznika, modelu i ai_runs", async (_name, version) => {
+    const store = new FakeStore();
+    const consent = new FakeConsent();
+    consent.version = version;
+    const { propose, count, record } = spies(store);
+
+    expect(await runProposal({ dumpText: SAMPLE_DUMP }, deps(store, "valid", consent))).toEqual({
+      status: 403,
+      body: { error: MESSAGES.consentRequired, code: "consent_required" },
+    });
+    expect(consent.reads).toBe(1); // zgoda faktycznie sprawdzona
+    expect(count).not.toHaveBeenCalled();
+    expect(propose).not.toHaveBeenCalled();
+    expect(record).not.toHaveBeenCalled();
+    expect(store.runs).toHaveLength(0);
+  });
+
+  it("błąd odczytu zgody → 503 (fail closed), log samego kodu, bez modelu", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const store = new FakeStore();
+    const consent = new FakeConsent();
+    consent.failRead = true;
+    const { propose, count, record } = spies(store);
+
+    expect(await runProposal({ dumpText: SAMPLE_DUMP }, deps(store, "valid", consent))).toEqual({
+      status: 503,
+      body: { error: MESSAGES.unavailable },
+    });
+    expect(warn).toHaveBeenCalledWith("plan.consent.failed", { code: "PGRST301" });
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("Sadika");
+    expect(count).not.toHaveBeenCalled();
+    expect(propose).not.toHaveBeenCalled();
+    expect(record).not.toHaveBeenCalled();
+  });
+
+  it("zły zrzut → 400 przed odczytem zgody", async () => {
+    const consent = new FakeConsent();
+    consent.version = null;
+    expect(await runProposal({ dumpText: "   " }, deps(new FakeStore(), "valid", consent))).toEqual({
+      status: 400,
+      body: { error: MESSAGES.badDump },
+    });
+    expect(consent.reads).toBe(0);
   });
 });
 

@@ -2,6 +2,26 @@
 import DumpFlow from "@/components/dump/DumpFlow";
 import Topbar from "@/components/Topbar.astro";
 import Layout from "@/layouts/Layout.astro";
+import { hasCurrentConsent } from "@/lib/consent";
+import { supabaseConsentStore } from "@/lib/consent-store";
+import { StoreError } from "@/lib/plan-service";
+import { createClient } from "@/lib/supabase";
+
+// Trasa chroniona w middleware. Zgodę na AI (S-09) czytamy tu, żeby „Uporządkuj” bez zgody od razu
+// pokazało kartę. Błąd odczytu → brak zgody (karta zamiast wysyłki), w logu tylko kod (reguła 6).
+const user = Astro.locals.user;
+const db = createClient(Astro.request.headers, Astro.cookies);
+let hasConsent = false;
+
+if (db && user) {
+  try {
+    hasConsent = await hasCurrentConsent(supabaseConsentStore(db, user.id));
+  } catch (error) {
+    if (!(error instanceof StoreError)) throw error;
+    // eslint-disable-next-line no-console -- celowy log samego kodu błędu do wrangler tail (reguła 6)
+    console.error("consent.read.failed", { code: error.code });
+  }
+}
 ---
 
 <Layout>
@@ -11,7 +31,7 @@ import Layout from "@/layouts/Layout.astro";
       <h1 id="dump-heading" class="mb-4 text-2xl font-semibold">
         Co masz teraz w głowie?
       </h1>
-      <DumpFlow client:load />
+      <DumpFlow client:load hasConsent={hasConsent} />
     </div>
   </main>
 </Layout>

@@ -1,0 +1,58 @@
+---
+import ConsentSettings from "@/components/consent/ConsentSettings";
+import ConsentText from "@/components/consent/ConsentText";
+import Topbar from "@/components/Topbar.astro";
+import Layout from "@/layouts/Layout.astro";
+import { hasCurrentConsent } from "@/lib/consent";
+import { supabaseConsentStore } from "@/lib/consent-store";
+import { formatDay } from "@/lib/dumps-format";
+import { StoreError } from "@/lib/plan-service";
+import { createClient } from "@/lib/supabase";
+
+// „Co wysyłamy do AI” (S-09, FR-015): treść zgody, jej stan i wycofanie. Trasa chroniona w middleware.
+// GET tylko czyta (lekcja nr 1). Z błędów logujemy wyłącznie kod (reguła 6).
+const user = Astro.locals.user;
+const db = createClient(Astro.request.headers, Astro.cookies);
+let acceptedDay: string | null = null;
+let unavailable = !db || !user;
+
+if (db && user) {
+  try {
+    // Zgoda liczy się tylko w bieżącej wersji (hasCurrentConsent); datę dobieramy osobnym odczytem przez RLS.
+    if (await hasCurrentConsent(supabaseConsentStore(db, user.id))) {
+      const { data, error } = await db.from("ai_consents").select("accepted_at").eq("user_id", user.id).maybeSingle();
+      if (error) throw new StoreError(error.code);
+      const row: { accepted_at: string } | null = data;
+      acceptedDay = row ? formatDay(new Date(row.accepted_at)) : null;
+    }
+  } catch (error) {
+    unavailable = true;
+    if (!(error instanceof StoreError)) throw error;
+    // eslint-disable-next-line no-console -- celowy log samego kodu błędu do wrangler tail (reguła 6)
+    console.error("consent.read.failed", { code: error.code });
+  }
+}
+---
+
+<Layout title="Co wysyłamy do AI · Trzy">
+  <main class="bg-cosmic min-h-screen p-4 text-white">
+    <div class="mx-auto max-w-xl">
+      <Topbar />
+      <h1 class="mb-4 text-2xl font-semibold">Co wysyłamy do AI</h1>
+      <div class="flex flex-col gap-6">
+        <ConsentText />
+        {unavailable ? (
+          <p class="text-blue-100">Nie udało się sprawdzić zgody. Odśwież stronę za chwilę.</p>
+        ) : (
+          <ConsentSettings client:load acceptedDay={acceptedDay} />
+        )}
+        <a
+          href="/"
+          class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-white/20 px-4 font-medium hover:bg-white/10"
+        >
+          Wróć do zrzutu
+        </a>
+      </div>
+    </div>
+  </main>
+</Layout>

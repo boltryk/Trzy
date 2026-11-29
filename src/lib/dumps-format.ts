@@ -1,4 +1,4 @@
-// Napisy ekranu historii (S-07): odmiana „sprawa” i data zrzutu po polsku. Czyste funkcje z testami.
+// Napisy ekranów historii (S-07) i zgody (S-09): odmiana „sprawa” i daty po polsku. Czyste funkcje z testami.
 
 const createdFormat = new Intl.DateTimeFormat("pl-PL", {
   timeZone: "Europe/Warsaw",
@@ -8,6 +8,8 @@ const createdFormat = new Intl.DateTimeFormat("pl-PL", {
   minute: "2-digit",
   hourCycle: "h23",
 });
+
+const dayFormat = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long" });
 
 /** „sprawę” (1), „sprawy” (2–4, 22–24…), „spraw” (0, 5–21, 25…) — biernik, jak w „Usunąć zrzut i 3 sprawy?”. */
 export function sprawy(count: number): string {
@@ -27,4 +29,10 @@ export function deleteQuestion(itemCount: number): string {
 export function formatCreated(at: Date): string {
   const parts = Object.fromEntries(createdFormat.formatToParts(at).map((p) => [p.type, p.value]));
   return `${parts.day} ${parts.month}, ${parts.hour}:${parts.minute}`;
+}
+
+/** Sam dzień w czasie Europe/Warsaw, np. „29 listopada” (stan zgody na stronie „Co wysyłamy do AI”). */
+export function formatDay(at: Date): string {
+  const parts = Object.fromEntries(dayFormat.formatToParts(at).map((p) => [p.type, p.value]));
+  return `${parts.day} ${parts.month}`;
 }

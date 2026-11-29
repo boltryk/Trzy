@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { deleteQuestion, formatCreated, sprawy } from "./dumps-format";
+import { deleteQuestion, formatCreated, formatDay, sprawy } from "./dumps-format";
 
 describe("sprawy", () => {
   it.each([
@@ -36,5 +36,16 @@ describe("formatCreated", () => {
 
   it("latem (UTC+2) i po północy UTC: dzień i godzina lokalne", () => {
     expect(formatCreated(new Date("2026-07-14T22:30:00Z"))).toBe("15 lipca, 00:30");
+  });
+});
+
+describe("formatDay", () => {
+  it("zimą (UTC+1): sam dzień w Warszawie", () => {
+    expect(formatDay(new Date("2026-11-29T17:05:00Z"))).toBe("29 listopada");
+  });
+
+  it("po północy w Warszawie, gdy w UTC jest jeszcze poprzedni dzień", () => {
+    expect(formatDay(new Date("2026-11-29T23:30:00Z"))).toBe("30 listopada");
+    expect(formatDay(new Date("2026-07-14T22:30:00Z"))).toBe("15 lipca");
   });
 });
