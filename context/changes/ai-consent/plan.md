@@ -269,15 +269,15 @@ Jedno dodatkowe zapytanie po kluczu głównym przy każdym „Uporządkuj” i p
 
 #### Automated
 
-- [ ] 1.1 Testy przechodzą: `npm test`
-- [ ] 1.2 Linting przechodzi: `npm run lint`
-- [ ] 1.3 Sprawdzanie typów przechodzi: `npx astro check`
-- [ ] 1.4 Build przechodzi: `npm run build`
+- [x] 1.1 Testy przechodzą: `npm test` — 85a4e76
+- [x] 1.2 Linting przechodzi: `npm run lint` — 85a4e76
+- [x] 1.3 Sprawdzanie typów przechodzi: `npx astro check` — 85a4e76
+- [x] 1.4 Build przechodzi: `npm run build` — 85a4e76
 - [ ] 1.5 W PR job `smoke` jest zielony: migracja stosuje się na czystej bazie, a dotychczasowe kroki przechodzą ze zgodą
 
 #### Manual
 
-- [ ] 1.6 Autor przegląda migrację: polityki RLS na każdą operację, brak dostępu `anon`, kaskada z `auth.users`
+- [x] 1.6 Autor przegląda migrację: polityki RLS na każdą operację, brak dostępu `anon`, kaskada z `auth.users` — 8b5a072
 
 ### Phase 2: Ekrany
 
