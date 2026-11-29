@@ -238,10 +238,10 @@ Nowa kolumna `updated_at` (nullable) i trigger; istniejące zrzuty mają `null`.
 
 #### Automated
 
-- [ ] 2.1 Testy przechodzą: `npm test`
-- [ ] 2.2 Linting przechodzi: `npm run lint`
-- [ ] 2.3 Sprawdzanie typów przechodzi: `npx astro check`
-- [ ] 2.4 Build przechodzi: `npm run build`
+- [x] 2.1 Testy przechodzą: `npm test` — 38c3e28
+- [x] 2.2 Linting przechodzi: `npm run lint` — 38c3e28
+- [x] 2.3 Sprawdzanie typów przechodzi: `npx astro check` — 38c3e28
+- [x] 2.4 Build przechodzi: `npm run build` — 38c3e28
 
 #### Manual
 
