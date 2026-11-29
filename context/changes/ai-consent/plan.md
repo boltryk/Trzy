@@ -296,8 +296,8 @@ Jedno dodatkowe zapytanie po kluczu głównym przy każdym „Uporządkuj” i p
 
 #### Automated
 
-- [ ] 3.1 W PR job `smoke` jest zielony i przechodzi kroki: odmowa bez zgody, zgoda → propozycja, izolacja B, wycofanie A → odmowa
-- [ ] 3.2 W PR job `ci` jest zielony
+- [x] 3.1 W PR job `smoke` jest zielony i przechodzi kroki: odmowa bez zgody, zgoda → propozycja, izolacja B, wycofanie A → odmowa — 7bcabb7
+- [x] 3.2 W PR job `ci` jest zielony — 7bcabb7
 
 #### Manual
 
