@@ -74,6 +74,8 @@ describe("buildMessages: wiadomość systemowa (prompt v2)", () => {
       'przy pierwszej sprawie "today", a gdy "today" jest puste — przy pierwszej sprawie "later"',
     );
     expect(systemText).not.toContain("Nie musisz używać „my”");
+    expect(systemText).toContain("Gdy odpowiedź ma co najmniej dwie pozycje, dokładnie jeden pierwszy krok");
+    expect(systemText).toContain("Przy jednej pozycji krok jest bez „my”.");
     expect(systemText).toContain("Źle: „Otwórzmy dokument z danymi.”");
     expect(systemText).toContain("zapisuj wielką literą: Ci, Ciebie, Tobie, Twój");
   });
