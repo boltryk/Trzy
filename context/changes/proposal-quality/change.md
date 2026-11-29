@@ -1,7 +1,7 @@
 ---
 change_id: proposal-quality
 title: Jakość propozycji — pora dnia, naturalna kolejność i jeden pierwszy krok
-status: planned
+status: plan_reviewed
 created: 2026-11-29
 updated: 2026-11-29
 archived_at: null
