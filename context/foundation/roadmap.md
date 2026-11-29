@@ -188,7 +188,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Parallel with:** S-02, S-03, S-04, S-05, S-06, S-07, S-09
 - **Blockers:** —
 - **Unknowns:** —
-- **Risk:** Musi objąć każdą tabelę dodaną przez wcześniejsze wycinki; im później, tym więcej do usunięcia, ale też pełniejsza lista.
+- **Risk:** Musi objąć każdą tabelę dodaną przez wcześniejsze wycinki; im później, tym więcej do usunięcia, ale też pełniejsza lista. Usunięcie danych obejmuje też wiersz zgody `ai_consents` z S-09 (inaczej zgoda przetrwa „usuń wszystko”).
 - **Status:** proposed
 
 ### S-09: Zgoda na przetwarzanie przez AI

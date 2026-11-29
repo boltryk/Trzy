@@ -67,7 +67,7 @@ Tabela zgód z RLS, serwis zgody, bramka w `runProposal`, endpointy `POST`/`DELE
 
 **Intent**: Jedno źródło prawdy o wersji i treści zgody oraz czysta logika zgody i wycofania, testowalna bez bazy.
 
-**Contract**: `CONSENT_VERSION = 1`; `CONSENT_TEXT` (treść v1 z sekcji „Treść zgody v1” niżej, jako dane: nagłówek, akapity, lista); `interface ConsentStore { currentVersion(): Promise<number | null>; accept(version: number): Promise<void>; withdraw(): Promise<void> }`; `hasCurrentConsent(store): Promise<boolean>` (`currentVersion() === CONSENT_VERSION`); `acceptConsent(input, store): Promise<ServiceResult>` — body `{ version }` (zod, liczba całkowita) → 400 przy złym ciele, 409 gdy `version !== CONSENT_VERSION`, 200 `{ version }`, 500 przy błędzie magazynu (log tylko `code`); `withdrawConsent(store)` → 200 `{ withdrawn: true }` (także gdy wiersza nie było), 500 przy błędzie. `supabaseConsentStore(db, userId)`: `accept` = upsert po `user_id` z `accepted_at = now()`, `withdraw` = delete z `.eq("user_id")`.
+**Contract**: `CONSENT_VERSION = 1`; `CONSENT_TEXT` (treść v1 z sekcji „Treść zgody v1” niżej, jako dane: nagłówek, akapity, lista); `interface ConsentStore { currentVersion(): Promise<number | null>; accept(version: number): Promise<void>; withdraw(): Promise<void> }`; `hasCurrentConsent(store): Promise<boolean>` (`currentVersion() === CONSENT_VERSION`); `acceptConsent(input, store): Promise<ServiceResult>` — body `{ version }` (zod, liczba całkowita) → 400 przy złym ciele, 409 gdy `version !== CONSENT_VERSION`, 200 `{ version }`, 500 przy błędzie magazynu (log tylko `code`); `withdrawConsent(store)` → 200 `{ withdrawn: true }` (także gdy wiersza nie było), 500 przy błędzie. `supabaseConsentStore(db, userId)`: `accept` = upsert po `user_id`, który jawnie ustawia `version` i `accepted_at` (czas serwera Workera, nie przeglądarki) — `default now()` działa tylko przy INSERT, a ponowna zgoda po podbiciu wersji to UPDATE (F1 z przeglądu planu); `withdraw` = delete z `.eq("user_id")`.
 
 #### 3. Bramka w `runProposal`
 
@@ -97,7 +97,7 @@ Tabela zgód z RLS, serwis zgody, bramka w `runProposal`, endpointy `POST`/`DELE
 
 #### Automated Verification:
 
-- Testy przechodzą: `npm test` (nowe: `consent.test.ts`; bramka w `plan-service.test.ts`: brak zgody i stara wersja → 403 bez wołania modelu i bez `recordRun`, błąd odczytu → 503, zgoda → dotychczasowe zachowanie)
+- Testy przechodzą: `npm test` (nowe: `consent.test.ts` z testem przypinającym treść do wersji; bramka w `plan-service.test.ts`: brak zgody i stara wersja → 403 bez wołania modelu i bez `recordRun`, błąd odczytu → 503, zgoda → dotychczasowe zachowanie)
 - Linting przechodzi: `npm run lint`
 - Sprawdzanie typów przechodzi: `npx astro check`
 - Build przechodzi: `npm run build`
@@ -174,7 +174,7 @@ Pełny przepływ zgody i izolacja na prawdziwym Supabase w CI, potem migracja na
 
 **Intent**: FR-015 i izolacja zgody sprawdzone na prawdziwej bazie, z pozytywnym strażnikiem przed każdą odmową (lekcja nr 7).
 
-**Contract**: A po zalogowaniu: „proposal without consent is refused” (403, `consent_required`) **przed** krokiem zgody z fazy 1 — strażnikiem jest kolejny krok, w którym to samo żądanie po zgodzie daje 200. B: `/zgoda` pokazuje „Nie wyrażono zgody”, `POST /api/proposal` → 403, `DELETE /api/consent` → 200 (usuwa tylko swój brak wiersza). A po krokach B: `/zgoda` pokazuje zgodę (B nie wycofał zgody A); `DELETE /api/consent` → 200; `POST /api/proposal` → 403; `/zgoda` → „Nie wyrażono zgody”. Kroki wycofania A na końcu, po wszystkich krokach, które potrzebują propozycji.
+**Contract**: A po zalogowaniu: „proposal without consent is refused” (403, `consent_required`) **przed** krokiem zgody z fazy 1 — strażnikiem jest kolejny krok, w którym to samo żądanie po zgodzie daje 200. A: `/zgoda` pokazuje „Zgoda wyrażona” **przed** krokami B — pozytywny strażnik dla sprawdzeń B (F2, lekcja nr 7). B: `/zgoda` pokazuje „Nie wyrażono zgody”, `POST /api/proposal` → 403, `DELETE /api/consent` → 200 (usuwa tylko swój brak wiersza). A po krokach B: `/zgoda` pokazuje zgodę (B nie wycofał zgody A); `DELETE /api/consent` → 200; `POST /api/proposal` → 403; `/zgoda` → „Nie wyrażono zgody”. Kroki wycofania A na końcu, po wszystkich krokach, które potrzebują propozycji.
 
 #### 2. Produkcja (bramka ręczna autora)
 
@@ -228,7 +228,7 @@ Przyciski w karcie: „Zgadzam się i porządkuj” / „Nie teraz”.
 
 ### Unit Tests:
 
-- `consent.test.ts`: `acceptConsent` (zła wersja → 409, złe ciało → 400, błąd magazynu → 500, sukces → 200), `withdrawConsent` (sukces także bez wiersza, błąd → 500), `hasCurrentConsent` (brak, stara wersja, bieżąca).
+- `consent.test.ts`: `acceptConsent` (zła wersja → 409, złe ciało → 400, błąd magazynu → 500, sukces → 200), `withdrawConsent` (sukces także bez wiersza, błąd → 500), `hasCurrentConsent` (brak, stara wersja, bieżąca); test przypinający treść do wersji: cały `CONSENT_TEXT` porównany z zapisaną treścią v1, a przy rozjeździe test pada z komunikatem „zmieniłeś treść zgody — podbij CONSENT_VERSION” (F4).
 - `plan-service.test.ts`: brak zgody i stara wersja → 403 z `consent_required`, model niewołany, `countRunsOn` i `recordRun` niewołane; błąd odczytu zgody → 503; zła treść zrzutu → 400 przed sprawdzeniem zgody; dotychczasowe testy z atrapą „zgoda jest”.
 
 ### Integration Tests:
