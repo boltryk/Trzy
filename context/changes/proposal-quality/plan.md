@@ -241,14 +241,14 @@ Brak zmian w bazie. Plany zapisane przed zmianą mają `position` według starej
 
 #### Automated
 
-- [ ] 1.1 Testy przechodzą: `npm test`
-- [ ] 1.2 Linting przechodzi: `npm run lint`
-- [ ] 1.3 Sprawdzanie typów przechodzi: `npx astro check`
-- [ ] 1.4 Build przechodzi: `npm run build`
+- [x] 1.1 Testy przechodzą: `npm test`
+- [x] 1.2 Linting przechodzi: `npm run lint`
+- [x] 1.3 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 1.4 Build przechodzi: `npm run build`
 
 #### Manual
 
-- [ ] 1.5 Autor przegląda zmianę w `validateProposal` i potwierdza, że skład „Dzisiaj” i „Później” się nie zmienił (reguły 1 i 7), a zmieniła się tylko kolejność wyświetlania
+- [x] 1.5 Autor przegląda zmianę w `validateProposal` i potwierdza, że skład „Dzisiaj” i „Później” się nie zmienił (reguły 1 i 7), a zmieniła się tylko kolejność wyświetlania
 
 ### Phase 2: Prompt
 

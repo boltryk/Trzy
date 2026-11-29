@@ -1,4 +1,4 @@
-import { dayKey } from "../day";
+import { dayKey, warsawTime } from "../day";
 import { buildMessages, RESPONSE_SCHEMA } from "./prompt";
 import { AIProviderError, type AIProvider, type ProposalInput } from "./provider";
 
@@ -14,7 +14,7 @@ export interface OpenRouterOptions {
   /** Podstawiany w testach; domyślnie globalny fetch. */
   fetch?: typeof fetch;
   timeoutMs?: number;
-  /** Bieżąca chwila do wyliczenia daty w prompcie; podstawiana w testach. */
+  /** Bieżąca chwila do wyliczenia daty i godziny w prompcie; podstawiana w testach. */
   now?: () => Date;
 }
 
@@ -44,9 +44,11 @@ export class OpenRouterProvider implements AIProvider {
   }
 
   private async request(input: ProposalInput): Promise<unknown> {
+    // Jeden odczyt chwili: data i godzina muszą opisywać ten sam moment (np. tuż przed 4:00).
+    const now = this.now();
     const body = {
       model: this.options.model,
-      messages: buildMessages(input, dayKey(this.now())),
+      messages: buildMessages(input, dayKey(now), warsawTime(now)),
       response_format: {
         type: "json_schema",
         json_schema: { name: "proposal", strict: true, schema: RESPONSE_SCHEMA },

@@ -87,9 +87,11 @@ function parse(raw: unknown): { items: ProposalItem[]; invalid: number } {
 const hasContent = (s: string) => (s.match(/[\p{L}\p{N}]/gu) ?? []).length >= MIN_SOURCE_CHARS;
 
 /**
- * Kolejność kroków ma znaczenie: schemat → pokrycie → pierwszeństwo twardych terminów → limit 3.
+ * Kolejność kroków ma znaczenie: schemat → pokrycie → pierwszeństwo twardych terminów → limit 3
+ * → ułożenie wybranych w kolejności modelu.
  * Obcięcie przed odrzuceniem mogłoby zostawić „Dzisiaj” niepełne, a obcięcie przed
  * pierwszeństwem — wyrzucić twardy termin na jutro na rzecz zwykłej pozycji.
+ * Pierwszeństwo decyduje tylko, CO wchodzi do „Dzisiaj”; w JAKIEJ kolejności — decyduje model (D3).
  */
 export function validateProposal(raw: unknown, dumpText: string, today: string): ValidatedProposal {
   // 1. Schemat (reguła 4): zła koperta → wyjątek, zła pozycja → odrzucona
@@ -113,8 +115,16 @@ export function validateProposal(raw: unknown, dumpText: string, today: string):
 
   // 4. Limit 3 (reguła 1): nadmiar trafia na początek „Później”, z zachowanym is_hard i due_date
   const candidates = [...urgent, ...otherToday];
+
+  // 5. Kolejność „Dzisiaj” (D3): wybrane pozycje w kolejności z odpowiedzi modelu, żeby lista
+  //    odpowiadała przebiegowi dnia. Sortujemy dopiero po obcięciu — sortowanie przed nim
+  //    zmieniłoby, które pozycje wchodzą do „Dzisiaj” (reguły 1 i 7). „Później” bez zmian.
+  const positionInResponse = new Map(items.map((item, index) => [item, index]));
+  const selected = candidates
+    .slice(0, MAX_TODAY)
+    .sort((a, b) => (positionInResponse.get(a) ?? 0) - (positionInResponse.get(b) ?? 0));
   return {
-    today: candidates.slice(0, MAX_TODAY).map((item) => ({ ...item, bucket: "today" as const })),
+    today: selected.map((item) => ({ ...item, bucket: "today" as const })),
     later: [...candidates.slice(MAX_TODAY), ...otherLater].map((item) => ({ ...item, bucket: "later" as const })),
     rejected,
   };

@@ -135,7 +135,7 @@ describe("validateProposal: twarde terminy (reguły 1 i 7)", () => {
       bucket,
     });
 
-  it("4 twarde dziś/jutro → 3 najwcześniejsze dziś (remis: kolejność w zrzucie), czwarta w „Później”", () => {
+  it("4 twarde dziś/jutro → 3 najwcześniejsze dziś (remis: kolejność w zrzucie), czwarta w „Później”; „Dzisiaj” w kolejności modelu", () => {
     const raw = {
       items: [
         item({ title: "E", source_text: "E zwykła." }),
@@ -146,12 +146,13 @@ describe("validateProposal: twarde terminy (reguły 1 i 7)", () => {
       ],
     };
     const result = validateProposal(raw, dump, TODAY);
-    expect(result.today.map((i) => i.title)).toEqual(["B", "D", "A"]);
+    // Wybór: B, D (dziś), A (jutro, wcześniej w zrzucie); wyświetlenie w kolejności modelu (D3)
+    expect(result.today.map((i) => i.title)).toEqual(["A", "B", "D"]);
     expect(result.later.map((i) => i.title)).toEqual(["C", "E"]);
     expect(result.later[0]).toMatchObject({ is_hard: true, due_date: "2026-11-29", bucket: "later" });
   });
 
-  it("twardy termin z bucket later wchodzi do „Dzisiaj” przed zwykłymi pozycjami", () => {
+  it("twardy termin z bucket later na końcu odpowiedzi wypiera ostatnią zwykłą i stoi na końcu „Dzisiaj”", () => {
     const raw = {
       items: [
         item({ title: "E1", source_text: "E zwykła." }),
@@ -160,7 +161,23 @@ describe("validateProposal: twarde terminy (reguły 1 i 7)", () => {
         hard("A", "2026-11-29", "later"),
       ],
     };
-    expect(validateProposal(raw, dump, TODAY).today.map((i) => i.title)).toEqual(["A", "E1", "E2"]);
+    const result = validateProposal(raw, dump, TODAY);
+    expect(result.today.map((i) => i.title)).toEqual(["E1", "E2", "A"]);
+    expect(result.later.map((i) => i.title)).toEqual(["E3"]);
+  });
+
+  it("pilny termin w środku odpowiedzi jest wybrany dzięki pierwszeństwu i wyświetlony na swoim miejscu (D3)", () => {
+    const raw = {
+      items: [
+        item({ title: "A", source_text: "E zwykła." }),
+        item({ title: "B", source_text: "B do dziś.", is_hard: true, due_date: TODAY }),
+        item({ title: "C", source_text: "E zwykła." }),
+        item({ title: "D", source_text: "E zwykła." }),
+      ],
+    };
+    const result = validateProposal(raw, dump, TODAY);
+    expect(result.today.map((i) => i.title)).toEqual(["A", "B", "C"]);
+    expect(result.later.map((i) => i.title)).toEqual(["D"]);
   });
 
   it("termin, który minął, też ma pierwszeństwo (decyzja autora)", () => {
@@ -172,7 +189,8 @@ describe("validateProposal: twarde terminy (reguły 1 i 7)", () => {
         item({ title: "Stary", source_text: "B do dziś.", is_hard: true, due_date: "2026-11-20", bucket: "later" }),
       ],
     };
-    expect(validateProposal(raw, dump, TODAY).today[0]?.title).toBe("Stary");
+    // Wchodzi do „Dzisiaj” (wypiera E3), a stoi na końcu, bo tak ułożył go model (D3)
+    expect(validateProposal(raw, dump, TODAY).today.map((i) => i.title)).toEqual(["E1", "E2", "Stary"]);
   });
 
   it("twardy termin pojutrze nie ma pierwszeństwa i zostaje tam, gdzie wskazał model", () => {

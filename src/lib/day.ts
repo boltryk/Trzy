@@ -13,6 +13,13 @@ const warsawParts = new Intl.DateTimeFormat("en-CA", {
   hourCycle: "h23",
 });
 
+const warsawClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Warsaw",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
 /** Dodaje `days` dni do daty `YYYY-MM-DD` (arytmetyka kalendarzowa, bez stref czasowych). */
 export function addDays(day: string, days: number): string {
   const [year, month, date] = day.split("-").map(Number);
@@ -27,6 +34,15 @@ export function dayKey(now: Date): string {
   const parts = Object.fromEntries(warsawParts.formatToParts(now).map((p) => [p.type, p.value]));
   const localDay = `${parts.year}-${parts.month}-${parts.day}`;
   return Number(parts.hour) < DAY_START_HOUR ? addDays(localDay, -1) : localDay;
+}
+
+/**
+ * Lokalna godzina `HH:MM` (zegar 24-godzinny) w Warszawie dla chwili `now`, np. do promptu (pora dnia, D6).
+ * To godzina zegarowa, nie „godzina dnia Trzy”: o 1:30 w nocy zwraca „01:30”, choć dayKey to jeszcze dzień poprzedni.
+ */
+export function warsawTime(now: Date): string {
+  const parts = Object.fromEntries(warsawClock.formatToParts(now).map((p) => [p.type, p.value]));
+  return `${parts.hour}:${parts.minute}`;
 }
 
 /**

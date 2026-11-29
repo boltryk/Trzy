@@ -24,14 +24,17 @@ Zasady:
 - Nie twórz pozycji, które powtarzają sprawy z listy „Już w Później”.
 - Pisz spokojnie i bez oceniania. Nie dodawaj komentarzy poza JSON.`;
 
-/** Wiadomości do modelu: tylko zrzut, data dnia i tytuły z „Później” — bez e-maila i identyfikatorów (reguła 6). */
-export function buildMessages(input: ProposalInput, today: string) {
+/**
+ * Wiadomości do modelu: tylko zrzut, data dnia, godzina w Warszawie i tytuły z „Później” —
+ * bez e-maila i identyfikatorów (reguła 6). Godzina mówi modelowi, jaka jest pora dnia (D6).
+ */
+export function buildMessages(input: ProposalInput, today: string, time: string) {
   const later = input.laterTitles.length > 0 ? input.laterTitles.map((t) => `- ${t}`).join("\n") : "(pusto)";
   return [
     { role: "system" as const, content: SYSTEM },
     {
       role: "user" as const,
-      content: `Dzisiejsza data: ${today}\n\nJuż w Później:\n${later}\n\nTekst użytkownika:\n<<<\n${input.dumpText}\n>>>`,
+      content: `Data dnia: ${today}, godzina w Warszawie: ${time}\n\nJuż w Później:\n${later}\n\nTekst użytkownika:\n<<<\n${input.dumpText}\n>>>`,
     },
   ];
 }
