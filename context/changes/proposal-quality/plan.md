@@ -291,13 +291,13 @@ Brak zmian w bazie. Plany zapisane przed zmianą mają `position` według starej
 
 #### Automated
 
-- [ ] 3.1 W PR job `ci` jest zielony
-- [ ] 3.2 W PR job `smoke` jest zielony
+- [x] 3.1 W PR job `ci` jest zielony — 7918c7f
+- [x] 3.2 W PR job `smoke` jest zielony — 7918c7f
 
 #### Manual
 
-- [ ] 3.3 Przegląd PR w porcjach zamknięty przed merge'em (lekcja nr 6)
+- [x] 3.3 Przegląd PR w porcjach zamknięty przed merge'em (lekcja nr 6) — 7918c7f
 - [ ] 3.4 Zrzut 1 (ok. 23:30): na dziś tylko spanie, „wstać” i „obiad” w „Później”
-- [ ] 3.5 Zrzut 2 (dzień): każdy pierwszy krok to jedno zdanie z jedną czynnością, bez „i” i „lub”, różne formy, „my” najwyżej raz
+- [x] 3.5 Zrzut 2 (dzień): każdy pierwszy krok to jedno zdanie z jedną czynnością, bez „i” i „lub”, różne formy, „my” najwyżej raz — 7918c7f (po #28, 29.11 14:20)
 - [ ] 3.6 Zrzut 3 (ok. 18:00): raport w „Dzisiaj”, kolejność jak u modelu
-- [ ] 3.7 `wrangler tail trzy` w czasie testów nie pokazuje treści zrzutów ani propozycji
+- [x] 3.7 `wrangler tail trzy` w czasie testów nie pokazuje treści zrzutów ani propozycji — 7918c7f

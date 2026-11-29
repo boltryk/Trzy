@@ -1,4 +1,4 @@
-# Handoff: stan projektu Trzy (2026-11-28, noc)
+# Handoff: stan projektu Trzy (2026-11-29, ok. 14:45)
 
 Punkt startowy dla nowej sesji agenta. Ta wersja jest na `main` (po PR zamykającym S-01). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
@@ -21,11 +21,11 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 **S-01 `first-sorted-day` — zrobione i zarchiwizowane** (PR #25, merge `4ea2b2c`; zamknięcie i archiwum w PR z gałęzi `claude/upbeat-knuth-aozkzg`). Archiwum: `context/archive/2026-11-28-first-sorted-day/` (plan z Progress 100%, przeglądy faz 1–4, `follow-ups/review-fixes.md`). Na produkcji: migracja zastosowana, model Claude Haiku 5.5 przez OpenRouter (ZDR), test autora 28.11 przeszedł (2 pozycje na dziś → `/dzisiaj`, log bez treści). Przegląd PR #25 w porcjach **nie odbył się przed merge'em** — do zrobienia po fakcie, jeśli autor zechce.
 
-**Następne kroki (kolejność uzgodniona z autorem):**
+**`proposal-quality` — wdrożone, czeka na 2 zrzuty wieczorne** (PR #27, #28; plan: `context/changes/proposal-quality/plan.md`). Prompt v2 autora („TRZY — ASYSTENT DNIA v2.0”) z godziną w Warszawie, zależnościami, kolejnością modelu na ekranie, partnerskim „my” dokładnie raz (przy ≥ 2 pozycjach), karta bez etykiety „Pierwszy krok:”; walidator wymusza „Dzisiaj” tylko dla twardych terminów na dziś i minionych (termin na jutro decyduje model); `/dzisiaj` pokazuje sekcję „Z terminem na dziś” z zapisanego „Później”. Reguły 1, 6, 7 w `AGENTS.md` zmienione decyzją autora. Progress: 3.1–3.3, 3.5, 3.7 ✅; **otwarte 3.6 (zrzut ok. 18:00: „Wyjść na spacer z psem. Do jutra do 9 wysłać raport do Marty. Ugotować kolację.” → raport w „Dzisiaj”) i 3.4 (ok. 23:30: „Położyć się spać. Wstać o 7. Zrobić obiad.” → na dziś tylko spanie)**. Potem: `change.md` → implemented, `/10x-archive proposal-quality`, mapa projektu.
 
-1. **Mały PR: jakość pierwszego kroku** (decyzja autora: wariant A). `src/lib/ai/prompt.ts`: jedna czynność (bez „i”/„lub”), najwyżej ok. 2 minuty, bezokolicznik jak w tytułach, 2–3 przykłady dobry/zły; test jednostkowy na obecność reguł w prompcie. Jakość sprawdza autor na produkcji (CI ma mock). Przykład z produkcji: „Sprawdź rozkład autobusu lub kieruj samochód do mamy”.
-2. **Do decyzji autora:** drugie „Tak, wchodzę” przy aktywnej sesji pokazuje „Link wygasł” i skłania do nowej prośby o link (trafia w limit Supabase ~60 s). Propozycja: w `src/pages/api/auth/confirm.ts` przy błędzie `verifyOtp` i istniejącej sesji przekierować na `/`. PR albo backlog.
-3. **S-07 `dump-history`**: `/10x-new` → `/10x-plan` → … (punkt bezpieczny certyfikacji).
+**S-07 `dump-history` — plan po przeglądzie (SOUND)**, gałąź `claude/upbeat-knuth-aozkzg` (commity `abc7205`, `b34ffed`, jeszcze bez PR). Plan: `context/changes/dump-history/plan.md`, 10 decyzji autora (kaskada przy usuwaniu z potwierdzeniem „Usunąć zrzut i N spraw z niego?”, edycja tylko tekstu, `updated_at` triggerem, `/historia`, `PATCH`/`DELETE /api/dumps/[id]`, smoke z użytkownikiem B). **Następny krok: `/10x-implement dump-history phase 1`** (migracja `updated_at`, `src/lib/dumps.ts`, endpointy) — autor zostawił tryb do uznania agenta; rekomendacja: migrację pisać w kontekście (przegląd 1.6 autora), resztę można delegować. Migracja na produkcji przed merge'em (faza 3).
+
+**Pozostałe decyzje i pomysły:** drugie „Tak, wchodzę” przy aktywnej sesji → `/` (do decyzji autora); backlog: wybór tonu (kandydat FR-019), B2 (wieczorny plan na jutro, przed S-05), uwaga przy US-120 (krok przy wydarzeniu: godzina wyjścia).
 
 ## Kurs (lekcje)
 
@@ -40,8 +40,8 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 ## Otwarte PR i gałęzie
 
-- PR zamykający S-01 z gałęzi `claude/upbeat-knuth-aozkzg` (Progress, `change.md`, dziennik, handoff, archiwum) — do merge'u przez autora.
-- Ostatnie zmergowane: #23–#24 F-01, #25 S-01 (merge 28.11 wieczorem, bez przeglądu w porcjach).
+- Gałąź `claude/upbeat-knuth-aozkzg`: plan S-07 (bez PR). Zmergowane 29.11: #26 (archiwum S-01), #27 (`proposal-quality`), #28 (ciepło promptu).
+- Ostatnie zmergowane: #23–#24 F-01, #25 S-01 (bez przeglądu w porcjach → lekcja nr 6), #26–#28 (z przeglądem).
 - Lekcja z #21: PR, który ma czekać, ma to w pierwszej linii opisu.
 
 ## Wdrożenie (stan 2026-11-28)
