@@ -1,10 +1,10 @@
 ---
 change_id: dump-history
 title: Historia zrzutów — przeglądanie, edycja i usuwanie
-status: implementing
+status: archived
 created: 2026-11-29
 updated: 2026-11-29
-archived_at: null
+archived_at: 2026-11-29T19:27:00Z
 ---
 
 ## Notes

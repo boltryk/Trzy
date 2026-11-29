@@ -1,29 +1,31 @@
-# Handoff: stan projektu Trzy (2026-11-29, ok. 14:45)
+# Handoff: stan projektu Trzy (2026-11-29, ok. 20:30)
 
-Punkt startowy dla nowej sesji agenta. Ta wersja jest na `main` (po PR zamykającym S-01). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
+Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/upbeat-knuth-aozkzg` (archiwum S-07, jeszcze bez PR do `main`). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
 ## Termin
 
-Certyfikacja 6.12.2026 (decyzja D13), zostało 8 dni (stan na 28.11, ok. 23:30). Wymagania obowiązkowe: kontrola dostępu, CRUD sensowny dla domeny, logika biznesowa, dokumenty kontekstowe, co najmniej jeden test z perspektywy użytkownika; mile widziany publiczny URL.
+Certyfikacja 6.12.2026 (decyzja D13), zostało 7 dni (stan na 29.11, ok. 20:30). Wymagania obowiązkowe: kontrola dostępu, CRUD sensowny dla domeny, logika biznesowa, dokumenty kontekstowe, co najmniej jeden test z perspektywy użytkownika; mile widziany publiczny URL.
 
-| Wymaganie                      | Stan                                                                                                                        |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| Kontrola dostępu               | ✅ magic link (FR-001), PR #8, #9; RLS na danych, izolacja drugiego użytkownika w smoke                                     |
-| Dokumenty kontekstowe          | ✅ `prd.md`, `tech-stack.md`, `infrastructure.md`, `roadmap.md`, `lessons.md` (6 lekcji), `AGENTS.md`                       |
-| Test z perspektywy użytkownika | ✅ `scripts/smoke.mjs` (24 kroki: logowanie, zrzut → propozycja → plan → `/dzisiaj`, użytkownik B) i `npm test` (81) w CI   |
-| Publiczny URL                  | ✅ https://trzy.lukasz-boltryk.workers.dev, auto-deploy po merge'u do `main`                                                |
-| **CRUD sensowny dla domeny**   | 🟡 Create i Read (zrzut, plan, `/dzisiaj`) działają na produkcji (S-01); Update/Delete przychodzą z S-07 (historia zrzutów) |
-| **Logika biznesowa**           | ✅ walidator (limit 3, `source_text`, twarde terminy), dzień od 4:00, limit 20/dzień — na produkcji z prawdziwym modelem    |
+| Wymaganie                      | Stan                                                                                                                                                      |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kontrola dostępu               | ✅ magic link (FR-001), PR #8, #9; RLS na danych, izolacja drugiego użytkownika w smoke                                                                   |
+| Dokumenty kontekstowe          | ✅ `prd.md`, `tech-stack.md`, `infrastructure.md`, `roadmap.md`, `lessons.md` (7 lekcji), `AGENTS.md`                                                     |
+| Test z perspektywy użytkownika | ✅ `scripts/smoke.mjs` (34 kroki: logowanie, zrzut → propozycja → plan → `/dzisiaj`, historia z edycją i usuwaniem, użytkownik B) i `npm test` (146) w CI |
+| Publiczny URL                  | ✅ https://trzy.lukasz-boltryk.workers.dev, auto-deploy po merge'u do `main`                                                                              |
+| **CRUD sensowny dla domeny**   | ✅ Create/Read (S-01) i Update/Delete zrzutów na `/historia` (S-07) na produkcji; B dostaje 404 na cudzy zrzut (smoke)                                    |
+| **Logika biznesowa**           | ✅ walidator (limit 3, `source_text`, twarde terminy), dzień od 4:00, limit 20/dzień — na produkcji z prawdziwym modelem                                  |
 
 ## Cel na 6.12 (decyzja autora, 2026-11-28)
 
-Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, wszystkie konieczne FR). Punkt bezpieczny: F-01 ✅ → S-01 ✅ → **S-07** (Update/Delete domyka CRUD). S-09 (zgoda), decyzja o `token_hash` w logach i F2 (niżej) muszą być gotowe przed pierwszym testerem.
+Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, wszystkie konieczne FR). Punkt bezpieczny osiągnięty: F-01 ✅ → S-01 ✅ → S-07 ✅ (pełny CRUD). S-09 (zgoda), decyzja o `token_hash` w logach i F2 (niżej) muszą być gotowe przed pierwszym testerem.
 
 **S-01 `first-sorted-day` — zrobione i zarchiwizowane** (PR #25, merge `4ea2b2c`; zamknięcie i archiwum w PR z gałęzi `claude/upbeat-knuth-aozkzg`). Archiwum: `context/archive/2026-11-28-first-sorted-day/` (plan z Progress 100%, przeglądy faz 1–4, `follow-ups/review-fixes.md`). Na produkcji: migracja zastosowana, model Claude Haiku 5.5 przez OpenRouter (ZDR), test autora 28.11 przeszedł (2 pozycje na dziś → `/dzisiaj`, log bez treści). Przegląd PR #25 w porcjach **nie odbył się przed merge'em** — do zrobienia po fakcie, jeśli autor zechce.
 
-**`proposal-quality` — wdrożone, czeka na 2 zrzuty wieczorne** (PR #27, #28; plan: `context/changes/proposal-quality/plan.md`). Prompt v2 autora („TRZY — ASYSTENT DNIA v2.0”) z godziną w Warszawie, zależnościami, kolejnością modelu na ekranie, partnerskim „my” dokładnie raz (przy ≥ 2 pozycjach), karta bez etykiety „Pierwszy krok:”; walidator wymusza „Dzisiaj” tylko dla twardych terminów na dziś i minionych (termin na jutro decyduje model); `/dzisiaj` pokazuje sekcję „Z terminem na dziś” z zapisanego „Później”. Reguły 1, 6, 7 w `AGENTS.md` zmienione decyzją autora. Progress: 3.1–3.3, 3.5, 3.7 ✅; **otwarte 3.6 (zrzut ok. 18:00: „Wyjść na spacer z psem. Do jutra do 9 wysłać raport do Marty. Ugotować kolację.” → raport w „Dzisiaj”) i 3.4 (ok. 23:30: „Położyć się spać. Wstać o 7. Zrobić obiad.” → na dziś tylko spanie)**. Potem: `change.md` → implemented, `/10x-archive proposal-quality`, mapa projektu.
+**`proposal-quality` — wdrożone, czeka na 2 zrzuty wieczorne** (PR #27, #28; plan: `context/changes/proposal-quality/plan.md`). Prompt v2 autora („TRZY — ASYSTENT DNIA v2.0”) z godziną w Warszawie, zależnościami, kolejnością modelu na ekranie, partnerskim „my” dokładnie raz (przy ≥ 2 pozycjach), karta bez etykiety „Pierwszy krok:”; walidator wymusza „Dzisiaj” tylko dla twardych terminów na dziś i minionych (termin na jutro decyduje model); `/dzisiaj` pokazuje sekcję „Z terminem na dziś” z zapisanego „Później”. Reguły 1, 6, 7 w `AGENTS.md` zmienione decyzją autora. Progress: 3.1–3.3, 3.5, 3.7 ✅; 3.6 ✅; **otwarte tylko 3.4 (ok. 23:30: „Położyć się spać. Wstać o 7. Zrobić obiad.” → na dziś tylko spanie)**. Potem: `change.md` → implemented, `/10x-archive proposal-quality`, mapa projektu.
 
-**S-07 `dump-history` — plan po przeglądzie (SOUND)**, gałąź `claude/upbeat-knuth-aozkzg` (commity `abc7205`, `b34ffed`, jeszcze bez PR). Plan: `context/changes/dump-history/plan.md`, 10 decyzji autora (kaskada przy usuwaniu z potwierdzeniem „Usunąć zrzut i N spraw z niego?”, edycja tylko tekstu, `updated_at` triggerem, `/historia`, `PATCH`/`DELETE /api/dumps/[id]`, smoke z użytkownikiem B). **Następny krok: `/10x-implement dump-history phase 1`** (migracja `updated_at`, `src/lib/dumps.ts`, endpointy) — autor zostawił tryb do uznania agenta; rekomendacja: migrację pisać w kontekście (przegląd 1.6 autora), resztę można delegować. Migracja na produkcji przed merge'em (faza 3).
+**S-07 `dump-history` — zrobione i zarchiwizowane** (PR #29, merge `06e0a81`; archiwum: `context/archive/2026-11-29-dump-history/`). `/historia`: 20 zrzutów na stronę, „Pokaż starsze” jako link z kursorem `(created_at, id)`, „Popraw tekst” (trigger `updated_at`, „edytowano”), usuwanie z kaskadą po potwierdzeniu „Usunąć zrzut i N spraw z niego?”. Migracja `updated_at` na produkcji zastosowana przed merge'em, przegląd w 3 porcjach przed merge'em (jedna poprawka), test autora na telefonie i `wrangler tail` ✅. Bez formalnego `/10x-impl-review` (zgoda autora przy archiwizacji). Lekcja nr 7: „Test negatywny potrzebuje pozytywnego strażnika”.
+
+**Następny krok (do wyboru autora):** 3.4 `proposal-quality` o 23:30 i jej archiwum; potem kolejny wycinek M-1 — rekomendacja S-09 `ai-consent` (warunek przed pierwszym testerem) albo S-08 `delete-all-data` (FR-014, mały, wzorzec z S-07).
 
 **Pozostałe decyzje i pomysły:** drugie „Tak, wchodzę” przy aktywnej sesji → `/` (do decyzji autora); backlog: wybór tonu (kandydat FR-019), B2 (wieczorny plan na jutro, przed S-05), uwaga przy US-120 (krok przy wydarzeniu: godzina wyjścia).
 
@@ -40,7 +42,7 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 ## Otwarte PR i gałęzie
 
-- Gałąź `claude/upbeat-knuth-aozkzg`: plan S-07 (bez PR). Zmergowane 29.11: #26 (archiwum S-01), #27 (`proposal-quality`), #28 (ciepło promptu).
+- Gałąź `claude/upbeat-knuth-aozkzg`: archiwum S-07 i ten handoff (bez PR). Zmergowane 29.11: #29 (S-07). Zmergowane 29.11: #26 (archiwum S-01), #27 (`proposal-quality`), #28 (ciepło promptu).
 - Ostatnie zmergowane: #23–#24 F-01, #25 S-01 (bez przeglądu w porcjach → lekcja nr 6), #26–#28 (z przeglądem).
 - Lekcja z #21: PR, który ma czekać, ma to w pierwszej linii opisu.
 
@@ -73,7 +75,7 @@ Obowiązują zasady z sekcji „Współpraca z autorem: tryb nauki” w `CLAUDE.
 
 ## Ryzyka do pamiętania
 
-- Termin: S-01 na produkcji, zostało 8 dni; brakuje Update/Delete (S-07) do pełnego CRUD. Nie rozszerzać zakresu przed S-07.
+- Termin: zostało 7 dni; wymagania obowiązkowe certyfikacji spełnione. Przed pierwszym testerem: S-09 (zgoda), decyzja o `token_hash` w logach, F2.
 - **F2 z przeglądu fazy 4 S-01 (przed pierwszym testerem):** po drugim „Biorę to” tego samego dnia twardy termin z wcześniejszego planu znika z widoku — nie ma go w „Dzisiaj” ani w „Później” (reguła 7). Rozstrzygnąć w S-02 albo w wycinku z resetem dnia. Szczegóły: `context/archive/2026-11-28-first-sorted-day/follow-ups/review-fixes.md`.
 - `token_hash` w logach Cloudflare: platforma loguje adres żądania, a jednorazowy kod jest w `?` linku z maila (ważny ok. godzinę przed użyciem). Rozstrzygnąć przed pierwszym testerem: wyłączyć logi żądań (`observability.logs.invocation_logs`, do sprawdzenia w dokumentacji), przenieść kod do `#` albo świadomie zaakceptować. Dziennik: `deploy-plan.md`, 2026-11-28.
 - RODO: brak polityki prywatności — przed pierwszym testerem. Polityka dostawcy AI ustalona w planie S-01: `data_collection: "deny"`, `zdr: true`, `require_parameters: true`.

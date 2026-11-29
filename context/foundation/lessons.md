@@ -43,3 +43,10 @@
 - **Problem**: PR #25 (S-01) zmergowano bez przeglądu w porcjach (CLAUDE.md, punkt 5); migracja była przed merge'em, ale przegląd bezpieczeństwa, ścieżki użytkownika i testów odbył się dopiero po wdrożeniu.
 - **Rule**: Przed merge'em PR-a wdrażającego kod zleć agentowi przegląd w porcjach i odpowiedz na jego pytania; merge zrób dopiero po zamknięciu ostatniej porcji. Po oznaczeniu PR-a jako Ready for review nie merguj go tego samego dnia, jeśli nie przeszedł przeglądu w porcjach.
 - **Applies to**: implement, impl-review
+
+## Test negatywny potrzebuje pozytywnego strażnika
+
+- **Context**: Testy weryfikujące brak danych, odmowę dostępu, niepowodzenie operacji lub brak niepożądanych efektów, np. zero kart, HTTP 404, izolację danych użytkowników czy brak wycieku informacji w logach. W Trzy dotyczy to m.in. izolacji użytkowników oraz weryfikacji pustej historii po usunięciu zrzutu.
+- **Problem**: Test negatywny może zakończyć się sukcesem z niewłaściwego powodu (false positive). Błędny regex może zawsze zwracać zero kart, a odpowiedź HTTP 404 dla usuniętego zasobu jest nieodróżnialna od oczekiwanej odmowy dostępu wynikającej z RLS. W testach S-01 i S-07 konieczne było wielokrotne uzupełnianie asercji kontrolnych oraz zmiana kolejności operacji.
+- **Rule**: Każdą asercję negatywną poprzedź pozytywną asercją kontrolną, wykonaną w tym samym przebiegu testowym, przy użyciu tego samego mechanizmu obserwacji. Potwierdź, że dane istnieją, są wykrywalne i dostępne w uprawnionym kontekście. Weryfikuj dokładną oczekiwaną liczność, jeśli jest znana, zamiast sprawdzać wyłącznie niepustość zbioru. Operacje destrukcyjne wykonuj dopiero po zakończeniu wszystkich testów, które wymagają istnienia danego zasobu.
+- **Applies to**: plan, implement, impl-review
