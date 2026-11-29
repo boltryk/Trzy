@@ -46,9 +46,11 @@ export function warsawTime(now: Date): string {
 }
 
 /**
- * Czy termin wypada najpóźniej jutro. Termin, który już minął, też się liczy (decyzja autora w fazie 2:
+ * Czy termin wypada najpóźniej dziś. Termin, który już minął, też się liczy (decyzja autora w fazie 2 S-01:
  * przeterminowany twardy termin jest najpilniejszy), ale UI nie pokazuje „po terminie” (reguła 2).
+ * Termin na jutro nie jest tu pilny: model rozróżnia zadanie przed terminem (dziś) od zdarzenia jutro
+ * („Później”) — decyzja autora 29.11 przy prompcie v2 (proposal-quality).
  */
-export function isDueByTomorrow(due: string, today: string): boolean {
-  return due <= addDays(today, 1);
+export function isDueByToday(due: string, today: string): boolean {
+  return due <= today;
 }

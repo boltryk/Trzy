@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addDays, dayKey, isDueByTomorrow, warsawTime } from "./day";
+import { addDays, dayKey, isDueByToday, warsawTime } from "./day";
 
 describe("dayKey", () => {
   it("zimą (UTC+1): 3:59 w Warszawie to jeszcze poprzedni dzień, 4:00 już nowy", () => {
@@ -57,11 +57,11 @@ describe("addDays", () => {
   });
 });
 
-describe("isDueByTomorrow", () => {
-  it("dziś i jutro tak, pojutrze nie; termin miniony też tak", () => {
-    expect(isDueByTomorrow("2026-11-28", "2026-11-28")).toBe(true);
-    expect(isDueByTomorrow("2026-11-29", "2026-11-28")).toBe(true);
-    expect(isDueByTomorrow("2026-11-30", "2026-11-28")).toBe(false);
-    expect(isDueByTomorrow("2026-11-20", "2026-11-28")).toBe(true);
+describe("isDueByToday", () => {
+  it("dziś i termin miniony są pilne, jutro i później nie", () => {
+    expect(isDueByToday("2026-11-28", "2026-11-28")).toBe(true);
+    expect(isDueByToday("2026-11-20", "2026-11-28")).toBe(true);
+    expect(isDueByToday("2026-11-29", "2026-11-28")).toBe(false);
+    expect(isDueByToday("2026-11-30", "2026-11-28")).toBe(false);
   });
 });

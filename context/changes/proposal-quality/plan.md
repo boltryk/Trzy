@@ -159,6 +159,15 @@ Wiadomość systemowa dostaje reguły pory dnia, zależności, kolejności i pie
 
 **Implementation Note**: After completing this phase and all automated verification passes, pause here for manual confirmation from the human that the manual testing was successful before proceeding to the next phase.
 
+#### Aneks: prompt v2 autora i terminy na jutro (decyzje 29.11, w trakcie Fazy 2)
+
+Autor dostarczył pełny prompt „TRZY — ASYSTENT DNIA, v2.0” i zdecydował, że staje się on bazą zamiast reguł spisanych w pkt 1 powyżej. Zmiany względem kontraktu Fazy 2:
+
+- **Prompt**: `SYSTEM` w `src/lib/ai/prompt.ts` to v2 prawie słowo w słowo, z dopasowaniem: format odpowiedzi `{"items": [...]}` i pusty wynik `{"items": []}` (zgodnie z `RESPONSE_SCHEMA`), zdanie o dacie dnia między 00:00 a 04:00 (`dayKey`), limit z `MAX_TODAY`. v2 zastępuje D2 („A dziś, B później” jest dopuszczalne; niedopuszczalne jest B bez A), D9 („różnicuj, nie wymuszaj wszystkich form”) i regułę F1 z przeglądu planu (zastąpiona sekcją 8 v2: zadanie przed terminem a zdarzenie). Plan może być pusty.
+- **Walidator** (`src/lib/proposal.ts`, `src/lib/day.ts`): pierwszeństwo tylko dla twardych terminów na dziś i minionych (`isDueByToday` zamiast `isDueByTomorrow`); termin na jutro zostaje tam, gdzie dał go model (decyzja autora: „jutro decyduje model”). Testy walidatora i `day.test.ts` zaktualizowane.
+- **AGENTS.md**: reguła 1 — „wybierając najpierw pozycje z `is_hard` z terminem na dziś (także minionym); o terminie na jutro decyduje model”; reguła 7 — „na dziś lub minionym nie spada do „Później” bez jawnego potwierdzenia; termin w przyszłości może być w „Później”, zawsze z widoczną datą” (decyzja autora).
+- **Test promptu**: asercje na frazy v2 (cel, dane a instrukcje, sprawa a kontekst, pora dnia i noc, zadanie a zdarzenie, zależności, pierwszy krok, formy, „my”, hierarchia, przykłady, format `{items}`).
+
 ---
 
 ## Phase 3: Weryfikacja na produkcji
@@ -254,14 +263,14 @@ Brak zmian w bazie. Plany zapisane przed zmianą mają `position` według starej
 
 #### Automated
 
-- [ ] 2.1 Testy przechodzą: `npm test`
-- [ ] 2.2 Linting przechodzi: `npm run lint`
-- [ ] 2.3 Build przechodzi: `npm run build`
-- [ ] 2.4 Reguła 6 wymienia godzinę: `grep -c "data i godzina dnia" AGENTS.md`
+- [x] 2.1 Testy przechodzą: `npm test`
+- [x] 2.2 Linting przechodzi: `npm run lint`
+- [x] 2.3 Build przechodzi: `npm run build`
+- [x] 2.4 Reguła 6 wymienia godzinę: `grep -c "data i godzina dnia" AGENTS.md`
 
 #### Manual
 
-- [ ] 2.5 Autor czyta wiadomość systemową i potwierdza, że reguły i przykłady są poprawną, naturalną polszczyzną, nie zawierają oceniania (reguła 2), a przykłady „my” brzmią jak partnerstwo, nie jak „pielęgniarskie my”
+- [x] 2.5 Autor czyta wiadomość systemową i potwierdza, że reguły i przykłady są poprawną, naturalną polszczyzną, nie zawierają oceniania (reguła 2), a przykłady „my” brzmią jak partnerstwo, nie jak „pielęgniarskie my”
 
 ### Phase 3: Weryfikacja na produkcji
 

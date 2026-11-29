@@ -48,7 +48,7 @@ const formatDue = (dueDate: string) =>
           {items.map((item) => (
             <li class="rounded-xl border border-white/10 bg-white/5 p-4" data-testid="today-item">
               <p class="font-medium">{item.title}</p>
-              <p class="mt-1 text-sm text-blue-100">Pierwszy krok: {item.next_action}</p>
+              <p class="mt-1 text-sm text-blue-100">{item.next_action}</p>
               {item.is_hard && item.due_date ? (
                 <p class="mt-2 inline-block rounded-md bg-white/10 px-2 py-0.5 text-xs text-blue-100">
                   Termin: {formatDue(item.due_date)}

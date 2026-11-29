@@ -1,6 +1,6 @@
 import { z } from "astro/zod";
 
-import { isDueByTomorrow } from "./day";
+import { isDueByToday } from "./day";
 
 // Walidator propozycji (reguły 1, 4, 7 z AGENTS.md). Odpowiedź modelu i propozycja odesłana
 // z przeglądarki przy „Biorę to” to dane niezaufane: najpierw schemat, potem pokrycie w zrzucie,
@@ -102,10 +102,10 @@ export function validateProposal(raw: unknown, dumpText: string, today: string):
   const grounded = items.filter((item) => hasContent(item.source_text) && dump.includes(normalize(item.source_text)));
   const rejected = invalid + items.length - grounded.length;
 
-  // 3. Pierwszeństwo: twarde terminy do jutra (także minione) z dowolnej listy,
-  //    po rosnącym due_date, remis rozstrzyga kolejność w zrzucie (reguła 7)
-  const isUrgent = (item: ProposalItem) =>
-    item.is_hard && item.due_date !== null && isDueByTomorrow(item.due_date, today);
+  // 3. Pierwszeństwo: twarde terminy na dziś (także minione) z dowolnej listy,
+  //    po rosnącym due_date, remis rozstrzyga kolejność w zrzucie (reguła 7). Termin na jutro
+  //    zostaje tam, gdzie dał go model: zadanie przed terminem → dziś, zdarzenie jutro → „Później”.
+  const isUrgent = (item: ProposalItem) => item.is_hard && item.due_date !== null && isDueByToday(item.due_date, today);
   const positionInDump = (item: ProposalItem) => dump.indexOf(normalize(item.source_text));
   const urgent = grounded
     .filter(isUrgent)
