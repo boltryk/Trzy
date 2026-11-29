@@ -1,6 +1,6 @@
 import { z } from "astro/zod";
 
-import { isDueByTomorrow } from "./day";
+import { isDueByToday } from "./day";
 
 // Walidator propozycji (reguły 1, 4, 7 z AGENTS.md). Odpowiedź modelu i propozycja odesłana
 // z przeglądarki przy „Biorę to” to dane niezaufane: najpierw schemat, potem pokrycie w zrzucie,
@@ -87,9 +87,11 @@ function parse(raw: unknown): { items: ProposalItem[]; invalid: number } {
 const hasContent = (s: string) => (s.match(/[\p{L}\p{N}]/gu) ?? []).length >= MIN_SOURCE_CHARS;
 
 /**
- * Kolejność kroków ma znaczenie: schemat → pokrycie → pierwszeństwo twardych terminów → limit 3.
+ * Kolejność kroków ma znaczenie: schemat → pokrycie → pierwszeństwo twardych terminów → limit 3
+ * → ułożenie wybranych w kolejności modelu.
  * Obcięcie przed odrzuceniem mogłoby zostawić „Dzisiaj” niepełne, a obcięcie przed
  * pierwszeństwem — wyrzucić twardy termin na jutro na rzecz zwykłej pozycji.
+ * Pierwszeństwo decyduje tylko, CO wchodzi do „Dzisiaj”; w JAKIEJ kolejności — decyduje model (D3).
  */
 export function validateProposal(raw: unknown, dumpText: string, today: string): ValidatedProposal {
   // 1. Schemat (reguła 4): zła koperta → wyjątek, zła pozycja → odrzucona
@@ -100,10 +102,10 @@ export function validateProposal(raw: unknown, dumpText: string, today: string):
   const grounded = items.filter((item) => hasContent(item.source_text) && dump.includes(normalize(item.source_text)));
   const rejected = invalid + items.length - grounded.length;
 
-  // 3. Pierwszeństwo: twarde terminy do jutra (także minione) z dowolnej listy,
-  //    po rosnącym due_date, remis rozstrzyga kolejność w zrzucie (reguła 7)
-  const isUrgent = (item: ProposalItem) =>
-    item.is_hard && item.due_date !== null && isDueByTomorrow(item.due_date, today);
+  // 3. Pierwszeństwo: twarde terminy na dziś (także minione) z dowolnej listy,
+  //    po rosnącym due_date, remis rozstrzyga kolejność w zrzucie (reguła 7). Termin na jutro
+  //    zostaje tam, gdzie dał go model: zadanie przed terminem → dziś, zdarzenie jutro → „Później”.
+  const isUrgent = (item: ProposalItem) => item.is_hard && item.due_date !== null && isDueByToday(item.due_date, today);
   const positionInDump = (item: ProposalItem) => dump.indexOf(normalize(item.source_text));
   const urgent = grounded
     .filter(isUrgent)
@@ -113,8 +115,16 @@ export function validateProposal(raw: unknown, dumpText: string, today: string):
 
   // 4. Limit 3 (reguła 1): nadmiar trafia na początek „Później”, z zachowanym is_hard i due_date
   const candidates = [...urgent, ...otherToday];
+
+  // 5. Kolejność „Dzisiaj” (D3): wybrane pozycje w kolejności z odpowiedzi modelu, żeby lista
+  //    odpowiadała przebiegowi dnia. Sortujemy dopiero po obcięciu — sortowanie przed nim
+  //    zmieniłoby, które pozycje wchodzą do „Dzisiaj” (reguły 1 i 7). „Później” bez zmian.
+  const positionInResponse = new Map(items.map((item, index) => [item, index]));
+  const selected = candidates
+    .slice(0, MAX_TODAY)
+    .sort((a, b) => (positionInResponse.get(a) ?? 0) - (positionInResponse.get(b) ?? 0));
   return {
-    today: candidates.slice(0, MAX_TODAY).map((item) => ({ ...item, bucket: "today" as const })),
+    today: selected.map((item) => ({ ...item, bucket: "today" as const })),
     later: [...candidates.slice(MAX_TODAY), ...otherLater].map((item) => ({ ...item, bucket: "later" as const })),
     rejected,
   };

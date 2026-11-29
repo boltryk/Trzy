@@ -28,7 +28,7 @@ interface MockItem {
 
 const REPORT: MockItem = {
   title: "Wysłać raport kwartalny do Marty",
-  next_action: "Otworzyć arkusz z danymi kwartału",
+  next_action: "Aby wysłać raport, otwórz arkusz z danymi kwartału.",
   source_text: "Jutro do 12 wysłać raport kwartalny do Marty.",
   bucket: "today",
   is_hard: true,
@@ -36,7 +36,7 @@ const REPORT: MockItem = {
 };
 const REPLY: MockItem = {
   title: "Odpisać Michałowi",
-  next_action: "Napisać jedno zdanie o sobocie",
+  next_action: "Zacznij od jednego zdania o sobocie.",
   source_text: "Odpisać Michałowi w sprawie weekendu.",
   bucket: "today",
   is_hard: false,
@@ -44,7 +44,7 @@ const REPLY: MockItem = {
 };
 const CAT_FOOD: MockItem = {
   title: "Kupić karmę dla Sadika",
-  next_action: "Dopisać karmę do listy zakupów",
+  next_action: "Wystarczy, że dopiszesz karmę do listy zakupów.",
   source_text: "Kupić karmę dla Sadika.",
   bucket: "today",
   is_hard: false,
@@ -52,7 +52,7 @@ const CAT_FOOD: MockItem = {
 };
 const CAR: MockItem = {
   title: "Umówić przegląd auta",
-  next_action: "Znaleźć numer do warsztatu",
+  next_action: "Do umówienia przeglądu: znajdź numer do warsztatu.",
   source_text: "Umówić przegląd auta.",
   bucket: "later",
   is_hard: false,
@@ -60,7 +60,7 @@ const CAR: MockItem = {
 };
 const ARTICLE: MockItem = {
   title: "Przeczytać artykuł o śnie",
-  next_action: "Otworzyć artykuł",
+  next_action: "Jeśli chcesz przeczytać artykuł, otwórz go w przeglądarce.",
   source_text: "Przeczytać artykuł o śnie.",
   bucket: "later",
   is_hard: false,

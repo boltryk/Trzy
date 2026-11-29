@@ -33,7 +33,7 @@ describe("OpenRouterProvider: treść żądania", () => {
     expect(body.model).toBe("test/model");
   });
 
-  it("do modelu idą tylko zrzut, data dnia i tytuły z „Później”", async () => {
+  it("do modelu idą tylko zrzut, data dnia, godzina i tytuły z „Później”", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(ok('{"items":[]}'));
     await provider(fetchMock).propose(input);
 
@@ -42,6 +42,21 @@ describe("OpenRouterProvider: treść żądania", () => {
     expect(userMessage).toContain(SAMPLE_DUMP);
     expect(userMessage).toContain("Umówić dentystę");
     expect(userMessage).toContain("2026-11-28");
+  });
+
+  it("data i godzina w Warszawie liczone z tego samego wstrzykniętego now", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(ok('{"items":[]}'));
+    // 2:30 UTC zimą = 3:30 w Warszawie: przed 4:00, więc dzień Trzy to jeszcze 27.11
+    const night = new OpenRouterProvider({
+      apiKey: "test-key",
+      model: "test/model",
+      fetch: fetchMock,
+      now: () => new Date("2026-11-28T02:30:00Z"),
+    });
+    await night.propose(input);
+
+    const body = JSON.parse(fetchMock.mock.calls[0]?.[1]?.body as string) as { messages: { content: string }[] };
+    expect(body.messages[1]?.content).toMatch(/^Data dnia: 2026-11-27, godzina w Warszawie: 03:30\n/);
   });
 
   it("zwraca surową treść odpowiedzi jako dane do walidacji", async () => {

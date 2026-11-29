@@ -13,6 +13,13 @@ const warsawParts = new Intl.DateTimeFormat("en-CA", {
   hourCycle: "h23",
 });
 
+const warsawClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Warsaw",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
 /** Dodaje `days` dni do daty `YYYY-MM-DD` (arytmetyka kalendarzowa, bez stref czasowych). */
 export function addDays(day: string, days: number): string {
   const [year, month, date] = day.split("-").map(Number);
@@ -30,9 +37,20 @@ export function dayKey(now: Date): string {
 }
 
 /**
- * Czy termin wypada najpóźniej jutro. Termin, który już minął, też się liczy (decyzja autora w fazie 2:
- * przeterminowany twardy termin jest najpilniejszy), ale UI nie pokazuje „po terminie” (reguła 2).
+ * Lokalna godzina `HH:MM` (zegar 24-godzinny) w Warszawie dla chwili `now`, np. do promptu (pora dnia, D6).
+ * To godzina zegarowa, nie „godzina dnia Trzy”: o 1:30 w nocy zwraca „01:30”, choć dayKey to jeszcze dzień poprzedni.
  */
-export function isDueByTomorrow(due: string, today: string): boolean {
-  return due <= addDays(today, 1);
+export function warsawTime(now: Date): string {
+  const parts = Object.fromEntries(warsawClock.formatToParts(now).map((p) => [p.type, p.value]));
+  return `${parts.hour}:${parts.minute}`;
+}
+
+/**
+ * Czy termin wypada najpóźniej dziś. Termin, który już minął, też się liczy (decyzja autora w fazie 2 S-01:
+ * przeterminowany twardy termin jest najpilniejszy), ale UI nie pokazuje „po terminie” (reguła 2).
+ * Termin na jutro nie jest tu pilny: model rozróżnia zadanie przed terminem (dziś) od zdarzenia jutro
+ * („Później”) — decyzja autora 29.11 przy prompcie v2 (proposal-quality).
+ */
+export function isDueByToday(due: string, today: string): boolean {
+  return due <= today;
 }

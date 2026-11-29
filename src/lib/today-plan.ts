@@ -56,3 +56,54 @@ export async function loadToday(db: SupabaseClient, userId: string, day: string)
   if (error) throw new TodayReadError(error.code);
   return latestPlan(data);
 }
+
+// Twarde terminy z zapisanego „Później” (reguła 7, decyzja autora 29.11): termin na jutro mógł trafić
+// do „Później” decyzją modelu, a w dniu terminu nowy zrzut go nie powtórzy (model nie dubluje spraw
+// z „Już w Później”). /dzisiaj pokazuje je w osobnej sekcji pod planem, więc lista planu dalej ma najwyżej 3.
+
+/** Najwięcej terminów w sekcji; więcej naraz to sygnał do przeglądu „Później” (S-06), nie do listy. */
+const MAX_DUE_ROWS = 20;
+
+const dueKey = (item: Pick<TodayItem, "title" | "due_date">) =>
+  `${item.title.trim().toLowerCase()}|${item.due_date ?? ""}`;
+
+/**
+ * Aktywne pozycje z „Później” z twardym terminem na dziś lub minionym, bez tych, które już są w planie
+ * dnia (ten sam tytuł i termin), bez duplikatów z różnych zrzutów; najwcześniejszy termin pierwszy.
+ */
+export function dueFromLater(rows: DayRow[], day: string, plan: TodayItem[]): TodayItem[] {
+  const seen = new Set(plan.map(dueKey));
+  const result: TodayItem[] = [];
+  const candidates = rows
+    .filter((row) => row.bucket === "later" && row.status === "active" && row.is_hard && row.due_date !== null)
+    .filter((row) => (row.due_date ?? "") <= day)
+    .sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? "") || a.created_at.localeCompare(b.created_at));
+  for (const { bucket: _bucket, status: _status, ...item } of candidates) {
+    const key = dueKey(item);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(item);
+  }
+  return result;
+}
+
+/** Klient z sesją użytkownika (RLS). Z błędu przenosimy tylko `code` (reguła 6). */
+export async function loadDueFromLater(
+  db: SupabaseClient,
+  userId: string,
+  day: string,
+  plan: TodayItem[],
+): Promise<TodayItem[]> {
+  const { data, error } = await db
+    .from("items")
+    .select("id, dump_id, title, next_action, is_hard, due_date, position, created_at, bucket, status")
+    .eq("user_id", userId)
+    .eq("bucket", "later")
+    .eq("status", "active")
+    .eq("is_hard", true)
+    .lte("due_date", day)
+    .order("due_date")
+    .limit(MAX_DUE_ROWS);
+  if (error) throw new TodayReadError(error.code);
+  return dueFromLater(data, day, plan);
+}

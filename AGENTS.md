@@ -6,13 +6,13 @@ Trzy to asystent dnia: „Masz dziś trzy rzeczy. Reszta może poczekać.” Uż
 
 ## Reguły, których nie wolno łamać
 
-1. **Maksymalnie 3 pozycje w „Dzisiaj”. Egzekwuje to kod, nie prompt.** Limit nie jest konfigurowalny. Walidator obcina propozycję do 3 pozycji, zostawiając najpierw pozycje z `is_hard` na dziś lub jutro; nadmiarowe pozycje trafiają do „Później”.
+1. **Maksymalnie 3 pozycje w „Dzisiaj”. Egzekwuje to kod, nie prompt.** Limit nie jest konfigurowalny. Walidator obcina propozycję do 3 pozycji, wybierając najpierw pozycje z `is_hard` z terminem na dziś (także minionym); o terminie na jutro decyduje model (zadanie przed terminem → „Dzisiaj”, zdarzenie jutro → „Później” z datą); wybrane pozycje są wyświetlane w kolejności zaproponowanej przez model; nadmiarowe pozycje trafiają do „Później”.
 2. **Brak winy.** Żadnych czerwonych znaczników, liczników zaległości, „X dni nieobecności”, streaków ani grywalizacji. Niezrobione pozycje wracają do „Później” po resecie dnia.
 3. **AI proponuje, człowiek zatwierdza.** Nic nie jest zapisane ani wysłane bez potwierdzenia użytkownika.
 4. **Odpowiedź modelu to dane niezaufane.** Walidacja schematu, potem reguły biznesowe, dopiero potem UI. Każda pozycja ma `source_text`, który musi występować w zrzucie użytkownika. Pozycja bez pokrycia w tekście jest odrzucana.
 5. **Aplikacja działa bez LLM.** Przy błędzie, timeoucie lub niedostępności modelu tekst zrzutu zostaje zapisany do ponowienia, a użytkownik może ręcznie dodać do 3 pozycji na dziś (FR-009). Pełnego ręcznego układania list nie budujemy.
-6. **Prywatność.** Treść zrzutów nigdy nie trafia do logów ani narzędzi do śledzenia błędów. Do modelu idą tylko zrzut i tytuły z „Później”, bez e-maila i identyfikatorów. Użytkownik może usunąć wszystkie swoje dane jednym przyciskiem.
-7. **Pozycja z twardym terminem (`is_hard`) nie spada do „Później” bez jawnego potwierdzenia.**
+6. **Prywatność.** Treść zrzutów nigdy nie trafia do logów ani narzędzi do śledzenia błędów. Do modelu idą tylko zrzut, data i godzina dnia (Europe/Warsaw) oraz tytuły z „Później”, bez e-maila i identyfikatorów. Użytkownik może usunąć wszystkie swoje dane jednym przyciskiem.
+7. **Pozycja z twardym terminem (`is_hard`) na dziś lub minionym nie spada do „Później” bez jawnego potwierdzenia.** Termin w przyszłości (np. zdarzenie jutro) może być w „Później”, zawsze z widoczną datą.
 
 ## Pułapki ze startera
 
