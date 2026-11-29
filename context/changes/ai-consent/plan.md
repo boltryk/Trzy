@@ -301,7 +301,7 @@ Jedno dodatkowe zapytanie po kluczu głównym przy każdym „Uporządkuj” i p
 
 #### Manual
 
-- [x] 3.3 Autor stosuje migrację `ai_consents` na produkcyjnym Supabase przed merge'em PR — produkcja 29.11: tabela ai_consents założona przez autora
+- [x] 3.3 Autor stosuje migrację `ai_consents` na produkcyjnym Supabase przed merge'em PR — produkcja 29.11: tabela 1, rls true, polityki 4
 - [ ] 3.4 Przegląd PR w porcjach zamknięty przed merge'em (lekcja nr 6)
 - [ ] 3.5 Autor na produkcji: karta przy pierwszym „Uporządkuj”, „Nie teraz” zostawia tekst, zgoda porządkuje, wycofanie na `/zgoda` przywraca kartę
 - [ ] 3.6 `wrangler tail trzy` w czasie testu nie pokazuje treści zrzutów
