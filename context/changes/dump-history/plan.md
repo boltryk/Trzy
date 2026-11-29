@@ -225,10 +225,10 @@ Nowa kolumna `updated_at` (nullable) i trigger; istniejące zrzuty mają `null`.
 #### Automated
 
 - [ ] 1.1 Migracja stosuje się na czystej bazie: krok „Start local Supabase” w jobie `smoke` w PR jest zielony
-- [ ] 1.2 Testy przechodzą: `npm test`
-- [ ] 1.3 Linting przechodzi: `npm run lint`
-- [ ] 1.4 Sprawdzanie typów przechodzi: `npx astro check`
-- [ ] 1.5 Build przechodzi: `npm run build`
+- [x] 1.2 Testy przechodzą: `npm test`
+- [x] 1.3 Linting przechodzi: `npm run lint`
+- [x] 1.4 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 1.5 Build przechodzi: `npm run build`
 
 #### Manual
 
