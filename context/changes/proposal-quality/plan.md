@@ -168,6 +168,14 @@ Autor dostarczył pełny prompt „TRZY — ASYSTENT DNIA, v2.0” i zdecydował
 - **AGENTS.md**: reguła 1 — „wybierając najpierw pozycje z `is_hard` z terminem na dziś (także minionym); o terminie na jutro decyduje model”; reguła 7 — „na dziś lub minionym nie spada do „Później” bez jawnego potwierdzenia; termin w przyszłości może być w „Później”, zawsze z widoczną datą” (decyzja autora).
 - **Test promptu**: asercje na frazy v2 (cel, dane a instrukcje, sprawa a kontekst, pora dnia i noc, zadanie a zdarzenie, zależności, pierwszy krok, formy, „my”, hierarchia, przykłady, format `{items}`).
 
+#### Aneks: twarde terminy z „Później” na /dzisiaj (przegląd PR, porcja 2, 29.11)
+
+Przy „jutro decyduje model” termin na jutro, który model błędnie odłożył do „Później”, w dniu terminu nie byłby widoczny nigdzie: „Później” nie ma jeszcze ekranu (S-06), a model nie powtarza spraw z „Już w Później”. Decyzja autora: mała poprawka w tym PR.
+
+- `src/lib/today-plan.ts`: `dueFromLater` (czysta funkcja) i `loadDueFromLater` (RLS, tylko `code` z błędu) — aktywne pozycje `later` z `is_hard` i terminem na dziś lub minionym, bez duplikatów z planu dnia i z kilku zrzutów, najwcześniejszy termin pierwszy, najwyżej 20.
+- `src/pages/dzisiaj.astro`: osobna sekcja „Z terminem na dziś” pod listą planu (bez licznika, szara plakietka z datą); lista planu dalej najwyżej 3 (reguła 1), nic z zatwierdzonego planu nie znika (reguła 3).
+- Testy: `today-plan.test.ts` (dziś i miniony tak, jutro i bez terminu nie; pomija „Dzisiaj”, zrobione i bez `is_hard`; bez duplikatów). Smoke bez zmian (sekcja ma osobny `data-testid`).
+
 ---
 
 ## Phase 3: Weryfikacja na produkcji

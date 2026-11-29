@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { latestPlan, type DayRow } from "./today-plan";
+import { dueFromLater, latestPlan, type DayRow } from "./today-plan";
 
 const row = (
   dump: string,
@@ -64,5 +64,41 @@ describe("latestPlan", () => {
 
   it("zwraca pozycje bez pól bucket i status", () => {
     expect(Object.keys(latestPlan([row("jeden", 0, "2026-11-28T08:00:00Z")])[0])).not.toContain("bucket");
+  });
+});
+
+describe("dueFromLater (reguła 7: termin na dziś z „Później”)", () => {
+  const DAY = "2026-11-29";
+  const due = (id: string, dueDate: string | null, over: Partial<DayRow> = {}): DayRow => ({
+    ...row(id, 0, "2026-11-28T20:00:00Z", "later"),
+    id,
+    title: `Termin ${id}`,
+    is_hard: true,
+    due_date: dueDate,
+    ...over,
+  });
+
+  it("pokazuje termin na dziś i miniony, najwcześniejszy pierwszy; jutro i bez terminu nie", () => {
+    const rows = [due("dzis", DAY), due("jutro", "2026-11-30"), due("minal", "2026-11-27"), due("brak", null)];
+    expect(dueFromLater(rows, DAY, []).map((i) => i.id)).toEqual(["minal", "dzis"]);
+  });
+
+  it("pomija pozycje z „Dzisiaj”, zrobione i bez is_hard", () => {
+    const rows = [
+      due("a", DAY, { bucket: "today" }),
+      due("b", DAY, { status: "done" }),
+      due("c", DAY, { is_hard: false }),
+    ];
+    expect(dueFromLater(rows, DAY, [])).toEqual([]);
+  });
+
+  it("nie dubluje tej samej sprawy z planu dnia ani z dwóch zrzutów", () => {
+    const plan = [{ ...due("p", DAY), title: "Oddać raport" }];
+    const rows = [
+      due("x", DAY, { title: "Oddać raport" }),
+      due("y", DAY, { title: "Zapłacić za prąd" }),
+      due("z", DAY, { title: "zapłacić za prąd " }),
+    ];
+    expect(dueFromLater(rows, DAY, plan).map((i) => i.id)).toEqual(["y"]);
   });
 });

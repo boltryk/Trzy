@@ -3,17 +3,21 @@ import Topbar from "@/components/Topbar.astro";
 import Layout from "@/layouts/Layout.astro";
 import { dayKey } from "@/lib/day";
 import { createClient } from "@/lib/supabase";
-import { loadToday, TodayReadError, type TodayItem } from "@/lib/today-plan";
+import { loadDueFromLater, loadToday, TodayReadError, type TodayItem } from "@/lib/today-plan";
 
 // Trasa chroniona w middleware, więc user jest ustawiony. Odczyt przez RLS, bez liczników (reguła 2).
 const user = Astro.locals.user;
 const db = createClient(Astro.request.headers, Astro.cookies);
 let items: TodayItem[] = [];
+// Twarde terminy na dziś (lub minione) z zapisanego „Później” — osobna sekcja pod planem (reguła 7)
+let dueItems: TodayItem[] = [];
 let unavailable = !db || !user;
 
 if (db && user) {
   try {
-    items = await loadToday(db, user.id, dayKey(new Date()));
+    const day = dayKey(new Date());
+    items = await loadToday(db, user.id, day);
+    dueItems = await loadDueFromLater(db, user.id, day, items);
   } catch (error) {
     unavailable = true;
     if (!(error instanceof TodayReadError)) throw error;
@@ -58,6 +62,26 @@ const formatDue = (dueDate: string) =>
           ))}
         </ul>
       )}
+      {!unavailable && dueItems.length > 0 ? (
+        <section class="mt-8 flex flex-col gap-3" aria-labelledby="due-heading">
+          <h2 id="due-heading" class="text-lg font-semibold">
+            Z terminem na dziś
+          </h2>
+          <ul class="flex flex-col gap-3">
+            {dueItems.map((item) => (
+              <li class="rounded-xl border border-white/10 bg-white/5 p-4" data-testid="due-item">
+                <p class="font-medium">{item.title}</p>
+                <p class="mt-1 text-sm text-blue-100">{item.next_action}</p>
+                {item.due_date ? (
+                  <p class="mt-2 inline-block rounded-md bg-white/10 px-2 py-0.5 text-xs text-blue-100">
+                    Termin: {formatDue(item.due_date)}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   </main>
 </Layout>
