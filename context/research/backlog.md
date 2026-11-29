@@ -225,6 +225,7 @@ Problem: trudno wyjść i dojechać na czas, bo łatwo zaniżyć czas dojazdu i 
 Jako użytkownik chcę podać godzinę wydarzenia, czas dojazdu i czas przygotowań, a aplikacja ma policzyć godzinę wyjścia z buforem.
 **Priorytet:** v1 (opcjonalnie MVP, jeśli zostanie czas; czysta logika bez zewnętrznych API)
 **Kryteria:** wynik pokazuje "wyjdź o HH:MM, zacznij szykować się o HH:MM"; bufor domyślny jest widoczny i możliwy do zmiany; testy: północ, strefy czasowe, brak danych, dojazd dłuższy niż czas do wydarzenia.
+**Uwaga z testu promptu (29.11):** dziś model przy wydarzeniu proponuje krok „Wpisz do kalendarza wizytę … na godzinę 10:00” (godzina zdarzenia). Przy US-120/US-122 zmienić wzorzec kroku w prompcie (`src/lib/ai/prompt.ts`, sekcja 11) na ustalenie godziny wyjścia, nie samego zdarzenia.
 
 #### US-121 | Dojazd z API tras (Etap 1)
 

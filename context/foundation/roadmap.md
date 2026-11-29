@@ -48,7 +48,7 @@ Pracujący dorosły, który porzucił co najmniej dwa task managery, rano nie wi
 | S-04 | today-done-and-undo       | odhaczyć zrobioną rzecz z łagodnym sygnałem i cofnąć ostatnią akcję                                                                  | S-01          | FR-010, FR-011                                                                                    | proposed |
 | S-05 | new-day-reset             | zacząć nowy dzień z pustym „Dzisiaj”; niezrobione wracają do „Później”, rozpoczęte są łagodnie proponowane                           | S-04          | FR-012                                                                                            | proposed |
 | S-06 | later-list-review         | przejrzeć zwinięte „Później” bez licznika; stare pozycje znikają po 14 dniach                                                        | S-01          | FR-013                                                                                            | proposed |
-| S-07 | dump-history              | przeglądać, edytować i usuwać zapisane zrzuty                                                                                        | S-01          | FR-005                                                                                            | proposed |
+| S-07 | dump-history              | przeglądać, edytować i usuwać zapisane zrzuty                                                                                        | S-01          | FR-005                                                                                            | planning |
 | S-08 | delete-all-data           | usunąć wszystkie swoje dane jednym przyciskiem z jednym potwierdzeniem                                                               | S-01          | FR-014                                                                                            | proposed |
 | S-09 | ai-consent                | przed pierwszym uporządkowaniem zobaczyć, jakie dane idą do zewnętrznego przetwarzania, i wyrazić zgodę                              | S-01          | FR-015                                                                                            | proposed |
 
@@ -177,7 +177,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Usunięcie zrzutu musi mieć jasno określony wpływ na pozycje, które z niego powstały; to pierwsze miejsce, gdzie izolacja danych (FR-002) jest testowana na edycji i usuwaniu.
-- **Status:** proposed
+- **Status:** planning
 
 ### S-08: Usunięcie wszystkich danych
 
