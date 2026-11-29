@@ -84,7 +84,7 @@ function DumpCard({ dump, onDeleted }: { dump: HistoryDump; onDeleted: (id: stri
   return (
     <li className="rounded-xl border border-white/10 bg-white/5 p-4" data-testid="dump-item" data-dump-id={dump.id}>
       <p className="text-sm text-blue-100/80">
-        {formatCreated(new Date(dump.created_at))}
+        <time dateTime={dump.created_at}>{formatCreated(new Date(dump.created_at))}</time>
         {edited ? " · edytowano" : null}
       </p>
 

@@ -2,6 +2,7 @@
 // Zero dependencies on purpose. Run against a live server with local Supabase (Mailpit included):
 //   BASE_URL=http://localhost:4321 MAILPIT_URL=http://127.0.0.1:54324 node scripts/smoke.mjs
 
+import { Buffer } from "node:buffer";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:4321";
@@ -135,9 +136,80 @@ async function todayOfBHasNothingOfA() {
   };
 }
 
+// S-07: historia zrzutów. Smoke nie importuje kodu aplikacji, więc karty czyta z HTML-a (data-dump-id i <time datetime>),
+// a kursor `?before=` składa sam w formacie encodeCursor z src/lib/dumps.ts (base64url z JSON-a {createdAt, id}).
+const EDITED_TEXT = "Poprawiony tekst zrzutu ze smoke.";
+let dumpsOfA = [];
+
+async function historyPage(path = "/historia") {
+  const response = await fetch(BASE_URL + path, { redirect: "manual", headers: { Cookie: cookieHeader() } });
+  const html = await response.text();
+  const cards = [...html.matchAll(/data-dump-id="([^"]+)"[\s\S]*?datetime="([^"]+)"/gi)].map((m) => ({
+    id: m[1],
+    createdAt: m[2],
+  }));
+  return { status: response.status, html, cards };
+}
+
+const cursorOf = (card) =>
+  Buffer.from(JSON.stringify({ createdAt: card.createdAt, id: card.id })).toString("base64url");
+const newestOfA = () => dumpsOfA[0]?.id ?? "brak";
+
+// A widzi oba swoje zrzuty z dwóch „Biorę to”, od najnowszego.
+async function historyListsDumpsOfA() {
+  const page = await historyPage();
+  dumpsOfA = page.cards;
+  const ok = page.status === 200 && dumpsOfA.length === 2;
+  return { status: ok ? 200 : page.status, location: ok ? "" : `cards=${String(dumpsOfA.length)}` };
+}
+
+// Kursor złożony na prawdziwym PostgREST: strona „starsze niż najnowszy” ma tylko drugi zrzut.
+async function olderPageSkipsNewest() {
+  const [newest, older] = dumpsOfA;
+  const page = await historyPage(`/historia?before=${cursorOf(newest)}`);
+  const ids = page.cards.map((card) => card.id);
+  const ok = page.status === 200 && ids.length === 1 && ids[0] === older?.id;
+  return { status: ok ? 200 : page.status, location: ok ? "" : `ids=${JSON.stringify(ids)}` };
+}
+
+// Nowy tekst i „edytowano” na karcie najnowszego zrzutu A.
+async function historyShowsEdit() {
+  const page = await historyPage();
+  const ok = page.status === 200 && page.html.includes(EDITED_TEXT) && page.html.includes("edytowano");
+  return { status: ok ? 200 : page.status, location: ok ? "" : "brak nowego tekstu albo „edytowano”" };
+}
+
+// B nie widzi w swojej historii niczego z A. Strażnik: id A musi istnieć, inaczej test przechodziłby pusto.
+async function historyOfBHasNothingOfA() {
+  const page = await historyPage();
+  const leaked = dumpsOfA.some((card) => page.html.includes(card.id)) || page.html.includes(EDITED_TEXT);
+  const ok = page.status === 200 && dumpsOfA.length > 0 && page.cards.length === 0 && !leaked;
+  return {
+    status: ok ? 200 : page.status,
+    location: ok ? "" : `cards=${String(page.cards.length)} leaked=${String(leaked)}`,
+  };
+}
+
+// Po usunięciu obu zrzutów A: pusta historia i pusty „Dzisiaj” (kaskada items → dumps).
+async function nothingLeftAfterDelete() {
+  const history = await historyPage();
+  const response = await fetch(BASE_URL + "/dzisiaj", { redirect: "manual", headers: { Cookie: cookieHeader() } });
+  const today = await response.text();
+  const todayCards = today.split('data-testid="today-item"').length - 1;
+  const ok = history.status === 200 && history.cards.length === 0 && response.status === 200 && todayCards === 0;
+  return {
+    status: ok ? 200 : history.status,
+    location: ok ? "" : `history=${String(history.cards.length)} today=${String(todayCards)}`,
+  };
+}
+
+const patchDump = (id, content) => request(`/api/dumps/${id}`, { method: "PATCH", json: { content } });
+const deleteDump = (id) => request(`/api/dumps/${id}`, { method: "DELETE", json: {} });
+
 const steps = [
   ["home redirects anonymous user", () => request("/"), { status: 302, location: "/auth/signin" }],
   ["today redirects anonymous user", () => request("/dzisiaj"), { status: 302, location: "/auth/signin" }],
+  ["history redirects anonymous user", () => request("/historia"), { status: 302, location: "/auth/signin" }],
   ["signin page renders", () => request("/auth/signin"), { status: 200 }],
   [
     "signin rejects invalid email",
@@ -177,6 +249,18 @@ const steps = [
     { status: 302, location: "/" },
   ],
   ["user B today shows nothing of user A", asB(todayOfBHasNothingOfA), { status: 200 }],
+  // Historia (S-07). Kolejność: A edytuje, B próbuje na ISTNIEJĄCYM zrzucie A, dopiero potem A usuwa.
+  ["history lists both dumps of user A", () => historyListsDumpsOfA(), { status: 200 }],
+  ["older page skips the newest dump", () => olderPageSkipsNewest(), { status: 200 }],
+  ["user A edits own dump", () => patchDump(newestOfA(), EDITED_TEXT), { status: 200 }],
+  ["history shows new text and edited label", () => historyShowsEdit(), { status: 200 }],
+  ["user B cannot edit dump of A", asB(() => patchDump(newestOfA(), "Zmiana od B.")), { status: 404 }],
+  ["user B cannot delete dump of A", asB(() => deleteDump(newestOfA())), { status: 404 }],
+  ["user B history shows nothing of user A", asB(historyOfBHasNothingOfA), { status: 200 }],
+  ["dump of A is unchanged after B tried", () => historyShowsEdit(), { status: 200 }],
+  ["user A deletes newest dump", () => deleteDump(newestOfA()), { status: 200 }],
+  ["user A deletes older dump", () => deleteDump(dumpsOfA[1]?.id ?? "brak"), { status: 200 }],
+  ["history and today are empty after delete", () => nothingLeftAfterDelete(), { status: 200 }],
   [
     "used link is rejected",
     () => request("/api/auth/confirm", { method: "POST", form: confirmForm() }),
