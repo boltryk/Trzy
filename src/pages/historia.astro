@@ -1,0 +1,62 @@
+---
+import DumpHistory, { type HistoryDump } from "@/components/history/DumpHistory";
+import Topbar from "@/components/Topbar.astro";
+import Layout from "@/layouts/Layout.astro";
+import { decodeCursor, encodeCursor, listDumps } from "@/lib/dumps";
+import { supabaseDumpStore } from "@/lib/dumps-store";
+import { StoreError } from "@/lib/plan-service";
+import { createClient } from "@/lib/supabase";
+
+// Trasa chroniona w middleware. GET tylko czyta (lekcja nr 1): „Pokaż starsze” to zwykły link z kursorem,
+// zły kursor daje pierwszą stronę. Treść zrzutów nie trafia do logów, tylko kod błędu (reguła 6).
+const user = Astro.locals.user;
+const db = createClient(Astro.request.headers, Astro.cookies);
+let dumps: HistoryDump[] = [];
+let olderHref: string | null = null;
+let onlyPage = true;
+let unavailable = !db || !user;
+
+if (db && user) {
+  try {
+    const before = decodeCursor(Astro.url.searchParams.get("before"));
+    onlyPage = before === undefined;
+    const page = await listDumps(supabaseDumpStore(db, user.id), { before });
+    dumps = page.dumps.map((dump) => ({
+      id: dump.id,
+      content: dump.content,
+      created_at: dump.created_at,
+      updated_at: dump.updated_at,
+      itemTitles: [...dump.itemTitles],
+    }));
+    olderHref = page.nextBefore ? `/historia?before=${encodeCursor(page.nextBefore)}` : null;
+    onlyPage = onlyPage && olderHref === null;
+  } catch (error) {
+    unavailable = true;
+    if (!(error instanceof StoreError)) throw error;
+    // eslint-disable-next-line no-console -- celowy log samego kodu błędu do wrangler tail (reguła 6)
+    console.error("history.read.failed", { code: error.code });
+  }
+}
+---
+
+<Layout title="Historia · Trzy">
+  <main class="bg-cosmic min-h-screen p-4 text-white">
+    <div class="mx-auto max-w-xl">
+      <Topbar />
+      <h1 class="mb-4 text-2xl font-semibold">Historia</h1>
+      {unavailable ? (
+        <p class="text-blue-100">Nie udało się wczytać historii. Odśwież stronę za chwilę.</p>
+      ) : (
+        <DumpHistory client:load dumps={dumps} onlyPage={onlyPage} />
+      )}
+      {!unavailable && olderHref ? (
+        <a
+          href={olderHref}
+          class="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-white/20 px-4 font-medium hover:bg-white/10"
+        >
+          Pokaż starsze
+        </a>
+      ) : null}
+    </div>
+  </main>
+</Layout>

@@ -1,18 +1,22 @@
 ---
-// Pasek nawigacji stron dla zalogowanych (/ i /dzisiaj chroni middleware).
+// Pasek nawigacji stron dla zalogowanych (/, /dzisiaj i /historia chroni middleware).
+// Mniejszy odstęp poziomy (px-2), żeby cztery pozycje mieściły się na ekranie 390 px.
 ---
 
-<nav class="mb-6 flex items-center justify-between gap-3 text-sm">
-  <div class="flex gap-2">
-    <a href="/" class="inline-flex min-h-11 items-center rounded-lg px-3 hover:bg-white/10">
+<nav class="mb-6 flex items-center justify-between gap-1 text-sm">
+  <div class="flex gap-1">
+    <a href="/" class="inline-flex min-h-11 items-center rounded-lg px-2 hover:bg-white/10">
       Nowy zrzut
     </a>
-    <a href="/dzisiaj" class="inline-flex min-h-11 items-center rounded-lg px-3 hover:bg-white/10">
+    <a href="/dzisiaj" class="inline-flex min-h-11 items-center rounded-lg px-2 hover:bg-white/10">
       Dzisiaj
+    </a>
+    <a href="/historia" class="inline-flex min-h-11 items-center rounded-lg px-2 hover:bg-white/10">
+      Historia
     </a>
   </div>
   <form method="POST" action="/api/auth/signout">
-    <button type="submit" class="inline-flex min-h-11 items-center rounded-lg px-3 hover:bg-white/10">
+    <button type="submit" class="inline-flex min-h-11 items-center rounded-lg px-2 hover:bg-white/10">
       Wyloguj
     </button>
   </form>
