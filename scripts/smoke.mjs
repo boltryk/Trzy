@@ -206,9 +206,28 @@ async function nothingLeftAfterDelete() {
 const patchDump = (id, content) => request(`/api/dumps/${id}`, { method: "PATCH", json: { content } });
 const deleteDump = (id) => request(`/api/dumps/${id}`, { method: "DELETE", json: {} });
 
+// S-09: zgoda na AI. Odmowa ma być 403 z kodem consent_required (nie inny błąd), a stan zgody czytamy
+// z /zgoda (data-testid="consent-state"). Każda odmowa ma wcześniej pozytywnego strażnika (lekcja nr 7).
+async function proposalRefusedForConsent() {
+  const result = await request("/api/proposal", { method: "POST", json: { dumpText: SAMPLE_DUMP } });
+  const ok = result.status === 403 && result.body?.code === "consent_required";
+  return { status: ok ? 403 : result.status || 0, location: ok ? "" : JSON.stringify(result.body) };
+}
+
+const consentState = (expected) => async () => {
+  const response = await fetch(BASE_URL + "/zgoda", { redirect: "manual", headers: { Cookie: cookieHeader() } });
+  const html = await response.text();
+  const state = /data-testid="consent-state"[^>]*>([^<]*)</.exec(html)?.[1] ?? "brak";
+  const ok = response.status === 200 && state.startsWith(expected);
+  return { status: ok ? 200 : response.status, location: ok ? "" : `state=${state}` };
+};
+
+const withdrawConsent = () => request("/api/consent", { method: "DELETE", json: {} });
+
 const steps = [
   ["home redirects anonymous user", () => request("/"), { status: 302, location: "/auth/signin" }],
   ["today redirects anonymous user", () => request("/dzisiaj"), { status: 302, location: "/auth/signin" }],
+  ["consent page redirects anonymous user", () => request("/zgoda"), { status: 302, location: "/auth/signin" }],
   ["history redirects anonymous user", () => request("/historia"), { status: 302, location: "/auth/signin" }],
   ["signin page renders", () => request("/auth/signin"), { status: 200 }],
   [
@@ -233,9 +252,12 @@ const steps = [
   ],
   ["home renders for signed-in user", () => request("/"), { status: 200 }],
   ["today renders for signed-in user", () => request("/dzisiaj"), { status: 200 }],
-  // S-09: bez zgody „Uporządkuj” dostaje 403. Pełne kroki zgody (odmowa, wycofanie) — faza 3.
+  // S-09: najpierw odmowa bez zgody; strażnikiem jest krok „proposal returns 3 items” po zgodzie (to samo żądanie → 200).
+  ["proposal without consent is refused", () => proposalRefusedForConsent(), { status: 403 }],
   ["user A gives AI consent", () => request("/api/consent", { method: "POST", json: { version: 1 } }), { status: 200 }],
   ["proposal returns 3 items for today", () => requestProposal(), { status: 200 }],
+  // Pozytywny strażnik dla sprawdzeń B: /zgoda rozpoznaje stan „Zgoda wyrażona” (F2 z przeglądu planu).
+  ["consent page shows consent of user A", consentState("Zgoda wyrażona"), { status: 200 }],
   ["plan is saved", () => savePlan(), { status: 200 }],
   ["second plan the same day is saved", () => savePlan(), { status: 200 }],
   ["today shows 3 items, not 6 after two plans", () => todayShowsLatestPlan(), { status: 200 }],
@@ -251,6 +273,10 @@ const steps = [
     { status: 302, location: "/" },
   ],
   ["user B today shows nothing of user A", asB(todayOfBHasNothingOfA), { status: 200 }],
+  ["user B has no consent of user A", asB(consentState("Nie wyrażono zgody")), { status: 200 }],
+  ["user B proposal is refused without own consent", asB(proposalRefusedForConsent), { status: 403 }],
+  ["user B withdraw touches only own consent", asB(withdrawConsent), { status: 200 }],
+  ["consent of user A survives B withdraw", consentState("Zgoda wyrażona"), { status: 200 }],
   // Historia (S-07). Kolejność: A edytuje, B próbuje na ISTNIEJĄCYM zrzucie A, dopiero potem A usuwa.
   ["history lists both dumps of user A", () => historyListsDumpsOfA(), { status: 200 }],
   ["older page skips the newest dump", () => olderPageSkipsNewest(), { status: 200 }],
@@ -263,6 +289,10 @@ const steps = [
   ["user A deletes newest dump", () => deleteDump(newestOfA()), { status: 200 }],
   ["user A deletes older dump", () => deleteDump(dumpsOfA[1]?.id ?? "brak"), { status: 200 }],
   ["history and today are empty after delete", () => nothingLeftAfterDelete(), { status: 200 }],
+  // Wycofanie zgody A na końcu: wcześniejsze kroki potrzebują propozycji (lekcja nr 7, operacje destrukcyjne na koniec).
+  ["user A withdraws consent", () => withdrawConsent(), { status: 200 }],
+  ["proposal is refused after withdraw", () => proposalRefusedForConsent(), { status: 403 }],
+  ["consent page shows no consent after withdraw", consentState("Nie wyrażono zgody"), { status: 200 }],
   [
     "used link is rejected",
     () => request("/api/auth/confirm", { method: "POST", form: confirmForm() }),
