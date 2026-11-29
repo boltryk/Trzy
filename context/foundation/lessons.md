@@ -46,7 +46,7 @@
 
 ## Test negatywny potrzebuje pozytywnego strażnika
 
-- **Context**: Każdy test, który sprawdza, że czegoś nie ma albo coś się nie udało: „0 kart”, 404, brak cudzych danych, brak wycieku w logach. W Trzy: izolacja użytkownika B w smoke, pusta historia po usunięciu.
-- **Problem**: Taki test przechodzi także wtedy, gdy nic nie widzi: zepsuty regex daje zawsze „0 kart”, a 404 na już usunięty zrzut wygląda tak samo jak 404 z RLS. W S-01 i S-07 trzy razy trzeba było dopisać strażnika (`titlesOfA.length > 0`, „historia pokazuje dokładnie 2 karty”, próby B przed usunięciem zrzutu A).
-- **Rule**: Przed każdym sprawdzeniem „nic nie ma” w tym samym przebiegu sprawdź tym samym narzędziem, że dane istnieją i są widoczne (dokładna liczba, nie „więcej niż 0”). Kroki niszczące (usuwanie) układaj na końcu, po wszystkich próbach odmowy.
+- **Context**: Testy weryfikujące brak danych, odmowę dostępu, niepowodzenie operacji lub brak niepożądanych efektów, np. zero kart, HTTP 404, izolację danych użytkowników czy brak wycieku informacji w logach. W Trzy dotyczy to m.in. izolacji użytkowników oraz weryfikacji pustej historii po usunięciu zrzutu.
+- **Problem**: Test negatywny może zakończyć się sukcesem z niewłaściwego powodu (false positive). Błędny regex może zawsze zwracać zero kart, a odpowiedź HTTP 404 dla usuniętego zasobu jest nieodróżnialna od oczekiwanej odmowy dostępu wynikającej z RLS. W testach S-01 i S-07 konieczne było wielokrotne uzupełnianie asercji kontrolnych oraz zmiana kolejności operacji.
+- **Rule**: Każdą asercję negatywną poprzedź pozytywną asercją kontrolną, wykonaną w tym samym przebiegu testowym, przy użyciu tego samego mechanizmu obserwacji. Potwierdź, że dane istnieją, są wykrywalne i dostępne w uprawnionym kontekście. Weryfikuj dokładną oczekiwaną liczność, jeśli jest znana, zamiast sprawdzać wyłącznie niepustość zbioru. Operacje destrukcyjne wykonuj dopiero po zakończeniu wszystkich testów, które wymagają istnienia danego zasobu.
 - **Applies to**: plan, implement, impl-review
