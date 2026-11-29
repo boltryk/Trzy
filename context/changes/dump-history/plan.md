@@ -257,6 +257,6 @@ Nowa kolumna `updated_at` (nullable) i trigger; istniejące zrzuty mają `null`.
 #### Manual
 
 - [x] 3.3 Autor stosuje migrację `updated_at` na produkcyjnym Supabase przed merge'em PR — produkcja 29.11: kolumna 1, trigger 1, zrzuty z datą 0
-- [ ] 3.4 Przegląd PR w porcjach zamknięty przed merge'em (lekcja nr 6)
+- [x] 3.4 Przegląd PR w porcjach zamknięty przed merge'em (lekcja nr 6) — 3 porcje 29.11, poprawka 2a36854
 - [ ] 3.5 Autor na produkcji poprawia tekst zrzutu (widzi „edytowano”) i usuwa zrzut (potwierdzenie mówi, ile spraw zniknie; pozycje znikają z `/dzisiaj`)
 - [ ] 3.6 `wrangler tail trzy` w czasie testu nie pokazuje treści zrzutów
