@@ -245,7 +245,7 @@ Nowa kolumna `updated_at` (nullable) i trigger; istniejące zrzuty mają `null`.
 
 #### Manual
 
-- [ ] 2.5 Autor ogląda ekran `/historia` (zrzuty ekranu z przeglądarki headless albo produkcja) i potwierdza: napisy po polsku nazywają akcje (lekcja nr 2), brak liczników i czerwieni, potwierdzenie usunięcia mówi, ile spraw zniknie
+- [x] 2.5 Autor ogląda ekran `/historia` (zrzuty ekranu z przeglądarki headless albo produkcja) i potwierdza: napisy po polsku nazywają akcje (lekcja nr 2), brak liczników i czerwieni, potwierdzenie usunięcia mówi, ile spraw zniknie — 38c3e28
 
 ### Phase 3: Smoke i produkcja
 
