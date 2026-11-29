@@ -263,14 +263,14 @@ Brak zmian w bazie. Plany zapisane przed zmianą mają `position` według starej
 
 #### Automated
 
-- [x] 2.1 Testy przechodzą: `npm test`
-- [x] 2.2 Linting przechodzi: `npm run lint`
-- [x] 2.3 Build przechodzi: `npm run build`
-- [x] 2.4 Reguła 6 wymienia godzinę: `grep -c "data i godzina dnia" AGENTS.md`
+- [x] 2.1 Testy przechodzą: `npm test` — d9f27b7
+- [x] 2.2 Linting przechodzi: `npm run lint` — d9f27b7
+- [x] 2.3 Build przechodzi: `npm run build` — d9f27b7
+- [x] 2.4 Reguła 6 wymienia godzinę: `grep -c "data i godzina dnia" AGENTS.md` — d9f27b7
 
 #### Manual
 
-- [x] 2.5 Autor czyta wiadomość systemową i potwierdza, że reguły i przykłady są poprawną, naturalną polszczyzną, nie zawierają oceniania (reguła 2), a przykłady „my” brzmią jak partnerstwo, nie jak „pielęgniarskie my”
+- [x] 2.5 Autor czyta wiadomość systemową i potwierdza, że reguły i przykłady są poprawną, naturalną polszczyzną, nie zawierają oceniania (reguła 2), a przykłady „my” brzmią jak partnerstwo, nie jak „pielęgniarskie my” — d9f27b7
 
 ### Phase 3: Weryfikacja na produkcji
 
