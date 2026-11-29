@@ -63,10 +63,19 @@ describe("buildMessages: wiadomość systemowa (prompt v2)", () => {
       expect(systemText).toContain(form);
     }
     expect(systemText).toContain("Nie wymuszaj zastosowania wszystkich form w jednej odpowiedzi.");
+    expect(systemText).toContain("użyj co najmniej dwóch różnych konstrukcji");
+    expect(systemText).toContain("nie zaczynaj dwóch pierwszych kroków od tego samego czasownika");
+    expect(systemText).toContain("Nie każ sprawdzać informacji, która już jest w tekście użytkownika");
   });
 
-  it("partnerskie „my” najwyżej raz, czynność dla użytkownika; zaimki wielką literą", () => {
-    expect(systemText).toContain("partnerskiego „my” najwyżej w jednej pozycji całej odpowiedzi");
+  it("partnerskie „my” dokładnie raz (ciepło), czynność dla użytkownika; zaimki wielką literą", () => {
+    expect(systemText).toContain("dokładnie jeden pierwszy krok w całej odpowiedzi ma partnerskie „my”");
+    expect(systemText).toContain(
+      'przy pierwszej sprawie "today", a gdy "today" jest puste — przy pierwszej sprawie "later"',
+    );
+    expect(systemText).not.toContain("Nie musisz używać „my”");
+    expect(systemText).toContain("Gdy odpowiedź ma co najmniej dwie pozycje, dokładnie jeden pierwszy krok");
+    expect(systemText).toContain("Przy jednej pozycji krok jest bez „my”.");
     expect(systemText).toContain("Źle: „Otwórzmy dokument z danymi.”");
     expect(systemText).toContain("zapisuj wielką literą: Ci, Ciebie, Tobie, Twój");
   });

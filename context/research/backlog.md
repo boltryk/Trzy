@@ -314,6 +314,7 @@ Jako użytkownik chcę, żeby aplikacja działała bez zasięgu i mogła wysyła
 - Moduł ekranu (e-ink, tablet).
 - Zmiana stacku (Astro zostaje, bo to starter kursu).
 - Helper `logSafeError` w `src/lib/`: jeden punkt logowania błędów, który przepuszcza tylko `code` pasujący do `^[a-z0-9_]{1,64}$` (inaczej `"other"`) i `status`. Zrobić przy pierwszym nowym endpoincie z logowaniem (np. „Uporządkuj”), wtedy podpiąć też `signin.ts` i `confirm.ts` (PR #15).
+- **Wybór tonu pierwszego kroku (pomysł autora 29.11, kandydat na FR-019).** Użytkownik wybiera ton propozycji: partnerski („Zacznijmy od prostego: otwórz lodówkę.”, dziś domyślny), rzeczowy („Otwórz lodówkę.”) albo ciepły („Wystarczy, że otworzysz lodówkę, reszta poczeka.”). Wymaga ustawienia użytkownika (tabela lub kolumna z RLS, migracja), ekranu ustawień, parametru tonu w prompcie (reguła 6: ton to nie identyfikator) i wpisu w PRD. Po MVP.
 - **Decyzja przed S-05 (B2): wieczorny plan na jutro.** Plan zrobiony późnym wieczorem przekracza granicę dnia o 4:00 („spać, wstać, obiad” o 23:30 to w połowie jutro), a reset dnia odesłałby poranne pozycje do „Później”, zanim użytkownik wstanie. Teraz (B1, decyzja autora 28.11): model zna godzinę i proponuje na dziś tylko to, co mieści się do snu. Do rozstrzygnięcia: od pewnej godziny „Uporządkuj” planuje na następny `day_key` (B2) albo granica dnia zależy od użytkownika (B3, raczej po MVP). Wymaga wpisu w `decisions.md` i zmiany PRD (FR-012).
 
 ## Poza zakresem (świadomie nie robimy)

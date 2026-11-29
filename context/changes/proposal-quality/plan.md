@@ -176,6 +176,13 @@ Przy „jutro decyduje model” termin na jutro, który model błędnie odłoży
 - `src/pages/dzisiaj.astro`: osobna sekcja „Z terminem na dziś” pod listą planu (bez licznika, szara plakietka z datą); lista planu dalej najwyżej 3 (reguła 1), nic z zatwierdzonego planu nie znika (reguła 3).
 - Testy: `today-plan.test.ts` (dziś i miniony tak, jutro i bez terminu nie; pomija „Dzisiaj”, zrobione i bez `is_hard`; bez duplikatów). Smoke bez zmian (sekcja ma osobny `data-testid`).
 
+#### Aneks: ciepło i różnorodność pierwszego kroku (po pierwszych zrzutach na produkcji, 29.11)
+
+Pierwsze zrzuty po merge'u #27 (13:54–14:03): cele planu działają (osobne sprawy, bezokoliczniki, zależności, jedna czynność, dentysta w „Później” z datą), ale ton jest „nijaki”: brak „my”, 2 z 3 kroków zaczynają się od „Sprawdź”, a krok przy dentyście każe sprawdzić godzinę podaną w zrzucie. Przyczyna: v2 mówi „możesz użyć „my”… nie musisz”, więc model go pomija — zamiar autora z D9 (partnerstwo) zginął przy przejściu na v2. Decyzja autora: mały PR.
+
+- `src/lib/ai/prompt.ts`, sekcja 12: „my” dokładnie w jednym kroku propozycji (przy pierwszej sprawie „today”, a przy pustym „today” — przy pierwszej „later”); przy co najmniej dwóch pozycjach co najmniej dwie różne konstrukcje i bez tego samego czasownika na początku dwóch kroków; sekcja 11: nie każ sprawdzać informacji, która już jest w tekście; sekcja 15: samosprawdzenie zgodne z nowymi regułami.
+- `src/lib/ai/prompt.test.ts`: asercje na nowe reguły i brak „Nie musisz używać „my””.
+
 ---
 
 ## Phase 3: Weryfikacja na produkcji
