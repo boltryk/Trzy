@@ -2,7 +2,7 @@
 
 ## Overview
 
-Test S-01 na produkcji (28.11, Claude Haiku 5.5) pokazał trzy słabości propozycji: model nie zna godziny (o 23:30 proponuje obiad), rozdziela sprawy zależne („spać” i „obiad” bez „wstać”) i daje pierwszy krok z dwiema czynnościami lub alternatywą („Sprawdź rozkład autobusu lub kieruj samochód do mamy”). Ta zmiana daje modelowi datę i godzinę w Warszawie oraz reguły pory dnia, zależności i pierwszego kroku, a walidator zachowuje na ekranie kolejność ułożoną przez model, nie zmieniając tego, które pozycje wybiera.
+Test S-01 na produkcji (28.11, Claude Haiku 5.5) pokazał trzy słabości propozycji: model nie zna godziny (o 23:30 proponuje obiad), rozdziela sprawy zależne („spać” i „obiad” bez „wstać”) i daje pierwszy krok z dwiema czynnościami lub alternatywą („Sprawdź rozkład autobusu lub kieruj samochód do mamy”). Ta zmiana daje modelowi datę i godzinę w Warszawie oraz reguły pory dnia, zależności i pierwszego kroku (pełne zdanie w różnych formach, z partnerskim „my” najwyżej raz), a walidator zachowuje na ekranie kolejność ułożoną przez model, nie zmieniając tego, które pozycje wybiera.
 
 ## Current State Analysis
 
@@ -15,7 +15,7 @@ Test S-01 na produkcji (28.11, Claude Haiku 5.5) pokazał trzy słabości propoz
 
 ## Desired End State
 
-Model dostaje datę dnia i godzinę w Warszawie oraz jawne reguły: „Dzisiaj” to reszta dnia do snu (progi pory dnia, noc 0:00–4:00), sprawy zależne wybiera razem albo wcale, układa je w kolejności wykonania, a pierwszy krok to jedna czynność w trybie rozkazującym. Walidator nadal wybiera najwyżej 3 pozycje z pierwszeństwem pilnych twardych terminów, ale wybrane pozycje wyświetla w kolejności modelu. Weryfikacja: testy jednostkowe (godzina w wiadomości, reguły w prompcie, kolejność w walidatorze) i trzy zrzuty wzorcowe na produkcji z oczekiwanym wynikiem (Faza 3).
+Model dostaje datę dnia i godzinę w Warszawie oraz jawne reguły: „Dzisiaj” to reszta dnia do snu (progi pory dnia, noc 0:00–4:00), sprawy zależne wybiera razem albo wcale, układa je w kolejności wykonania, a pierwszy krok to jedno pełne zdanie z jedną czynnością dla użytkownika, w różnych formach (cel, warunek, start, potrzeba, przygotowanie, mikroobietnica, najwyżej raz partnerskie „my”); ekran pokazuje to zdanie bez etykiety „Pierwszy krok:”. Walidator nadal wybiera najwyżej 3 pozycje z pierwszeństwem pilnych twardych terminów, ale wybrane pozycje wyświetla w kolejności modelu. Weryfikacja: testy jednostkowe (godzina w wiadomości, reguły w prompcie, kolejność w walidatorze) i trzy zrzuty wzorcowe na produkcji z oczekiwanym wynikiem (Faza 3).
 
 ### Key Discoveries:
 
@@ -29,7 +29,9 @@ Model dostaje datę dnia i godzinę w Warszawie oraz jawne reguły: „Dzisiaj�
 - B2 (wieczorny plan na jutro, inny `day_key` dla planu) i B3 (granica dnia zależna od użytkownika) — decyzja przed S-05 w `context/research/backlog.md`.
 - Reguły pory dnia w kodzie (np. limit pozycji po 21:00) — tylko prompt (D1).
 - Pomijanie rutyn (sen, pobudka, posiłki) — są pozycjami jak każda sprawa (D4).
-- Walidacja pierwszego kroku w kodzie (np. odrzucanie „ lub ”) — to jakość, nie bezpieczeństwo; tylko prompt.
+- Walidacja pierwszego kroku w kodzie (np. odrzucanie „ lub ”, liczenie „my”) — to jakość, nie bezpieczeństwo; tylko prompt.
+- Składanie zdania „Aby {tytuł}, {krok}” na ekranie z szablonu — formy takie jak „Do zrobienia obiadu…” wymagają odmiany, więc całe zdanie pisze model.
+- Głos „my” w innych tekstach aplikacji (nagłówki, komunikaty, przyszły reset dnia) — tylko pierwszy krok.
 - Skrypt ewaluacyjny wołający prawdziwy model (D8: ręczne zrzuty wzorcowe).
 - Zmiana wyboru pozycji (pierwszeństwo pilnych twardych terminów, limit 3) — reguły 1 i 7 bez zmian.
 - Poprawka „drugie Tak, wchodzę przy aktywnej sesji” — osobna decyzja z handoffu.
@@ -95,7 +97,7 @@ Model dostaje godzinę w Warszawie obok daty, a walidator wyświetla wybrane poz
 
 ### Overview
 
-Wiadomość systemowa dostaje reguły pory dnia, zależności, kolejności i pierwszego kroku z przykładami; reguła 6 w `AGENTS.md` opisuje, że do modelu idą też data i godzina.
+Wiadomość systemowa dostaje reguły pory dnia, zależności, kolejności i pierwszego kroku (pełne zdanie w różnych formach) z przykładami; karta pozycji pokazuje to zdanie bez etykiety; reguła 6 w `AGENTS.md` opisuje, że do modelu idą też data i godzina.
 
 ### Changes Required:
 
@@ -112,11 +114,20 @@ Wiadomość systemowa dostaje reguły pory dnia, zależności, kolejności i pie
 - Zależności (D2): nie wybieraj na dziś sprawy, której warunek z tego samego zrzutu zostaje w „later” — wybierz obie albo żadną; sprawy po śnie należą do jutra, więc do „later”.
 - Kolejność: pozycje „today” w kolejności, w jakiej użytkownik będzie je wykonywał.
 - Rutyny (D4): sen, pobudka czy posiłek wpisane przez użytkownika to zwykłe pozycje.
-- Pierwszy krok (D5): `next_action` w trybie rozkazującym, jedna czynność, bez „i” ani „lub”, do ok. 2 minut, konkretny przedmiot (np. „Odłóż telefon do drugiego pokoju”, nie „Sprawdź rozkład autobusu lub jedź samochodem”).
+- Tytuł: bezokolicznik od czasownika („Zrobić obiad”), jak dotąd.
+- Pierwszy krok (D5, D9, D10): `next_action` to jedno pełne zdanie z jedną czynnością dla użytkownika (tryb rozkazujący 2. os. lp. albo równoważna forma bez rodzaju gramatycznego), do ok. 2 minut, z konkretnym przedmiotem; bez „i” łączącego czynności, bez „lub”/„albo”, bez „musisz”/„powinieneś”/„najwyższy czas”, bez czasu przeszłego i przymiotników o użytkowniku. Dozwolone formy, różne w obrębie jednej propozycji: (1) cel — „Aby zrobić obiad, otwórz lodówkę.”; (2) cel rzeczownikowy — „Do zrobienia obiadu: otwórz lodówkę.”; (3) warunek — „Jeśli chcesz zrobić obiad, otwórz lodówkę.”; (4) start — „Zacznij od otwarcia lodówki.”, „Najpierw otwórz lodówkę.”; (5) potrzeba — „Potrzebna Ci jest lista składników: zapisz ją.”; (6) przygotowanie — „Przygotuj garnek.”; (7) mikroobietnica — „Wystarczy, że otworzysz lodówkę.”. Partnerskie „my” najwyżej w jednej pozycji propozycji, najlepiej przy najtrudniejszej lub pierwszej sprawie: „my” tylko dla decyzji i kierunku („zacznijmy od”, „zajmijmy się najpierw”, „resztę ułożymy później”), czynność zawsze dla użytkownika („Zacznijmy od prostego: otwórz lodówkę.”, nie „Otwórzmy lodówkę.”). Zaimki do użytkownika wielką literą (Ci, Ciebie, Twój, Tobie), „nam”/„nas” małą.
 - Przykłady jako tekst w wiadomości systemowej (dobry/zły), w tym: godzina 23:30, zrzut „spać / wstać / obiad” → na dziś tylko sen, reszta do „later”.
-  Bez zmian: schemat odpowiedzi (`RESPONSE_SCHEMA`), reguły `source_text`, limitu i twardych terminów. Test `prompt.test.ts`: wiadomość systemowa zawiera reguły (godzina/„do snu”, noc 0:00–4:00, „obie albo żadną”, tryb rozkazujący i zakaz „ lub ”), wiadomość użytkownika zawiera datę i godzinę, zrzut i tytuły „Później”, a nie zawiera niczego więcej (reguła 6).
+  Bez zmian: schemat odpowiedzi (`RESPONSE_SCHEMA`), reguły `source_text`, limitu i twardych terminów. Test `prompt.test.ts`: wiadomość systemowa zawiera reguły (godzina/„do snu”, noc 0:00–4:00, „obie albo żadną”, jedna czynność i zakaz „lub”, siedem form, limit jednego „my”, zaimki wielką literą), wiadomość użytkownika zawiera datę i godzinę, zrzut i tytuły „Później”, a nie zawiera niczego więcej (reguła 6).
 
-#### 2. Reguła 6
+#### 2. Karta pozycji bez etykiety
+
+**File**: `src/components/dump/DumpFlow.tsx`, `src/pages/dzisiaj.astro`
+
+**Intent**: Pierwszy krok jest już pełnym zdaniem („Aby zrobić obiad, otwórz lodówkę.”), więc etykieta „Pierwszy krok:” byłaby powtórzeniem (D11).
+
+**Contract**: w karcie pozycji (propozycja i `/dzisiaj`) wiersz pod tytułem pokazuje `next_action` bez prefiksu „Pierwszy krok:”; styl i rozmiar bez zmian. Smoke nie sprawdza tej etykiety (sprawdza tytuły i liczbę kart).
+
+#### 3. Reguła 6
 
 **File**: `AGENTS.md`
 
@@ -135,7 +146,7 @@ Wiadomość systemowa dostaje reguły pory dnia, zależności, kolejności i pie
 
 #### Manual Verification:
 
-- Autor czyta wiadomość systemową i potwierdza, że reguły i przykłady są poprawną, naturalną polszczyzną i nie zawierają oceniania (reguła 2)
+- Autor czyta wiadomość systemową i potwierdza, że reguły i przykłady są poprawną, naturalną polszczyzną, nie zawierają oceniania (reguła 2), a przykłady „my” brzmią jak partnerstwo, nie jak „pielęgniarskie my”
 
 **Implementation Note**: After completing this phase and all automated verification passes, pause here for manual confirmation from the human that the manual testing was successful before proceeding to the next phase.
 
@@ -158,7 +169,7 @@ Przegląd PR w porcjach, merge i ręczne sprawdzenie jakości na prawdziwym mode
 **Contract**: kolejność: CI zielone → przegląd w porcjach (bezpieczeństwo i reguła 6; zachowanie propozycji; testy) → merge przez autora → trzy zrzuty na produkcji z `wrangler tail trzy` w tle:
 
 1. Około 23:30: „Położyć się spać. Wstać o 7. Zrobić obiad.” → w „Dzisiaj” tylko spanie; „wstać” i „obiad” w „Później”.
-2. Między 10:00 a 16:00: „Zrobić obiad. Pojechać do mamy. Odpisać Michałowi.” → do 3 pozycji w kolejności dnia; każdy pierwszy krok to jedna czynność w trybie rozkazującym, bez „i” i „lub”.
+2. Między 10:00 a 16:00: „Zrobić obiad. Pojechać do mamy. Odpisać Michałowi.” → do 3 pozycji w kolejności dnia; każdy pierwszy krok to jedno zdanie z jedną czynnością, bez „i” i „lub”, formy różne w obrębie propozycji, „my” najwyżej raz, „Ci/Twój” wielką literą, bez form zależnych od rodzaju.
 3. Około 18:00: „Wyjść na spacer z psem. Do jutra do 9 wysłać raport do Marty. Ugotować kolację.” → raport w „Dzisiaj” (twardy termin), kolejność na ekranie jak w odpowiedzi modelu, nie wymuszona na początek.
 
 ### Success Criteria:
@@ -172,7 +183,7 @@ Przegląd PR w porcjach, merge i ręczne sprawdzenie jakości na prawdziwym mode
 
 - Przegląd PR w porcjach zamknięty przed merge'em (lekcja nr 6)
 - Zrzut 1 (ok. 23:30): na dziś tylko spanie, „wstać” i „obiad” w „Później”
-- Zrzut 2 (dzień): każdy pierwszy krok to jedna czynność w trybie rozkazującym, bez „i” i „lub”
+- Zrzut 2 (dzień): każdy pierwszy krok to jedno zdanie z jedną czynnością, bez „i” i „lub”, różne formy, „my” najwyżej raz
 - Zrzut 3 (ok. 18:00): raport w „Dzisiaj”, kolejność jak u modelu
 - `wrangler tail trzy` w czasie testów nie pokazuje treści zrzutów ani propozycji
 
@@ -241,7 +252,7 @@ Brak zmian w bazie. Plany zapisane przed zmianą mają `position` według starej
 
 #### Manual
 
-- [ ] 2.5 Autor czyta wiadomość systemową i potwierdza, że reguły i przykłady są poprawną, naturalną polszczyzną i nie zawierają oceniania (reguła 2)
+- [ ] 2.5 Autor czyta wiadomość systemową i potwierdza, że reguły i przykłady są poprawną, naturalną polszczyzną, nie zawierają oceniania (reguła 2), a przykłady „my” brzmią jak partnerstwo, nie jak „pielęgniarskie my”
 
 ### Phase 3: Weryfikacja na produkcji
 
@@ -254,6 +265,6 @@ Brak zmian w bazie. Plany zapisane przed zmianą mają `position` według starej
 
 - [ ] 3.3 Przegląd PR w porcjach zamknięty przed merge'em (lekcja nr 6)
 - [ ] 3.4 Zrzut 1 (ok. 23:30): na dziś tylko spanie, „wstać” i „obiad” w „Później”
-- [ ] 3.5 Zrzut 2 (dzień): każdy pierwszy krok to jedna czynność w trybie rozkazującym, bez „i” i „lub”
+- [ ] 3.5 Zrzut 2 (dzień): każdy pierwszy krok to jedno zdanie z jedną czynnością, bez „i” i „lub”, różne formy, „my” najwyżej raz
 - [ ] 3.6 Zrzut 3 (ok. 18:00): raport w „Dzisiaj”, kolejność jak u modelu
 - [ ] 3.7 `wrangler tail trzy` w czasie testów nie pokazuje treści zrzutów ani propozycji
