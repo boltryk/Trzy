@@ -43,3 +43,10 @@
 - **Problem**: PR #25 (S-01) zmergowano bez przeglądu w porcjach (CLAUDE.md, punkt 5); migracja była przed merge'em, ale przegląd bezpieczeństwa, ścieżki użytkownika i testów odbył się dopiero po wdrożeniu.
 - **Rule**: Przed merge'em PR-a wdrażającego kod zleć agentowi przegląd w porcjach i odpowiedz na jego pytania; merge zrób dopiero po zamknięciu ostatniej porcji. Po oznaczeniu PR-a jako Ready for review nie merguj go tego samego dnia, jeśli nie przeszedł przeglądu w porcjach.
 - **Applies to**: implement, impl-review
+
+## Test negatywny potrzebuje pozytywnego strażnika
+
+- **Context**: Każdy test, który sprawdza, że czegoś nie ma albo coś się nie udało: „0 kart”, 404, brak cudzych danych, brak wycieku w logach. W Trzy: izolacja użytkownika B w smoke, pusta historia po usunięciu.
+- **Problem**: Taki test przechodzi także wtedy, gdy nic nie widzi: zepsuty regex daje zawsze „0 kart”, a 404 na już usunięty zrzut wygląda tak samo jak 404 z RLS. W S-01 i S-07 trzy razy trzeba było dopisać strażnika (`titlesOfA.length > 0`, „historia pokazuje dokładnie 2 karty”, próby B przed usunięciem zrzutu A).
+- **Rule**: Przed każdym sprawdzeniem „nic nie ma” w tym samym przebiegu sprawdź tym samym narzędziem, że dane istnieją i są widoczne (dokładna liczba, nie „więcej niż 0”). Kroki niszczące (usuwanie) układaj na końcu, po wszystkich próbach odmowy.
+- **Applies to**: plan, implement, impl-review

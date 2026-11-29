@@ -243,4 +243,4 @@ Foundations below assume these are present and do NOT re-scaffold them.
 
 - **F-01: (foundation) runner testów jednostkowych działa lokalnie i w CI, a kod propozycji może dostać przewidywalną odpowiedź z wersji testowej zamiast z prawdziwego modelu.** — Archived 2026-11-28 → `context/archive/2026-11-28-test-harness-with-mock-ai/`. Lesson: —.
 - **S-01: użytkownik może wkleić zrzut w jedno pole, nacisnąć „Uporządkuj”, zobaczyć do 3 rzeczy na dziś z pierwszym krokiem oraz zwinięte „Później”, a po „Biorę to” widzi zapisany plan w „Dzisiaj”.** — Archived 2026-11-28 → `context/archive/2026-11-28-first-sorted-day/`. Lesson: Przegląd w porcjach przed merge'em PR-a wdrażającego kod.
-- **S-07: użytkownik może przeglądać, edytować i usuwać swoje zapisane zrzuty.** — Archived 2026-11-29 → `context/archive/2026-11-29-dump-history/`. Lesson: —.
+- **S-07: użytkownik może przeglądać, edytować i usuwać swoje zapisane zrzuty.** — Archived 2026-11-29 → `context/archive/2026-11-29-dump-history/`. Lesson: Test negatywny potrzebuje pozytywnego strażnika.
