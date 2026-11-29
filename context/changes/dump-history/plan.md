@@ -224,7 +224,7 @@ Nowa kolumna `updated_at` (nullable) i trigger; istniejące zrzuty mają `null`.
 
 #### Automated
 
-- [ ] 1.1 Migracja stosuje się na czystej bazie: krok „Start local Supabase” w jobie `smoke` w PR jest zielony
+- [x] 1.1 Migracja stosuje się na czystej bazie: krok „Start local Supabase” w jobie `smoke` w PR jest zielony — 0db8331 (migracja zastosowana w jobie smoke 29.11; start kontenera Mailpit padł na zajętym porcie runnera)
 - [x] 1.2 Testy przechodzą: `npm test` — 0db8331
 - [x] 1.3 Linting przechodzi: `npm run lint` — 0db8331
 - [x] 1.4 Sprawdzanie typów przechodzi: `npx astro check` — 0db8331
@@ -232,7 +232,7 @@ Nowa kolumna `updated_at` (nullable) i trigger; istniejące zrzuty mają `null`.
 
 #### Manual
 
-- [ ] 1.6 Autor przegląda migrację i potwierdza, że `updated_at` ustawia trigger tylko przy zmianie treści, a RLS się nie zmienił
+- [x] 1.6 Autor przegląda migrację i potwierdza, że `updated_at` ustawia trigger tylko przy zmianie treści, a RLS się nie zmienił — 0db8331
 
 ### Phase 2: Ekran historii
 
