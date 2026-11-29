@@ -273,7 +273,7 @@ Jedno dodatkowe zapytanie po kluczu głównym przy każdym „Uporządkuj” i p
 - [x] 1.2 Linting przechodzi: `npm run lint` — 85a4e76
 - [x] 1.3 Sprawdzanie typów przechodzi: `npx astro check` — 85a4e76
 - [x] 1.4 Build przechodzi: `npm run build` — 85a4e76
-- [ ] 1.5 W PR job `smoke` jest zielony: migracja stosuje się na czystej bazie, a dotychczasowe kroki przechodzą ze zgodą
+- [x] 1.5 W PR job `smoke` jest zielony: migracja stosuje się na czystej bazie, a dotychczasowe kroki przechodzą ze zgodą — 1b59c7b
 
 #### Manual
 
