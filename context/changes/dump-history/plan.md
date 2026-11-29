@@ -64,7 +64,7 @@ Migracja `updated_at`, serwis zrzutów (lista z tytułami pozycji, edycja, usuwa
 
 **Intent**: Logika historii oddzielona od HTTP i od Supabase (jak `plan-service.ts` + `PlanStore`), testowalna bez bazy.
 
-**Contract**: typy `DumpEntry { id, content, created_at, updated_at, itemTitles: string[] }`; funkcje: `listDumps(store, { before?: string })` → do 20 zrzutów od najnowszego + `nextBefore` (kursor po `created_at`); `updateDump(input: unknown, store)` → walidacja zod (`content` 1–5000 po `trim`, jak zrzut) → 200 / 400 / 404; `deleteDump(id, store)` → 200 / 404. Adapter Supabase (`DumpStore`) w tym samym pliku albo `dumps-store.ts`: zapytania przez klienta z sesją (RLS) i jawny `.eq("user_id")`, z błędów tylko `code` (reguła 6), nigdy treść zrzutu w logach. „Nie znaleziono” (0 zmienionych wierszy, także cudzy zrzut) = 404. Testy: walidacja długości, 404 dla braku wiersza, kursor stronicowania, tytuły pozycji przypisane do właściwego zrzutu.
+**Contract**: typy `DumpEntry { id, content, created_at, updated_at, itemTitles: string[] }`; funkcje: `listDumps(store, { before?: { createdAt: string; id: string } })` → do 20 zrzutów od najnowszego + `nextBefore` (kursor złożony `(created_at, id)`: `order by created_at desc, id desc`, warunek `(created_at, id) < (before)` — remis `created_at` nie gubi zrzutu, F2 z przeglądu planu); `updateDump(input: unknown, store)` → walidacja zod (`content` 1–5000 po `trim`, jak zrzut) → 200 / 400 / 404; `deleteDump(id, store)` → 200 / 404. Adapter Supabase (`DumpStore`) w tym samym pliku albo `dumps-store.ts`: zapytania przez klienta z sesją (RLS) i jawny `.eq("user_id")`, z błędów tylko `code` (reguła 6), nigdy treść zrzutu w logach. „Nie znaleziono” (0 zmienionych wierszy, także cudzy zrzut) = 404. Testy: walidacja długości, 404 dla braku wiersza, kursor stronicowania, tytuły pozycji przypisane do właściwego zrzutu.
 
 #### 3. Endpointy
 
@@ -106,7 +106,7 @@ Strona `/historia` z wyspą do edycji i usuwania, link w górnym pasku, ochrona 
 
 **Intent**: Użytkownik widzi swoje zrzuty z tytułami pozycji, poprawia tekst i usuwa zrzut świadomie (D3, D4, D5).
 
-**Contract**: strona SSR ładuje pierwsze 20 przez `listDumps` (klient z sesją); karta: tekst zrzutu, data utworzenia (`pl-PL`), „edytowano” gdy `updated_at` nie jest null, lista tytułów pozycji (bez statusów i liczników), przyciski „Popraw tekst” i „Usuń zrzut”. Edycja: pole tekstowe w karcie, „Zapisz” / „Anuluj”, błąd jako spokojny komunikat bez utraty tekstu. Usuwanie w dwóch krokach w karcie: „Usunąć zrzut i N spraw z niego?” (przy braku pozycji: „Usunąć zrzut?”) → „Tak, usuń” / „Zostaw”. „Pokaż starsze” dociąga kolejną stronę. Pusty stan: „Nie masz jeszcze zapisanych zrzutów.” z linkiem „Nowy zrzut”. Każda karta ma `data-dump-id` (dla smoke). Przyciski ≥ 44 px, jedna kolumna, bez czerwieni (reguła 2).
+**Contract**: strona SSR ładuje pierwsze 20 przez `listDumps` (klient z sesją); karta: tekst zrzutu, data utworzenia (`pl-PL`), „edytowano” gdy `updated_at` nie jest null, lista tytułów wszystkich pozycji zrzutu niezależnie od statusu — dokładnie tych, które usunie kaskada (bez statusów i liczników, F3 z przeglądu planu), przyciski „Popraw tekst” i „Usuń zrzut”. Edycja: pole tekstowe w karcie, „Zapisz” / „Anuluj”, błąd jako spokojny komunikat bez utraty tekstu. Usuwanie w dwóch krokach w karcie: „Usunąć zrzut i N spraw z niego?” (N = wszystkie pozycje zrzutu) (przy braku pozycji: „Usunąć zrzut?”) → „Tak, usuń” / „Zostaw”. „Pokaż starsze” to zwykły link `/historia?before=<kursor>` renderowany na serwerze (kolejne 20 zrzutów, bez nowego API; `GET` tylko czyta — lekcja nr 1, F1 z przeglądu planu); zły kursor = pierwsza strona. Pusty stan: „Nie masz jeszcze zapisanych zrzutów.” z linkiem „Nowy zrzut”. Każda karta ma `data-dump-id` (dla smoke). Przyciski ≥ 44 px, jedna kolumna, bez czerwieni (reguła 2).
 
 #### 2. Nawigacja i ochrona trasy
 
@@ -189,7 +189,7 @@ Izolacja i pełny CRUD na prawdziwym Supabase w CI, potem migracja na produkcji,
 
 - Walidacja `content` (puste, 5000, 5001, białe znaki) i `id` (nie-UUID → 404).
 - 404 przy 0 zmienionych/usuniętych wierszach (cudzy lub nieistniejący zrzut).
-- Stronicowanie po `created_at` (kursor, 20 na stronę, ostatnia strona bez `nextBefore`).
+- Stronicowanie po `(created_at, id)` (kursor, 20 na stronę, remis `created_at` na granicy strony, ostatnia strona bez `nextBefore`).
 - Tytuły pozycji przypisane do właściwego zrzutu.
 
 ### Integration Tests:
