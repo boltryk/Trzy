@@ -65,7 +65,8 @@ function DumpCard({ dump, onDeleted }: { dump: HistoryDump; onDeleted: (id: stri
     }
     // Serwer zapisuje tekst bez skrajnych spacji (trim w schemacie).
     setContent(draft.trim());
-    setEdited(true);
+    // „edytowano” według bazy: trigger nie ustawia updated_at, gdy tekst się nie zmienił.
+    setEdited(typeof data.updated_at === "string");
     setMode("view");
   }
 
