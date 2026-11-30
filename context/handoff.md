@@ -1,4 +1,4 @@
-# Handoff: stan projektu Trzy (2026-11-30, ok. 21:00)
+# Handoff: stan projektu Trzy (2026-11-30, ok. 23:15)
 
 Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/upbeat-knuth-aozkzg` (łatka linku zgody, archiwa `proposal-quality` i S-09; PR do `main` do otwarcia). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
@@ -27,7 +27,9 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 **S-07 `dump-history` — zrobione i zarchiwizowane** (PR #29, merge `06e0a81`; archiwum: `context/archive/2026-11-29-dump-history/`). `/historia`: 20 zrzutów na stronę, „Pokaż starsze” jako link z kursorem `(created_at, id)`, „Popraw tekst” (trigger `updated_at`, „edytowano”), usuwanie z kaskadą po potwierdzeniu „Usunąć zrzut i N spraw z niego?”. Migracja `updated_at` na produkcji zastosowana przed merge'em, przegląd w 3 porcjach przed merge'em (jedna poprawka), test autora na telefonie i `wrangler tail` ✅. Bez formalnego `/10x-impl-review` (zgoda autora przy archiwizacji). Lekcja nr 7: „Test negatywny potrzebuje pozytywnego strażnika”.
 
-**Następny krok:** PR z łatką i archiwami (krótki przegląd, bo zawiera kod), potem kolejny wycinek M-1 — **S-03 `never-lose-dump`** (szkic przetrwa przejście i przeładowanie, tryb bez AI; dwa przypadki z produkcji w roadmapie) albo S-08 `delete-all-data` (musi objąć `ai_consents`). Przed nowym wycinkiem: kolejna lekcja kursu (`/10x-research`, `/10x-frame` nie są jeszcze pobrane).
+**S-03 `never-lose-dump` — na produkcji, czeka na test autora** (PR #33 zmergowany 30.11 po przeglądzie w 3 porcjach; pierwsze użycie `/10x-research` z lekcji m2l4). Szkic w `localStorage` (`trzy:draft:v1:<user_id>`, `src/lib/draft.ts`, bez zod, propozycja tylko z tego samego tekstu i dnia, zapis przy `pagehide` tylko po zmianach w tej karcie), czyszczony po „Biorę to”, „Wyloguj” i „Wyczyść szkic”; tryb bez AI: „Spróbuj ponownie” i „Wybierz sam do 3 rzeczy” (fragmenty tekstu, `src/lib/fragments.ts`, zapis przez `/api/plan`, bez migracji). Progress: 15/17; **otwarte 3.4–3.6** (test na telefonie: szkic po odświeżeniu, nawigacji, zamknięciu przeglądarki, „Wyczyść szkic”, wylogowanie ze strażnikiem; tryb ręczny po wycofaniu zgody; `wrangler tail`). Plan: `context/changes/never-lose-dump/plan.md`.
+
+**Następny krok (1.12):** testy 3.4–3.6 S-03 → archiwum S-03 i mapa → mały PR z ciasteczkiem sesji `httpOnly: true` (backlog, przegląd PR #33) → kolejny wycinek M-1 (S-08 musi czyścić `ai_consents` i szkice `clearAllDrafts`; S-02, S-04/S-05, S-06).
 
 **Pozostałe decyzje i pomysły:** drugie „Tak, wchodzę” przy aktywnej sesji → `/` (do decyzji autora); backlog: wybór tonu (kandydat FR-019), B2 (wieczorny plan na jutro, przed S-05), uwaga przy US-120 (krok przy wydarzeniu: godzina wyjścia).
 
