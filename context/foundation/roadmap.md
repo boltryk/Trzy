@@ -127,7 +127,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Parallel with:** S-02, S-04, S-05, S-06, S-07, S-08, S-09
 - **Blockers:** —
 - **Unknowns:** —
-- **Risk:** Ścieżka awaryjna rośnie łatwo w „drugi produkt”; PRD zawęża ją do zapisu z ponowieniem i ręcznego dodania do 3 rzeczy (reguła 5).
+- **Risk:** Ścieżka awaryjna rośnie łatwo w „drugi produkt”; PRD zawęża ją do zapisu z ponowieniem i ręcznego dodania do 3 rzeczy (reguła 5). Dwa przypadki z produkcji (29–30.11): przejście z `/` pod inny adres (linki w pasku, wcześniej też „Co wysyłamy do AI”) kasuje tekst i gotową propozycję, a po 409 zgody odświeżenie czyści pole (backlog) — szkic ma przetrwać przejście i przeładowanie.
 - **Status:** proposed
 
 ### S-04: Odhaczanie i cofanie w „Dzisiaj”
