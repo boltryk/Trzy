@@ -221,6 +221,8 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
     const next = { today: (data.today ?? []) as ProposalItem[], later: (data.later ?? []) as ProposalItem[] };
     if (next.today.length + next.later.length === 0) {
       setMessage(EMPTY_PROPOSAL);
+      // AI nic nie wyłowiło: tak samo jak przy błędzie można wybrać fragmenty samemu (reguła 5, decyzja autora 30.11).
+      setCanManual(true);
       return;
     }
     setProposal(next);

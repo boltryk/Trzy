@@ -268,7 +268,7 @@ Zapis szkicu z opóźnieniem ~300 ms; zrzut ≤ 5000 znaków plus propozycja ≤
 
 #### Manual
 
-- [ ] 2.5 Autor ogląda zrzuty ekranu: „Spróbuj ponownie” i „Wybierz sam do 3 rzeczy”, lista fragmentów z trzema wybranymi i zablokowanym czwartym; napisy i brak czerwieni
+- [x] 2.5 Autor ogląda zrzuty ekranu: „Spróbuj ponownie” i „Wybierz sam do 3 rzeczy”, lista fragmentów z trzema wybranymi i zablokowanym czwartym; napisy i brak czerwieni — fa7b914
 
 ### Phase 3: Smoke i produkcja
 
