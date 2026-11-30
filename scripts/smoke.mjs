@@ -224,6 +224,29 @@ const consentState = (expected) => async () => {
 
 const withdrawConsent = () => request("/api/consent", { method: "DELETE", json: {} });
 
+// S-03 (FR-009, reguła 5): ręczny plan bez AI. Pozycja ma kształt manualItem z src/lib/fragments.ts
+// (smoke celowo nie importuje kodu aplikacji): fragment tekstu jako tytuł i jako source_text.
+const MANUAL_FRAGMENT = "Kupić karmę dla Sadika";
+const manualItem = (fragment) => ({
+  title: fragment,
+  next_action: "Zacznij od najmniejszego kroku.",
+  source_text: fragment,
+  bucket: "today",
+  is_hard: false,
+  due_date: null,
+});
+
+const saveManualPlan = (items) => request("/api/plan", { method: "POST", json: { dumpText: SAMPLE_DUMP, items } });
+
+// Pozytywny strażnik wcześniejszego „0 kart” B: po ręcznym planie B widzi dokładnie 1 kartę z tym fragmentem.
+async function todayOfBShowsManualItem() {
+  const response = await fetch(BASE_URL + "/dzisiaj", { redirect: "manual", headers: { Cookie: cookieHeader() } });
+  const html = await response.text();
+  const cards = html.split('data-testid="today-item"').length - 1;
+  const ok = response.status === 200 && cards === 1 && html.includes(MANUAL_FRAGMENT);
+  return { status: ok ? 200 : response.status, location: ok ? "" : `cards=${String(cards)}` };
+}
+
 const steps = [
   ["home redirects anonymous user", () => request("/"), { status: 302, location: "/auth/signin" }],
   ["today redirects anonymous user", () => request("/dzisiaj"), { status: 302, location: "/auth/signin" }],
@@ -285,6 +308,14 @@ const steps = [
   ["user B cannot edit dump of A", asB(() => patchDump(newestOfA(), "Zmiana od B.")), { status: 404 }],
   ["user B cannot delete dump of A", asB(() => deleteDump(newestOfA())), { status: 404 }],
   ["user B history shows nothing of user A", asB(historyOfBHasNothingOfA), { status: 200 }],
+  // S-03: B nie ma zgody na AI, a mimo to zapisuje ręczny plan z fragmentu tekstu (reguła 5).
+  ["user B saves a manual plan without AI", asB(() => saveManualPlan([manualItem(MANUAL_FRAGMENT)])), { status: 200 }],
+  ["user B today shows the manual item", asB(todayOfBShowsManualItem), { status: 200 }],
+  [
+    "manual item quoting text outside the dump is refused",
+    asB(() => saveManualPlan([manualItem("Zjeść obiad z prezydentem")])),
+    { status: 422 },
+  ],
   ["dump of A is unchanged after B tried", () => historyShowsEdit(), { status: 200 }],
   ["user A deletes newest dump", () => deleteDump(newestOfA()), { status: 200 }],
   ["user A deletes older dump", () => deleteDump(dumpsOfA[1]?.id ?? "brak"), { status: 200 }],
