@@ -62,6 +62,8 @@ Szkic (tekst + propozycja) wraca po każdej drodze utraty na tym urządzeniu dla
 - Szkic leży na urządzeniu niezaszyfrowany do czasu „Biorę to”, „Wyloguj” albo „Wyczyść” — akceptowane (decyzja D2/D4).
 - Ręczny tryb bez zgody zmienia zachowanie z S-09: odmowa AI zostaje, ale aplikacja nadal działa (reguła 5).
 - „Usuń wszystkie dane” (S-08) musi czyścić szkice — wymaganie zapisane w roadmapie.
+- Ręczny plan to nowy plan dnia: wcześniejszy plan AI z tego dnia znika z „Dzisiaj” (zostaje w historii), jak przy drugim „Biorę to” (S-01).
+- `draft.ts` i `fragments.ts` trafiają do przeglądarki: bez zod (lekcja z S-09; sprawdza kryterium 1.4).
 
 ## Success Criteria (Summary)
 

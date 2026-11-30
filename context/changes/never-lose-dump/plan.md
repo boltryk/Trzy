@@ -43,6 +43,7 @@ Najpierw szkic (najczęstszy ból z produkcji, mała lokalna zmiana bez migracji
 
 - **State sequencing**: propozycja w szkicu jest ważna tylko razem z dokładnie tym tekstem, z którego powstała, i z tym samym `dayKey`. Przy odczycie: inny tekst albo inny dzień → wraca sam tekst. Kolejność przy „Biorę to”: czyszczenie szkicu dopiero po odpowiedzi 200, przed `window.location.assign("/dzisiaj")` — przy błędzie szkic zostaje.
 - **Timing & lifecycle**: zapis szkicu po każdej zmianie tekstu lub propozycji (z krótkim opóźnieniem, np. 300 ms) i dodatkowo przy `pagehide`, bo system telefonu może zamknąć kartę bez ostrzeżenia. Odczyt tylko po stronie klienta (po zamontowaniu wyspy), bo serwer renderuje pustą stronę — inaczej rozjazd hydracji.
+- **State sequencing (plan dnia)**: ręczny plan to nowy plan dnia, tak jak drugie „Biorę to” (S-01): `/dzisiaj` pokazuje pozycje najnowszego zrzutu dnia (`src/lib/today-plan.ts:30-38`), więc wcześniejszy plan AI z tego dnia znika z widoku (zostaje w historii) — akceptowane (F3 z przeglądu planu).
 - **User experience spec**: przywrócony tekst jest oznaczony spokojnym napisem („Wróciliśmy do Twojego szkicu.”) z przyciskiem „Wyczyść”; bez czerwieni i liczników (reguła 2).
 
 ## Phase 1: Szkic
@@ -59,7 +60,7 @@ Moduł szkicu z testami i podłączenie w `DumpFlow`: przywracanie, zapis, „Wy
 
 **Intent**: Jedno miejsce z regułami szkicu, testowalne bez przeglądarki.
 
-**Contract**: `DRAFT_PREFIX = "trzy:draft:v1:"`; `interface DraftStorage { getItem; setItem; removeItem; key; length }` (podzbiór `Storage`); `saveDraft(storage, userId, { text, proposal | null }, now)` zapisuje JSON `{ text, proposal, proposalText, dayKey }`; `loadDraft(storage, userId, now)` zwraca `{ text, proposal | null }` albo `null` — dane parsowane schematem zod (niezaufane), propozycja tylko gdy `proposalText === text` i `dayKey === dayKey(now)`, uszkodzony wpis jest usuwany; pusty tekst nie jest zapisywany (zapis pustego = usunięcie); `clearDraft(storage, userId)`; `clearAllDrafts(storage)` usuwa wszystkie klucze z prefiksem. Każda operacja odporna na wyjątki magazynu (tryb prywatny, pełny magazyn) — błąd nie przerywa pracy, nie jest logowany z treścią.
+**Contract**: `DRAFT_PREFIX = "trzy:draft:v1:"`; `interface DraftStorage { getItem; setItem; removeItem; key; length }` (podzbiór `Storage`); `saveDraft(storage, userId, { text, proposal | null }, now)` zapisuje JSON `{ text, proposal, proposalText, dayKey }`; `loadDraft(storage, userId, now)` zwraca `{ text, proposal | null }` albo `null` — dane niezaufane sprawdzane ręcznym strażnikiem kształtu (`typeof`, `Array.isArray`), **bez zod i bez wartościowych importów z modułów z zod** (moduł trafia do paczki przeglądarki przez wyspę i skrypt paska — F1 z przeglądu planu; wzorzec `consent-text.ts` z S-09); typ pozycji tylko przez `import type { ProposalItem }`, propozycja tylko gdy `proposalText === text` i `dayKey === dayKey(now)`, uszkodzony wpis jest usuwany; pusty tekst nie jest zapisywany (zapis pustego = usunięcie); `clearDraft(storage, userId)`; `clearAllDrafts(storage)` usuwa wszystkie klucze z prefiksem. Każda operacja odporna na wyjątki magazynu (tryb prywatny, pełny magazyn) — błąd nie przerywa pracy, nie jest logowany z treścią.
 
 #### 2. Szkic w `DumpFlow`
 
@@ -92,7 +93,7 @@ Moduł szkicu z testami i podłączenie w `DumpFlow`: przywracanie, zapis, „Wy
 - Testy przechodzą: `npm test` (nowe: `draft.test.ts` — zapis/odczyt, inny użytkownik nie widzi szkicu, propozycja tylko dla tego samego tekstu i dnia (także przypadek 3:59/4:00), uszkodzony wpis usuwany, pusty tekst = brak szkicu, `clearAllDrafts` usuwa tylko klucze z prefiksem, wyjątek magazynu nie przerywa)
 - Linting przechodzi: `npm run lint`
 - Sprawdzanie typów przechodzi: `npx astro check`
-- Build przechodzi: `npm run build`
+- Build przechodzi: `npm run build`, a w `dist/client/_astro` nie ma pliku z kodem zod (sprawdzenie jak w S-09)
 - W PR job `smoke` jest zielony (dotychczasowe kroki bez zmian)
 
 #### Manual Verification:
@@ -117,15 +118,15 @@ Po odpowiedzi „Uporządkuj” bez propozycji: „Spróbuj ponownie” i ręczn
 
 **Intent**: Lista kandydatów na pozycje ręczne, każdy dosłownie z tekstu (reguła 4).
 
-**Contract**: `splitFragments(text): string[]` — podział na linie i zdania (`.`, `!`, `?`, `;`, nowa linia), przycięcie białych znaków i końcowej interpunkcji, odrzucenie fragmentów z < 3 znakami alfanumerycznymi, bez duplikatów (po normalizacji), najwyżej 30, w kolejności z tekstu. `manualItem(fragment): ProposalItem` — `title` = fragment (przycięty do 200 znaków), `source_text` = fragment, `next_action` = „Zacznij od najmniejszego kroku.”, `bucket: "today"`, `is_hard: false`, `due_date: null`. Test kontraktu: każda pozycja z `manualItem(splitFragments(t)[i])` przechodzi `validateProposal(…, t, day)` bez odrzuceń.
+**Contract**: moduł bez zod i bez wartościowych importów z `proposal.ts` (tylko `import type`), bo trafia do przeglądarki (F1). `splitFragments(text): string[]` — podział na linie i zdania (`.`, `!`, `?`, `;`, nowa linia), przycięcie białych znaków i końcowej interpunkcji, odrzucenie fragmentów z < 3 znakami alfanumerycznymi, bez duplikatów (po normalizacji), najwyżej 30, w kolejności z tekstu. `manualItem(fragment): ProposalItem` — `title` = fragment (przycięty do 200 znaków), `source_text` = fragment, `next_action` = „Zacznij od najmniejszego kroku.”, `bucket: "today"`, `is_hard: false`, `due_date: null`. Test kontraktu: każda pozycja z `manualItem(splitFragments(t)[i])` przechodzi `validateProposal(…, t, day)` bez odrzuceń.
 
 #### 2. Ścieżka ręczna w `DumpFlow`
 
-**File**: `src/components/dump/DumpFlow.tsx`
+**File**: `src/components/dump/DumpFlow.tsx`, nowy `src/components/dump/ManualPick.tsx`
 
 **Intent**: Reguła 5 wprost: aplikacja działa bez modelu, także bez zgody i po limicie.
 
-**Contract**: po odpowiedzi 429, 500, 502, 503 albo błędzie sieci (oraz po „Nie teraz” w karcie zgody, czyli przy 403) — pod komunikatem przyciski „Spróbuj ponownie” (ponawia „Uporządkuj”) i „Wybierz sam do 3 rzeczy”. Ten drugi pokazuje listę fragmentów z polami wyboru (`data-testid="manual-fragment"`), czwarty wybór jest zablokowany, przycisk „Biorę te rzeczy” wysyła `{ dumpText: text, items: wybrane.map(manualItem) }` do `/api/plan` i po 200 czyści szkic i przechodzi do `/dzisiaj`. Przy 400 (zły tekst) i 401 ścieżki ręcznej nie ma. Napisy nazywają akcje (lekcja nr 2), bez czerwieni.
+**Contract**: po odpowiedzi 429, 500, 502, 503 albo błędzie sieci (oraz po „Nie teraz” w karcie zgody, czyli przy 403) — pod komunikatem przyciski „Spróbuj ponownie” (ponawia „Uporządkuj”) i „Wybierz sam do 3 rzeczy”. Ten drugi pokazuje komponent `ManualPick` (props: fragmenty, `onSave`, `busy`; F2 z przeglądu planu — DumpFlow tylko decyduje, kiedy go pokazać) z listą fragmentów i polami wyboru (`data-testid="manual-fragment"`), czwarty wybór jest zablokowany, przycisk „Biorę te rzeczy” wysyła `{ dumpText: text, items: wybrane.map(manualItem) }` do `/api/plan` i po 200 czyści szkic i przechodzi do `/dzisiaj`. Przy 400 (zły tekst) i 401 ścieżki ręcznej nie ma. Napisy nazywają akcje (lekcja nr 2), bez czerwieni.
 
 #### 3. Test ścieżki ręcznej po stronie serwera
 
@@ -249,7 +250,7 @@ Zapis szkicu z opóźnieniem ~300 ms; zrzut ≤ 5000 znaków plus propozycja ≤
 - [ ] 1.1 Testy przechodzą: `npm test`
 - [ ] 1.2 Linting przechodzi: `npm run lint`
 - [ ] 1.3 Sprawdzanie typów przechodzi: `npx astro check`
-- [ ] 1.4 Build przechodzi: `npm run build`
+- [ ] 1.4 Build przechodzi: `npm run build`, a w `dist/client/_astro` nie ma pliku z kodem zod
 - [ ] 1.5 W PR job `smoke` jest zielony (dotychczasowe kroki bez zmian)
 
 #### Manual
