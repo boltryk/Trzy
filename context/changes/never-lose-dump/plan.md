@@ -274,8 +274,8 @@ Zapis szkicu z opóźnieniem ~300 ms; zrzut ≤ 5000 znaków plus propozycja ≤
 
 #### Automated
 
-- [ ] 3.1 W PR job `smoke` jest zielony i przechodzi kroki ręcznego planu B
-- [ ] 3.2 W PR job `ci` jest zielony
+- [x] 3.1 W PR job `smoke` jest zielony i przechodzi kroki ręcznego planu B — cc387de
+- [x] 3.2 W PR job `ci` jest zielony — cc387de
 
 #### Manual
 
