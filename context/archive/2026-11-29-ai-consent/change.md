@@ -1,10 +1,10 @@
 ---
 change_id: ai-consent
 title: Zgoda na przetwarzanie zrzutów przez AI
-status: implementing
+status: archived
 created: 2026-11-29
-updated: 2026-11-29
-archived_at: null
+updated: 2026-11-30
+archived_at: 2026-11-30T19:51:04Z
 ---
 
 ## Notes
