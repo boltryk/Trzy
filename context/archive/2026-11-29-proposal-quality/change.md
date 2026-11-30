@@ -1,10 +1,10 @@
 ---
 change_id: proposal-quality
 title: Jakość propozycji — pora dnia, naturalna kolejność i jeden pierwszy krok
-status: implemented
+status: archived
 created: 2026-11-29
-updated: 2026-11-29
-archived_at: null
+updated: 2026-11-30
+archived_at: 2026-11-30T19:51:04Z
 ---
 
 ## Notes
