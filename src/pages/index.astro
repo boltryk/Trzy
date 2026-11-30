@@ -31,7 +31,7 @@ if (db && user) {
       <h1 id="dump-heading" class="mb-4 text-2xl font-semibold">
         Co masz teraz w głowie?
       </h1>
-      <DumpFlow client:load hasConsent={hasConsent} />
+      <DumpFlow client:load hasConsent={hasConsent} userId={user?.id} />
     </div>
   </main>
 </Layout>

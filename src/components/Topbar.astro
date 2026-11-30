@@ -1,6 +1,7 @@
 ---
 // Pasek nawigacji stron dla zalogowanych (/, /dzisiaj, /historia i /zgoda chroni middleware).
 // Mniejszy odstęp poziomy (px-2), żeby cztery pozycje mieściły się na ekranie 390 px.
+// „Wyloguj” czyści też szkice zrzutu w tej przeglądarce (S-03): na współdzielonym telefonie nic nie zostaje.
 ---
 
 <nav class="mb-6 flex items-center justify-between gap-1 text-sm">
@@ -15,9 +16,25 @@
       Historia
     </a>
   </div>
-  <form method="POST" action="/api/auth/signout">
+  <form method="POST" action="/api/auth/signout" data-signout>
     <button type="submit" class="inline-flex min-h-11 items-center rounded-lg px-2 hover:bg-white/10">
       Wyloguj
     </button>
   </form>
 </nav>
+
+<script>
+  import { clearAllDrafts, SIGNOUT_EVENT } from "@/lib/draft";
+
+  // Bez preventDefault: formularz wysyła się zawsze, więc wylogowanie działa także, gdy czyszczenie zawiedzie.
+  for (const form of document.querySelectorAll<HTMLFormElement>("form[data-signout]")) {
+    form.addEventListener("submit", () => {
+      try {
+        document.dispatchEvent(new Event(SIGNOUT_EVENT));
+        clearAllDrafts(window.localStorage);
+      } catch {
+        // Brak dostępu do localStorage (tryb prywatny, zablokowane dane): wylogowanie i tak idzie dalej.
+      }
+    });
+  }
+</script>

@@ -10,7 +10,7 @@ Trzy to asystent dnia: „Masz dziś trzy rzeczy. Reszta może poczekać.” Uż
 2. **Brak winy.** Żadnych czerwonych znaczników, liczników zaległości, „X dni nieobecności”, streaków ani grywalizacji. Niezrobione pozycje wracają do „Później” po resecie dnia.
 3. **AI proponuje, człowiek zatwierdza.** Nic nie jest zapisane ani wysłane bez potwierdzenia użytkownika.
 4. **Odpowiedź modelu to dane niezaufane.** Walidacja schematu, potem reguły biznesowe, dopiero potem UI. Każda pozycja ma `source_text`, który musi występować w zrzucie użytkownika. Pozycja bez pokrycia w tekście jest odrzucana.
-5. **Aplikacja działa bez LLM.** Przy błędzie, timeoucie lub niedostępności modelu tekst zrzutu zostaje zapisany do ponowienia, a użytkownik może ręcznie dodać do 3 pozycji na dziś (FR-009). Pełnego ręcznego układania list nie budujemy.
+5. **Aplikacja działa bez LLM.** Przy błędzie, timeoucie lub niedostępności modelu tekst zrzutu zostaje zapisany do ponowienia, a użytkownik może ręcznie dodać do 3 pozycji na dziś (FR-009). Pełnego ręcznego układania list nie budujemy. Ręczne dodanie = wybór do 3 fragmentów tekstu zrzutu (`src/lib/fragments.ts`), zapis przez `/api/plan`; `source_text` pozycji ręcznej to ten sam fragment.
 6. **Prywatność.** Treść zrzutów nigdy nie trafia do logów ani narzędzi do śledzenia błędów. Do modelu idą tylko zrzut, data i godzina dnia (Europe/Warsaw) oraz tytuły z „Później”, bez e-maila i identyfikatorów. Użytkownik może usunąć wszystkie swoje dane jednym przyciskiem.
 7. **Pozycja z twardym terminem (`is_hard`) na dziś lub minionym nie spada do „Później” bez jawnego potwierdzenia.** Termin w przyszłości (np. zdarzenie jutro) może być w „Później”, zawsze z widoczną datą.
 
@@ -32,6 +32,7 @@ Node 26 (`.nvmrc`). `npm run dev` (serwer na :4321), `npm run lint`, `npx astro 
 - Migracje w `supabase/migrations/YYYYMMDDHHmmss_opis.sql`; każda nowa tabela ma RLS `user_id = auth.uid()`. Pierwsza: `20261128181000_first_sorted_day.sql` (`dumps`, `items`, `ai_runs`, funkcja `create_plan` zapisująca zrzut z pozycjami w jednej transakcji). Na produkcyjnym Supabase migrację stosuje się przed merge’em kodu, który jej używa.
 - Zgoda na AI: tabela `ai_consents`, wersja i treść w `src/lib/consent.ts`; każda zmiana dostawcy, modelu albo danych wysyłanych do modelu (reguła 6) wymaga podbicia `CONSENT_VERSION` i nowej treści.
 - Usunięcie zrzutu usuwa jego pozycje (kaskada `items → dumps`); edycja zmienia tylko tekst i ustawia `updated_at` triggerem.
+- Szkic zrzutu: `localStorage` pod kluczem `trzy:draft:v1:<user_id>` (`src/lib/draft.ts`), dane niezaufane; czyszczony po „Biorę to”, „Wyloguj” i „Wyczyść szkic”.
 
 ## Model danych i stack
 
