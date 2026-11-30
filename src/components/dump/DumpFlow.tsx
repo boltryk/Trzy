@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import ConsentText from "@/components/consent/ConsentText";
 import { CONSENT_REQUIRED_MESSAGE, CONSENT_VERSION } from "@/lib/consent-text";
-import { clearDraft, type DraftStorage, loadDraft, saveDraft, SIGNOUT_EVENT } from "@/lib/draft";
+import { clearDraft, createDirtyFlag, type DraftStorage, loadDraft, saveDraft, SIGNOUT_EVENT } from "@/lib/draft";
 import { manualItem, splitFragments } from "@/lib/fragments";
 import type { ProposalItem } from "@/lib/proposal";
 
@@ -104,6 +104,7 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
   const [draftLoaded, setDraftLoaded] = useState(false);
   const draftDone = useRef(false);
   const signedOut = useRef(false);
+  const dirty = useRef(createDirtyFlag());
   const latest = useRef({ text, proposal });
   latest.current = { text, proposal };
 
@@ -125,8 +126,9 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
   // Zapis po każdej zmianie tekstu lub propozycji, z krótkim opóźnieniem (pisanie nie zapisuje co znak).
   useEffect(() => {
     if (!draftLoaded) return;
+    dirty.current.markChanged();
     const timer = window.setTimeout(() => {
-      persistDraft();
+      dirty.current.flushIfChanged(persistDraft);
     }, SAVE_DELAY_MS);
     return () => {
       window.clearTimeout(timer);
@@ -137,8 +139,9 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
 
   // System telefonu może zamknąć kartę bez ostrzeżenia: zapis bez czekania na opóźnienie.
   useEffect(() => {
+    // Tylko gdy ta karta ma niezapisane zmiany: nieruszana karta nie nadpisze szkicu z innej karty.
     const onPageHide = () => {
-      persistDraft();
+      dirty.current.flushIfChanged(persistDraft);
     };
     window.addEventListener("pagehide", onPageHide);
     return () => {

@@ -150,3 +150,21 @@ export function clearAllDrafts(storage: DraftStorage): void {
   }
   for (const key of keys) safeRemove(storage, key);
 }
+
+/**
+ * Pilnuje, żeby karta zapisywała szkic tylko wtedy, gdy sama coś zmieniła. Bez tego zamknięcie drugiej, nieruszanej
+ * karty (`pagehide`) nadpisałoby szkic starszym tekstem z tej karty (przegląd PR S-03, porcja 2).
+ */
+export function createDirtyFlag(): { markChanged(): void; flushIfChanged(save: () => void): void } {
+  let changed = false;
+  return {
+    markChanged() {
+      changed = true;
+    },
+    flushIfChanged(save) {
+      if (!changed) return;
+      changed = false;
+      save();
+    },
+  };
+}

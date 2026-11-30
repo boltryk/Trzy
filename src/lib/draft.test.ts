@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   clearAllDrafts,
   clearDraft,
+  createDirtyFlag,
   DRAFT_PREFIX,
   type DraftProposal,
   type DraftStorage,
@@ -219,5 +220,25 @@ describe("odporność na wyjątki magazynu", () => {
       saveDraft(storage, USER, { text: `${TEXT} i więcej`, proposal: null }, MORNING);
     }).not.toThrow();
     expect(loadDraft(storage, USER, MORNING)?.text).toBe(TEXT);
+  });
+});
+
+describe("createDirtyFlag", () => {
+  it("zapisuje po zmianie (pozytywny strażnik), a bez zmian nie zapisuje", () => {
+    const flag = createDirtyFlag();
+    const save = vi.fn();
+    flag.markChanged();
+    flag.flushIfChanged(save);
+    expect(save).toHaveBeenCalledTimes(1);
+    // Ta sama karta bez nowych zmian (np. zamknięta po wcześniejszym zapisie) nie nadpisuje szkicu.
+    flag.flushIfChanged(save);
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it("nieruszana karta nie zapisuje przy pagehide", () => {
+    const flag = createDirtyFlag();
+    const save = vi.fn();
+    flag.flushIfChanged(save);
+    expect(save).not.toHaveBeenCalled();
   });
 });
