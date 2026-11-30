@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from "react";
 
 import ConsentText from "@/components/consent/ConsentText";
 import { CONSENT_REQUIRED_MESSAGE, CONSENT_VERSION } from "@/lib/consent-text";
+import { clearDraft, type DraftStorage, loadDraft, saveDraft, SIGNOUT_EVENT } from "@/lib/draft";
 import type { ProposalItem } from "@/lib/proposal";
 
 // Ścieżka „zrzut → Uporządkuj → propozycja → Biorę to”. Nic nie jest zapisywane przed „Biorę to” (reguła 3),
 // a tekst zostaje w polu przy każdym błędzie (reguła 5). Bez liczników i czerwieni (reguła 2).
 // Bez zgody na AI (S-09) „Uporządkuj” nie wysyła tekstu, tylko pokazuje kartę zgody nad polem.
+// Tekst i propozycja są też szkicem w localStorage (S-03, src/lib/draft.ts): wracają po przeładowaniu,
+// przejściu pod inny adres i zamknięciu karty; szkic znika po udanym „Biorę to”, „Wyczyść” i „Wyloguj”.
 
 interface Proposal {
   today: ProposalItem[];
@@ -19,6 +22,16 @@ const FALLBACK_ERROR = "Coś poszło nie tak. Twój tekst zostaje w polu — spr
 const EMPTY_PROPOSAL =
   "Nie udało się wyłowić z tekstu konkretnych spraw. Dopisz coś własnymi słowami i spróbuj jeszcze raz.";
 const MAX_CHARS = 5000;
+const SAVE_DELAY_MS = 300;
+
+/** localStorage albo null: w trybie prywatnym lub przy zablokowanych danych sam dostęp może rzucić wyjątek. */
+function draftStorage(): DraftStorage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 const button =
   "inline-flex min-h-11 w-full items-center justify-center rounded-lg px-4 font-medium transition-colors disabled:opacity-60";
@@ -57,7 +70,7 @@ function ItemCard({ item }: { item: ProposalItem }) {
   );
 }
 
-export default function DumpFlow({ hasConsent }: { hasConsent: boolean }) {
+export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; userId?: string }) {
   const [text, setText] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
@@ -66,6 +79,71 @@ export default function DumpFlow({ hasConsent }: { hasConsent: boolean }) {
   const [askConsent, setAskConsent] = useState(false);
   const [consentMessage, setConsentMessage] = useState("");
   const consentCard = useRef<HTMLElement>(null);
+  const [restored, setRestored] = useState(false);
+  // Zapis szkicu dopiero po odczycie (inaczej pusty stan z serwera nadpisałby szkic) i nie po udanym „Biorę to”.
+  const [draftLoaded, setDraftLoaded] = useState(false);
+  const draftDone = useRef(false);
+  const signedOut = useRef(false);
+  const latest = useRef({ text, proposal });
+  latest.current = { text, proposal };
+
+  // Odczyt szkicu tylko po zamontowaniu: serwer renderuje puste pole, więc odczyt w render rozjechałby hydrację.
+  // Celowy setState w efekcie: to jednorazowa synchronizacja z zewnętrznym magazynem po hydracji.
+  /* eslint-disable react-hooks/set-state-in-effect -- odczyt localStorage możliwy dopiero po zamontowaniu */
+  useEffect(() => {
+    const storage = draftStorage();
+    const draft = storage && userId ? loadDraft(storage, userId, new Date()) : null;
+    if (draft) {
+      setText(draft.text);
+      setProposal(draft.proposal);
+      setRestored(true);
+    }
+    setDraftLoaded(true);
+  }, [userId]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  // Zapis po każdej zmianie tekstu lub propozycji, z krótkim opóźnieniem (pisanie nie zapisuje co znak).
+  useEffect(() => {
+    if (!draftLoaded) return;
+    const timer = window.setTimeout(() => {
+      persistDraft();
+    }, SAVE_DELAY_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+    // persistDraft czyta aktualny stan z `latest`, więc wystarczą tu zmiany tekstu i propozycji.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text, proposal, draftLoaded]);
+
+  // System telefonu może zamknąć kartę bez ostrzeżenia: zapis bez czekania na opóźnienie.
+  useEffect(() => {
+    const onPageHide = () => {
+      persistDraft();
+    };
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      window.removeEventListener("pagehide", onPageHide);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftLoaded]);
+
+  // „Wyloguj” czyści szkice (Topbar); bez tego `pagehide` przy wylogowaniu zapisałby szkic od nowa.
+  useEffect(() => {
+    const onSignOut = () => {
+      signedOut.current = true;
+    };
+    document.addEventListener(SIGNOUT_EVENT, onSignOut);
+    return () => {
+      document.removeEventListener(SIGNOUT_EVENT, onSignOut);
+    };
+  }, []);
+
+  function persistDraft() {
+    if (!userId || !draftLoaded || draftDone.current || signedOut.current) return;
+    const storage = draftStorage();
+    if (!storage) return;
+    saveDraft(storage, userId, latest.current, new Date());
+  }
 
   // Karta pojawia się nad polem, a przycisk jest pod nim: fokus przenosi do niej wzrok i czytnik ekranu.
   useEffect(() => {
@@ -152,12 +230,25 @@ export default function DumpFlow({ hasConsent }: { hasConsent: boolean }) {
       items: [...proposal.today, ...proposal.later],
     });
     if (ok) {
+      // Plan zapisany: szkic jest już niepotrzebny. Przy błędzie zostaje, żeby tekst przetrwał przeładowanie.
+      draftDone.current = true;
+      const storage = draftStorage();
+      if (storage && userId) clearDraft(storage, userId);
       // Stały adres zamiast data.redirect: odpowiedź serwera nie decyduje, dokąd przechodzi przeglądarka.
       window.location.assign("/dzisiaj");
       return;
     }
     setStatus("idle");
     setMessage(errorOf(data));
+  }
+
+  function clearAll() {
+    const storage = draftStorage();
+    if (storage && userId) clearDraft(storage, userId);
+    setText("");
+    setProposal(null);
+    setMessage("");
+    setRestored(false);
   }
 
   const busy = status !== "idle";
@@ -196,6 +287,22 @@ export default function DumpFlow({ hasConsent }: { hasConsent: boolean }) {
           </p>
         </section>
       ) : null}
+      {restored ? (
+        <div
+          data-testid="draft-restored"
+          className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 py-1 pr-1 pl-3 text-sm text-blue-100"
+        >
+          <p>Wróciliśmy do Twojego szkicu.</p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={clearAll}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg px-3 font-medium text-white transition-colors hover:bg-white/10 disabled:opacity-60"
+          >
+            Wyczyść
+          </button>
+        </div>
+      ) : null}
       <textarea
         aria-labelledby="dump-heading"
         value={text}
@@ -204,6 +311,9 @@ export default function DumpFlow({ hasConsent }: { hasConsent: boolean }) {
         placeholder="Wpisz wszystko, co masz w głowie — w dowolnej kolejności."
         onChange={(e) => {
           setText(e.target.value);
+          setRestored(false);
+          // Po „Wstecz” z /dzisiaj zapisany już zrzut nie wraca jako szkic, dopóki użytkownik go nie zmieni.
+          draftDone.current = false;
           // Propozycja dotyczy starego tekstu; po zmianie trzeba uporządkować od nowa.
           setProposal(null);
         }}
@@ -217,8 +327,8 @@ export default function DumpFlow({ hasConsent }: { hasConsent: boolean }) {
       >
         {status === "sorting" ? "Porządkuję…" : "Uporządkuj"}
       </button>
-      {/* Nowa karta: tekst i propozycja żyją tylko w stanie tej strony, więc przejście pod /zgoda by je skasowało
-          (zgłoszenie autora 30.11). Pełne rozwiązanie dla wszystkich linków: szkic w S-03 (FR-004). */}
+      {/* Nowa karta (zgłoszenie autora 30.11): przejście pod /zgoda nie przerywa pracy nad zrzutem.
+          Tekst i propozycja i tak przetrwałyby przejście dzięki szkicowi (S-03, FR-004). */}
       <a
         href="/zgoda"
         target="_blank"

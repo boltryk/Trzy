@@ -247,10 +247,10 @@ Zapis szkicu z opóźnieniem ~300 ms; zrzut ≤ 5000 znaków plus propozycja ≤
 
 #### Automated
 
-- [ ] 1.1 Testy przechodzą: `npm test`
-- [ ] 1.2 Linting przechodzi: `npm run lint`
-- [ ] 1.3 Sprawdzanie typów przechodzi: `npx astro check`
-- [ ] 1.4 Build przechodzi: `npm run build`, a w `dist/client/_astro` nie ma pliku z kodem zod
+- [x] 1.1 Testy przechodzą: `npm test`
+- [x] 1.2 Linting przechodzi: `npm run lint`
+- [x] 1.3 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 1.4 Build przechodzi: `npm run build`, a w `dist/client/_astro` nie ma pliku z kodem zod
 - [ ] 1.5 W PR job `smoke` jest zielony (dotychczasowe kroki bez zmian)
 
 #### Manual
