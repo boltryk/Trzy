@@ -217,8 +217,12 @@ export default function DumpFlow({ hasConsent }: { hasConsent: boolean }) {
       >
         {status === "sorting" ? "Porządkuję…" : "Uporządkuj"}
       </button>
+      {/* Nowa karta: tekst i propozycja żyją tylko w stanie tej strony, więc przejście pod /zgoda by je skasowało
+          (zgłoszenie autora 30.11). Pełne rozwiązanie dla wszystkich linków: szkic w S-03 (FR-004). */}
       <a
         href="/zgoda"
+        target="_blank"
+        rel="noopener"
         className="-mt-2 inline-flex min-h-11 items-center self-center rounded-lg px-2 text-sm text-blue-100 underline underline-offset-4 hover:bg-white/10"
       >
         Co wysyłamy do AI

@@ -3,7 +3,7 @@ project: Trzy
 version: 1
 status: draft
 created: 2026-11-28
-updated: 2026-11-29
+updated: 2026-11-30
 prd_version: 1
 main_goal: speed
 top_blocker: time
@@ -39,18 +39,18 @@ Pracujący dorosły, który porzucił co najmniej dwa task managery, rano nie wi
 
 ## At a glance
 
-| ID   | Change ID                 | Outcome (user can …)                                                                                                                 | Prerequisites | PRD refs                                                                                          | Status      |
-| ---- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------- | ----------- |
-| F-01 | test-harness-with-mock-ai | (foundation) testy jednostkowe działają w CI, a propozycję da się podstawić bez prawdziwego modelu                                   | —             | NFR prywatności, Business Logic                                                                   | done        |
-| S-01 | first-sorted-day          | wkleić zrzut, nacisnąć „Uporządkuj”, zatwierdzić „Biorę to” i zobaczyć do 3 rzeczy w „Dzisiaj”                                       | F-01          | US-01, FR-001, FR-002, FR-003, FR-006, NFR limitu zrzutu, NFR prywatności, NFR obsługi jedną ręką | done        |
-| S-02 | adjust-proposal           | przed zatwierdzeniem przenosić pozycje między listami; twardy termin trafia do „Później” tylko po potwierdzeniu                      | S-01          | US-01, FR-007, FR-008                                                                             | proposed    |
-| S-03 | never-lose-dump           | nie stracić wpisanego tekstu: odzyskać szkic po utracie połączenia, a przy niedostępnym AI zapisać zrzut i ręcznie dodać do 3 rzeczy | S-01, F-01    | FR-004, FR-009                                                                                    | proposed    |
-| S-04 | today-done-and-undo       | odhaczyć zrobioną rzecz z łagodnym sygnałem i cofnąć ostatnią akcję                                                                  | S-01          | FR-010, FR-011                                                                                    | proposed    |
-| S-05 | new-day-reset             | zacząć nowy dzień z pustym „Dzisiaj”; niezrobione wracają do „Później”, rozpoczęte są łagodnie proponowane                           | S-04          | FR-012                                                                                            | proposed    |
-| S-06 | later-list-review         | przejrzeć zwinięte „Później” bez licznika; stare pozycje znikają po 14 dniach                                                        | S-01          | FR-013                                                                                            | proposed    |
-| S-07 | dump-history              | przeglądać, edytować i usuwać zapisane zrzuty                                                                                        | S-01          | FR-005                                                                                            | done        |
-| S-08 | delete-all-data           | usunąć wszystkie swoje dane jednym przyciskiem z jednym potwierdzeniem                                                               | S-01          | FR-014                                                                                            | proposed    |
-| S-09 | ai-consent                | przed pierwszym uporządkowaniem zobaczyć, jakie dane idą do zewnętrznego przetwarzania, i wyrazić zgodę                              | S-01          | FR-015                                                                                            | in-progress |
+| ID   | Change ID                 | Outcome (user can …)                                                                                                                 | Prerequisites | PRD refs                                                                                          | Status   |
+| ---- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------- | -------- |
+| F-01 | test-harness-with-mock-ai | (foundation) testy jednostkowe działają w CI, a propozycję da się podstawić bez prawdziwego modelu                                   | —             | NFR prywatności, Business Logic                                                                   | done     |
+| S-01 | first-sorted-day          | wkleić zrzut, nacisnąć „Uporządkuj”, zatwierdzić „Biorę to” i zobaczyć do 3 rzeczy w „Dzisiaj”                                       | F-01          | US-01, FR-001, FR-002, FR-003, FR-006, NFR limitu zrzutu, NFR prywatności, NFR obsługi jedną ręką | done     |
+| S-02 | adjust-proposal           | przed zatwierdzeniem przenosić pozycje między listami; twardy termin trafia do „Później” tylko po potwierdzeniu                      | S-01          | US-01, FR-007, FR-008                                                                             | proposed |
+| S-03 | never-lose-dump           | nie stracić wpisanego tekstu: odzyskać szkic po utracie połączenia, a przy niedostępnym AI zapisać zrzut i ręcznie dodać do 3 rzeczy | S-01, F-01    | FR-004, FR-009                                                                                    | proposed |
+| S-04 | today-done-and-undo       | odhaczyć zrobioną rzecz z łagodnym sygnałem i cofnąć ostatnią akcję                                                                  | S-01          | FR-010, FR-011                                                                                    | proposed |
+| S-05 | new-day-reset             | zacząć nowy dzień z pustym „Dzisiaj”; niezrobione wracają do „Później”, rozpoczęte są łagodnie proponowane                           | S-04          | FR-012                                                                                            | proposed |
+| S-06 | later-list-review         | przejrzeć zwinięte „Później” bez licznika; stare pozycje znikają po 14 dniach                                                        | S-01          | FR-013                                                                                            | proposed |
+| S-07 | dump-history              | przeglądać, edytować i usuwać zapisane zrzuty                                                                                        | S-01          | FR-005                                                                                            | done     |
+| S-08 | delete-all-data           | usunąć wszystkie swoje dane jednym przyciskiem z jednym potwierdzeniem                                                               | S-01          | FR-014                                                                                            | proposed |
+| S-09 | ai-consent                | przed pierwszym uporządkowaniem zobaczyć, jakie dane idą do zewnętrznego przetwarzania, i wyrazić zgodę                              | S-01          | FR-015                                                                                            | done     |
 
 ## Streams
 
@@ -127,7 +127,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Parallel with:** S-02, S-04, S-05, S-06, S-07, S-08, S-09
 - **Blockers:** —
 - **Unknowns:** —
-- **Risk:** Ścieżka awaryjna rośnie łatwo w „drugi produkt”; PRD zawęża ją do zapisu z ponowieniem i ręcznego dodania do 3 rzeczy (reguła 5).
+- **Risk:** Ścieżka awaryjna rośnie łatwo w „drugi produkt”; PRD zawęża ją do zapisu z ponowieniem i ręcznego dodania do 3 rzeczy (reguła 5). Dwa przypadki z produkcji (29–30.11): przejście z `/` pod inny adres (linki w pasku, wcześniej też „Co wysyłamy do AI”) kasuje tekst i gotową propozycję, a po 409 zgody odświeżenie czyści pole (backlog) — szkic ma przetrwać przejście i przeładowanie.
 - **Status:** proposed
 
 ### S-04: Odhaczanie i cofanie w „Dzisiaj”
@@ -202,7 +202,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Unknowns:**
   - Którzy dostawcy modeli są dozwoleni — od tego zależy treść informacji przed zgodą. — Owner: autor. Block: no (planowanie może ruszyć; treść ekranu zgody uzupełnia się po decyzji).
 - **Risk:** Wymagane przed pierwszym testerem, nie przed autorem; dlatego po gwieździe przewodniej, a nie przed nią.
-- **Status:** in-progress
+- **Status:** done
 
 ## Backlog Handoff
 
@@ -244,3 +244,4 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **F-01: (foundation) runner testów jednostkowych działa lokalnie i w CI, a kod propozycji może dostać przewidywalną odpowiedź z wersji testowej zamiast z prawdziwego modelu.** — Archived 2026-11-28 → `context/archive/2026-11-28-test-harness-with-mock-ai/`. Lesson: —.
 - **S-01: użytkownik może wkleić zrzut w jedno pole, nacisnąć „Uporządkuj”, zobaczyć do 3 rzeczy na dziś z pierwszym krokiem oraz zwinięte „Później”, a po „Biorę to” widzi zapisany plan w „Dzisiaj”.** — Archived 2026-11-28 → `context/archive/2026-11-28-first-sorted-day/`. Lesson: Przegląd w porcjach przed merge'em PR-a wdrażającego kod.
 - **S-07: użytkownik może przeglądać, edytować i usuwać swoje zapisane zrzuty.** — Archived 2026-11-29 → `context/archive/2026-11-29-dump-history/`. Lesson: Test negatywny potrzebuje pozytywnego strażnika.
+- **S-09: użytkownik może przed pierwszym uporządkowaniem zobaczyć, jakie dane trafiają do zewnętrznego przetwarzania propozycji, i wyrazić zgodę.** — Archived 2026-11-30 → `context/archive/2026-11-29-ai-consent/`. Lesson: —.
