@@ -255,7 +255,7 @@ Zapis szkicu z opóźnieniem ~300 ms; zrzut ≤ 5000 znaków plus propozycja ≤
 
 #### Manual
 
-- [ ] 1.6 Autor ogląda zrzuty ekranu: przywrócony szkic z napisem i „Wyczyść”, stan po „Wyczyść”; brzmienie i brak czerwieni
+- [x] 1.6 Autor ogląda zrzuty ekranu: przywrócony szkic z napisem i „Wyczyść”, stan po „Wyczyść”; brzmienie i brak czerwieni — 254af75
 
 ### Phase 2: Tryb bez AI
 

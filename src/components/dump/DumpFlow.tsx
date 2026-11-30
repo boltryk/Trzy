@@ -9,7 +9,7 @@ import type { ProposalItem } from "@/lib/proposal";
 // a tekst zostaje w polu przy każdym błędzie (reguła 5). Bez liczników i czerwieni (reguła 2).
 // Bez zgody na AI (S-09) „Uporządkuj” nie wysyła tekstu, tylko pokazuje kartę zgody nad polem.
 // Tekst i propozycja są też szkicem w localStorage (S-03, src/lib/draft.ts): wracają po przeładowaniu,
-// przejściu pod inny adres i zamknięciu karty; szkic znika po udanym „Biorę to”, „Wyczyść” i „Wyloguj”.
+// przejściu pod inny adres i zamknięciu karty; szkic znika po udanym „Biorę to”, „Wyczyść szkic” i „Wyloguj”.
 
 interface Proposal {
   today: ProposalItem[];
@@ -299,7 +299,7 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
             onClick={clearAll}
             className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg px-3 font-medium text-white transition-colors hover:bg-white/10 disabled:opacity-60"
           >
-            Wyczyść
+            Wyczyść szkic
           </button>
         </div>
       ) : null}
