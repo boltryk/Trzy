@@ -10,7 +10,7 @@ Trzy to asystent dnia: „Masz dziś trzy rzeczy. Reszta może poczekać.” Uż
 2. **Brak winy.** Żadnych czerwonych znaczników, liczników zaległości, „X dni nieobecności”, streaków ani grywalizacji. Niezrobione pozycje wracają do „Później” po resecie dnia.
 3. **AI proponuje, człowiek zatwierdza.** Nic nie jest zapisane ani wysłane bez potwierdzenia użytkownika.
 4. **Odpowiedź modelu to dane niezaufane.** Walidacja schematu, potem reguły biznesowe, dopiero potem UI. Każda pozycja ma `source_text`, który musi występować w zrzucie użytkownika. Pozycja bez pokrycia w tekście jest odrzucana.
-5. **Aplikacja działa bez LLM.** Przy błędzie, timeoucie lub niedostępności modelu tekst zrzutu zostaje zapisany do ponowienia, a użytkownik może ręcznie dodać do 3 pozycji na dziś (FR-009). Pełnego ręcznego układania list nie budujemy.
+5. **Aplikacja działa bez LLM.** Przy błędzie, timeoucie lub niedostępności modelu tekst zrzutu zostaje zapisany do ponowienia, a użytkownik może ręcznie dodać do 3 pozycji na dziś (FR-009). Pełnego ręcznego układania list nie budujemy. Ręczne dodanie = wybór do 3 fragmentów tekstu zrzutu (`src/lib/fragments.ts`), zapis przez `/api/plan`; `source_text` pozycji ręcznej to ten sam fragment.
 6. **Prywatność.** Treść zrzutów nigdy nie trafia do logów ani narzędzi do śledzenia błędów. Do modelu idą tylko zrzut, data i godzina dnia (Europe/Warsaw) oraz tytuły z „Później”, bez e-maila i identyfikatorów. Użytkownik może usunąć wszystkie swoje dane jednym przyciskiem.
 7. **Pozycja z twardym terminem (`is_hard`) na dziś lub minionym nie spada do „Później” bez jawnego potwierdzenia.** Termin w przyszłości (np. zdarzenie jutro) może być w „Później”, zawsze z widoczną datą.
 

@@ -3,13 +3,18 @@ import { useEffect, useRef, useState } from "react";
 import ConsentText from "@/components/consent/ConsentText";
 import { CONSENT_REQUIRED_MESSAGE, CONSENT_VERSION } from "@/lib/consent-text";
 import { clearDraft, type DraftStorage, loadDraft, saveDraft, SIGNOUT_EVENT } from "@/lib/draft";
+import { manualItem, splitFragments } from "@/lib/fragments";
 import type { ProposalItem } from "@/lib/proposal";
+
+import ManualPick from "./ManualPick";
 
 // Ścieżka „zrzut → Uporządkuj → propozycja → Biorę to”. Nic nie jest zapisywane przed „Biorę to” (reguła 3),
 // a tekst zostaje w polu przy każdym błędzie (reguła 5). Bez liczników i czerwieni (reguła 2).
 // Bez zgody na AI (S-09) „Uporządkuj” nie wysyła tekstu, tylko pokazuje kartę zgody nad polem.
 // Tekst i propozycja są też szkicem w localStorage (S-03, src/lib/draft.ts): wracają po przeładowaniu,
 // przejściu pod inny adres i zamknięciu karty; szkic znika po udanym „Biorę to”, „Wyczyść szkic” i „Wyloguj”.
+// Tryb bez AI (S-03, FR-009, reguła 5): gdy „Uporządkuj” nie daje propozycji (brak zgody, limit, błąd modelu
+// lub sieci), użytkownik może spróbować ponownie albo sam wybrać do 3 fragmentów tekstu (ManualPick).
 
 interface Proposal {
   today: ProposalItem[];
@@ -23,6 +28,13 @@ const EMPTY_PROPOSAL =
   "Nie udało się wyłowić z tekstu konkretnych spraw. Dopisz coś własnymi słowami i spróbuj jeszcze raz.";
 const MAX_CHARS = 5000;
 const SAVE_DELAY_MS = 300;
+const NO_FRAGMENTS = "W tekście nie ma jeszcze rzeczy do wybrania. Dopisz coś własnymi słowami.";
+
+/**
+ * Czy po nieudanym „Uporządkuj” proponować ścieżkę ręczną. Nie przy 400 (zły tekst — trzeba go poprawić)
+ * i 401 (sesja wygasła — zapis i tak się nie uda); przy każdym innym błędzie, także sieci (status 0), tak.
+ */
+const offersManual = (status: number) => status !== 400 && status !== 401;
 
 /** localStorage albo null: w trybie prywatnym lub przy zablokowanych danych sam dostęp może rzucić wyjątek. */
 function draftStorage(): DraftStorage | null {
@@ -36,7 +48,11 @@ function draftStorage(): DraftStorage | null {
 const button =
   "inline-flex min-h-11 w-full items-center justify-center rounded-lg px-4 font-medium transition-colors disabled:opacity-60";
 
-async function postJson(url: string, body: unknown): Promise<{ ok: boolean; data: Record<string, unknown> }> {
+/** `status` 0 oznacza brak odpowiedzi (błąd sieci); wtedy `data` jest puste. */
+async function postJson(
+  url: string,
+  body: unknown,
+): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
   try {
     const response = await fetch(url, {
       method: "POST",
@@ -44,9 +60,9 @@ async function postJson(url: string, body: unknown): Promise<{ ok: boolean; data
       body: JSON.stringify(body),
     });
     const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-    return { ok: response.ok, data };
+    return { ok: response.ok, status: response.status, data };
   } catch {
-    return { ok: false, data: {} };
+    return { ok: false, status: 0, data: {} };
   }
 }
 
@@ -79,6 +95,10 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
   const [askConsent, setAskConsent] = useState(false);
   const [consentMessage, setConsentMessage] = useState("");
   const consentCard = useRef<HTMLElement>(null);
+  // Tryb bez AI: `canManual` pokazuje „Spróbuj ponownie” i „Wybierz sam do 3 rzeczy”,
+  // `fragments` (nie null) pokazuje listę do wyboru zbudowaną z bieżącego tekstu.
+  const [canManual, setCanManual] = useState(false);
+  const [fragments, setFragments] = useState<string[] | null>(null);
   const [restored, setRestored] = useState(false);
   // Zapis szkicu dopiero po odczycie (inaczej pusty stan z serwera nadpisałby szkic) i nie po udanym „Biorę to”.
   const [draftLoaded, setDraftLoaded] = useState(false);
@@ -170,6 +190,8 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
   async function sort() {
     setMessage("");
     setProposal(null);
+    setCanManual(false);
+    setFragments(null);
     if (!consented) {
       showConsentCard();
       return;
@@ -181,7 +203,9 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
     setStatus("sorting");
     setMessage("");
     setProposal(null);
-    const { ok, data } = await postJson("/api/proposal", { dumpText: text });
+    setCanManual(false);
+    setFragments(null);
+    const { ok, status: httpStatus, data } = await postJson("/api/proposal", { dumpText: text });
     setStatus("idle");
     if (!ok) {
       if (data.code === "consent_required") {
@@ -191,6 +215,7 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
         return;
       }
       setMessage(errorOf(data));
+      setCanManual(offersManual(httpStatus));
       return;
     }
     const next = { today: (data.today ?? []) as ProposalItem[], later: (data.later ?? []) as ProposalItem[] };
@@ -219,16 +244,34 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
     setAskConsent(false);
     setConsentMessage("");
     setMessage(CONSENT_REQUIRED_MESSAGE);
+    // Bez zgody model nie jest wołany, ale aplikacja działa dalej (reguła 5).
+    setCanManual(true);
+  }
+
+  function pickManually() {
+    const next = splitFragments(text);
+    if (next.length === 0) {
+      setMessage(NO_FRAGMENTS);
+      return;
+    }
+    setFragments(next);
   }
 
   async function accept() {
     if (!proposal) return;
+    await savePlan([...proposal.today, ...proposal.later]);
+  }
+
+  async function saveManual(selected: string[]) {
+    // `source_text` pozycji ręcznej to wybrany fragment, więc serwer sprawdza ją tym samym walidatorem (reguła 4).
+    await savePlan(selected.map(manualItem));
+  }
+
+  /** Wspólny zapis „Biorę to” i „Biorę te rzeczy”: przy błędzie tekst, propozycja i wybór zostają. */
+  async function savePlan(items: ProposalItem[]) {
     setStatus("saving");
     setMessage("");
-    const { ok, data } = await postJson("/api/plan", {
-      dumpText: text,
-      items: [...proposal.today, ...proposal.later],
-    });
+    const { ok, data } = await postJson("/api/plan", { dumpText: text, items });
     if (ok) {
       // Plan zapisany: szkic jest już niepotrzebny. Przy błędzie zostaje, żeby tekst przetrwał przeładowanie.
       draftDone.current = true;
@@ -249,6 +292,8 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
     setProposal(null);
     setMessage("");
     setRestored(false);
+    setCanManual(false);
+    setFragments(null);
   }
 
   const busy = status !== "idle";
@@ -314,8 +359,9 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
           setRestored(false);
           // Po „Wstecz” z /dzisiaj zapisany już zrzut nie wraca jako szkic, dopóki użytkownik go nie zmieni.
           draftDone.current = false;
-          // Propozycja dotyczy starego tekstu; po zmianie trzeba uporządkować od nowa.
+          // Propozycja i fragmenty dotyczą starego tekstu; po zmianie trzeba je zbudować od nowa.
           setProposal(null);
+          setFragments(null);
         }}
         className="w-full rounded-xl border border-white/20 bg-white/10 p-3 text-base text-white placeholder-white/40 focus:ring-2 focus:ring-purple-400 focus:outline-none"
       />
@@ -341,6 +387,31 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
       <p role="status" aria-live="polite" className="text-sm text-blue-100">
         {message}
       </p>
+
+      {canManual && !fragments ? (
+        <div data-testid="no-ai-options" className="flex flex-col gap-2">
+          <button
+            type="button"
+            disabled={busy || text.trim().length === 0}
+            onClick={() => void sort()}
+            className={`${button} border border-white/20 text-white hover:bg-white/10`}
+          >
+            Spróbuj ponownie
+          </button>
+          <button
+            type="button"
+            disabled={busy || text.trim().length === 0}
+            onClick={pickManually}
+            className={`${button} border border-white/20 text-white hover:bg-white/10`}
+          >
+            Wybierz sam do 3 rzeczy
+          </button>
+        </div>
+      ) : null}
+
+      {fragments ? (
+        <ManualPick fragments={fragments} busy={busy} onSave={(selected) => void saveManual(selected)} />
+      ) : null}
 
       {proposal ? (
         <section className="flex flex-col gap-4">

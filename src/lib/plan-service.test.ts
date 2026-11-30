@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { MockProvider, SAMPLE_DUMP, type MockScenario } from "./ai/mock-provider";
 import { CONSENT_VERSION, type ConsentStore } from "./consent";
+import { manualItem, splitFragments } from "./fragments";
 import {
   DAILY_LIMIT,
   MESSAGES,
@@ -301,6 +302,36 @@ describe("runPlan", () => {
   it("422, gdy po walidacji nic nie zostaje", async () => {
     const store = new FakeStore();
     const result = await runPlan({ dumpText: "Coś innego.", items: await proposalItems() }, { store, now: NOW });
+    expect(result).toEqual({ status: 422, body: { error: MESSAGES.nothingToSave } });
+    expect(store.plans).toHaveLength(0);
+  });
+
+  it("tryb bez AI: pozycje z manualItem → 200 i zapis dokładnie tych pozycji na dziś", async () => {
+    const store = new FakeStore();
+    const fragments = splitFragments(SAMPLE_DUMP).slice(1, 4);
+    const items = fragments.map(manualItem);
+    expect(items).toHaveLength(3);
+
+    const result = await runPlan({ dumpText: SAMPLE_DUMP, items }, { store, now: NOW });
+
+    expect(result).toEqual({ status: 200, body: { redirect: "/dzisiaj" } });
+    expect(store.plans).toHaveLength(1);
+    expect(store.plans[0]?.content).toBe(SAMPLE_DUMP);
+    expect(store.plans[0]?.items).toEqual(items.map((item, position) => ({ ...item, position })));
+  });
+
+  it("tryb bez AI: pozycja ręczna spoza zrzutu → 422 nothingToSave", async () => {
+    // Strażnik: ten sam zrzut z pozycją ręczną z jego tekstu zapisuje się.
+    const guard = new FakeStore();
+    const grounded = manualItem("Kupić karmę dla Sadika");
+    expect((await runPlan({ dumpText: SAMPLE_DUMP, items: [grounded] }, { store: guard, now: NOW })).status).toBe(200);
+    expect(guard.plans[0]?.items).toHaveLength(1);
+
+    const store = new FakeStore();
+    const result = await runPlan(
+      { dumpText: SAMPLE_DUMP, items: [manualItem("Kupić karmę dla kota")] },
+      { store, now: NOW },
+    );
     expect(result).toEqual({ status: 422, body: { error: MESSAGES.nothingToSave } });
     expect(store.plans).toHaveLength(0);
   });
