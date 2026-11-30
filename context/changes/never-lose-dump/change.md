@@ -1,7 +1,7 @@
 ---
 change_id: never-lose-dump
 title: Nie tracę wpisanego tekstu — szkic zrzutu i tryb bez AI
-status: preparing
+status: planned
 created: 2026-11-30
 updated: 2026-11-30
 archived_at: null
