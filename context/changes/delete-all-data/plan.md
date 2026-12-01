@@ -39,7 +39,7 @@ Najpierw baza: migracja z funkcją i próba na lokalnym PostgreSQL 16 z atrapą 
 
 ## Critical Implementation Details
 
-- **State sequencing**: endpoint najpierw woła `delete_my_account()`, a dopiero po sukcesie `signOut()`; odwrotna kolejność zabrałaby sesję potrzebną funkcji. Wynik `signOut()` nie decyduje o odpowiedzi (biblioteka i tak czyści sesję lokalnie). Przy błędzie funkcji: 500 i nic nie jest usuwane (transakcja), sesja zostaje.
+- **State sequencing**: serwis `deleteAllData` najpierw woła `delete_my_account()`, a dopiero po sukcesie `signOut()`; odwrotna kolejność zabrałaby sesję potrzebną funkcji. Wynik `signOut()` nie decyduje o odpowiedzi (biblioteka i tak czyści sesję lokalnie). Przy błędzie funkcji: 500 i nic nie jest usuwane (transakcja), sesja zostaje.
 - **Timing & lifecycle**: przeglądarka czyści szkice (`clearAllDrafts`) dopiero po odpowiedzi 200, a przed przejściem na `/auth/signin?deleted=1`; przy błędzie szkice zostają.
 
 ## Phase 1: Baza i API
@@ -62,15 +62,15 @@ Funkcja SQL usuwająca konto z kaskadą, sprawdzona lokalnie, i endpoint `DELETE
 
 **File**: `src/lib/account-store.ts`, `src/lib/account.ts`, `src/lib/account.test.ts`
 
-**Intent**: Adapter woła RPC `delete_my_account` kluczem użytkownika (nigdy `service_role`); serwis zamienia wynik na `ServiceResult` w stylu `withdrawConsent` (błąd magazynu → `logStoreError` z samym kodem → 500). Testy na fałszywym magazynie: sukces, błąd, brak logowania treści.
+**Intent**: Adapter woła RPC `delete_my_account` kluczem użytkownika (nigdy `service_role`) i `auth.signOut()` tym samym klientem; serwis zamienia wynik na `ServiceResult` w stylu `withdrawConsent` (błąd magazynu → `logStoreError` z samym kodem → 500). Kolejność należy do serwisu (przegląd planu F1): najpierw `deleteAccount`, a `signOut` tylko po sukcesie; błąd `signOut` nie zmienia odpowiedzi 200. Testy na fałszywym magazynie: sukces z kolejnością wywołań `deleteAccount` → `signOut`; błąd usuwania → 500 i brak `signOut`; błąd `signOut` → nadal 200; brak logowania treści.
 
-**Contract**: interfejs `AccountStore { deleteAccount(): Promise<void> }` (rzuca `StoreError`); `deleteAllData(store): Promise<ServiceResult>` zwraca `{ status: 200, body: { deleted: true } }` albo 500 z komunikatem po polsku.
+**Contract**: interfejs `AccountStore { deleteAccount(): Promise<void>; signOut(): Promise<void> }` (`deleteAccount` rzuca `StoreError`); `deleteAllData(store): Promise<ServiceResult>` zwraca `{ status: 200, body: { deleted: true } }` albo 500 z komunikatem po polsku.
 
 #### 3. Endpoint
 
 **File**: `src/pages/api/account.ts`
 
-**Intent**: `DELETE` przez `handleJson` (401 bez sesji, 415 bez JSON, ciało `{}`), potem `deleteAllData`, a po 200 `supabase.auth.signOut()`, żeby wyczyścić ciasteczka sesji.
+**Intent**: `DELETE` przez `handleJson` (401 bez sesji, 415 bez JSON, ciało `{}`), potem `deleteAllData(accountStore(db))`; wylogowanie (czyszczenie ciasteczek sesji) robi serwis po udanym usunięciu.
 
 **Contract**: `DELETE /api/account`, ciało `{}`; 200 `{ deleted: true }` z nagłówkami kasującymi ciasteczka sesji; 401/415/500 jak w innych endpointach.
 
@@ -156,13 +156,13 @@ Migracja na produkcyjnym Supabase przed merge'em, wdrożenie i test na prawdziwy
 
 ### Changes Required:
 
-Brak zmian w kodzie. Autor stosuje migrację w SQL Editor produkcyjnego Supabase, potem merge.
+Brak zmian w kodzie. Autor stosuje migrację w SQL Editor produkcyjnego Supabase i sprawdza, czy właściciel funkcji (`postgres`) może usuwać z `auth.users` (przegląd planu F2; lokalny Supabase w CI tego nie dowodzi dla wersji hosted), potem merge.
 
 ### Success Criteria:
 
 #### Manual Verification:
 
-- Migracja `delete_my_account` zastosowana na produkcyjnym Supabase przed merge'em
+- Migracja `delete_my_account` zastosowana na produkcyjnym Supabase przed merge'em, a `select has_table_privilege('postgres', 'auth.users', 'DELETE');` w SQL Editor zwraca `true`
 - Autor na telefonie: testowe konto (inny e-mail) z jednym zrzutem i zgodą → „Usuń wszystkie dane” → logowanie z komunikatem → ponowne logowanie tym e-mailem pokazuje pustą historię i brak zgody
 - Konto autora po teście nietknięte (strażnik: historia autora dalej ma zrzuty)
 - `wrangler tail trzy` w czasie testu nie pokazuje treści zrzutów ani identyfikatorów
@@ -173,7 +173,7 @@ Brak zmian w kodzie. Autor stosuje migrację w SQL Editor produkcyjnego Supabase
 
 ### Unit Tests:
 
-- `deleteAllData`: sukces → 200 `{ deleted: true }`; błąd magazynu → 500 i log bez treści.
+- `deleteAllData`: sukces → 200 `{ deleted: true }` i kolejność `deleteAccount` → `signOut`; błąd usuwania → 500, log bez treści i brak `signOut`; błąd `signOut` → nadal 200.
 
 ### Integration Tests:
 
@@ -232,7 +232,7 @@ Nowa migracja tylko dodaje funkcję; nic nie zmienia w istniejących tabelach. S
 
 #### Manual
 
-- [ ] 3.1 Migracja `delete_my_account` zastosowana na produkcyjnym Supabase przed merge'em
+- [ ] 3.1 Migracja `delete_my_account` zastosowana na produkcyjnym Supabase przed merge'em, a `select has_table_privilege('postgres', 'auth.users', 'DELETE');` w SQL Editor zwraca `true`
 - [ ] 3.2 Autor na telefonie: testowe konto (inny e-mail) z jednym zrzutem i zgodą → „Usuń wszystkie dane” → logowanie z komunikatem → ponowne logowanie tym e-mailem pokazuje pustą historię i brak zgody
 - [ ] 3.3 Konto autora po teście nietknięte (strażnik: historia autora dalej ma zrzuty)
 - [ ] 3.4 `wrangler tail trzy` w czasie testu nie pokazuje treści zrzutów ani identyfikatorów
