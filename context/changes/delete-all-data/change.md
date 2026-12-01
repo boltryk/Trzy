@@ -1,7 +1,7 @@
 ---
 change_id: delete-all-data
 title: Usunięcie wszystkich danych jednym przyciskiem
-status: new
+status: planned
 created: 2026-12-01
 updated: 2026-12-01
 archived_at: null
