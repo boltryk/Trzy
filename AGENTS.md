@@ -32,6 +32,7 @@ Node 26 (`.nvmrc`). `npm run dev` (serwer na :4321), `npm run lint`, `npx astro 
 - Sekrety czytaj przez `astro:env/server`; nowe zmienne deklaruj w `env.schema` w `astro.config.mjs`. Lokalnie `.env` i `.dev.vars` (gitignorowane, wzór: `.env.example`). Zmienne AI: `OPENROUTER_API_KEY` i `OPENROUTER_MODEL` (sekrety Workera na produkcji), `AI_PROVIDER=mock` tylko lokalnie i w CI — na produkcji nieustawione (domyślnie `openrouter`).
 - Migracje w `supabase/migrations/YYYYMMDDHHmmss_opis.sql`; każda nowa tabela ma RLS `user_id = auth.uid()`. Pierwsza: `20261128181000_first_sorted_day.sql` (`dumps`, `items`, `ai_runs`, funkcja `create_plan` zapisująca zrzut z pozycjami w jednej transakcji). Na produkcyjnym Supabase migrację stosuje się przed merge’em kodu, który jej używa.
 - Zgoda na AI: tabela `ai_consents`, wersja i treść w `src/lib/consent.ts`; każda zmiana dostawcy, modelu albo danych wysyłanych do modelu (reguła 6) wymaga podbicia `CONSENT_VERSION` i nowej treści.
+- Usunięcie wszystkich danych: funkcja `delete_my_account()` (kaskada z `auth.users`), `DELETE /api/account`, sekcja „Usuń wszystkie dane” na `/zgoda`. Każda nowa tabela z danymi użytkownika musi mieć `user_id → auth.users on delete cascade`.
 - Usunięcie zrzutu usuwa jego pozycje (kaskada `items → dumps`); edycja zmienia tylko tekst i ustawia `updated_at` triggerem.
 - Szkic zrzutu: `localStorage` pod kluczem `trzy:draft:v1:<user_id>` (`src/lib/draft.ts`), dane niezaufane; czyszczony po „Biorę to”, „Wyloguj” i „Wyczyść szkic”.
 

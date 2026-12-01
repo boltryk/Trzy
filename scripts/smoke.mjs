@@ -12,6 +12,10 @@ const email = `smoke-${Date.now()}@example.com`;
 const emailB = `smoke-b-${Date.now()}@example.com`;
 const jarA = new Map();
 const jarB = new Map();
+// S-08: trzeci użytkownik C usuwa wszystkie dane; osobny słoik, żeby A i B zostały nietknięte.
+const emailC = `smoke-c-${Date.now()}@example.com`;
+const jarC = new Map();
+let tokenHashC = "";
 let jar = jarA;
 let tokenHash = "";
 let tokenHashB = "";
@@ -124,6 +128,18 @@ const asB = (run) => async () => {
     jar = jarA;
   }
 };
+
+// Kroki użytkownika C na jego słoiku; anonimowe kroki na świeżym, pustym słoiku (bez żadnej sesji).
+const withJar = (target) => (run) => async () => {
+  jar = target;
+  try {
+    return await run();
+  } finally {
+    jar = jarA;
+  }
+};
+const asC = withJar(jarC);
+const asAnonymous = (run) => withJar(new Map())(run);
 
 // B po zalogowaniu ma pusty „Dzisiaj”: zero kart i żaden tytuł z planu A (RLS, nie filtr w UI).
 async function todayOfBHasNothingOfA() {
@@ -239,6 +255,36 @@ const manualItem = (fragment) => ({
   due_date: null,
 });
 
+// S-08: historia C ma dokładnie `expected` kart (1 przed usunięciem konta, 0 po ponownym logowaniu).
+const historyOfCHasCards = (expected) =>
+  asC(async () => {
+    const page = await historyPage();
+    const ok = page.status === 200 && page.cards.length === expected;
+    return { status: ok ? 200 : page.status, location: ok ? "" : `cards=${String(page.cards.length)}` };
+  });
+
+// Drugi magic link C po usunięciu konta: najnowszy mail musi mieć INNY token niż pierwszy (zużyty),
+// inaczej krok logowania wysłałby stary kod i test sprawdzałby nie to, co trzeba.
+async function readNewMagicLinkOfC() {
+  const previous = tokenHashC;
+  for (let attempt = 0; attempt < 20; attempt++) {
+    let token = "";
+    const result = await readMagicLink(emailC, (t) => (token = t));
+    if (result.status !== 200) return result;
+    if (token !== previous) {
+      tokenHashC = token;
+      return result;
+    }
+    await sleep(500);
+  }
+  return { status: 0, location: "no new mail for user C" };
+}
+
+const signInC = asC(() =>
+  request("/api/auth/confirm", { method: "POST", form: { token_hash: tokenHashC, type: "email" } }),
+);
+const requestLinkC = asC(() => request("/api/auth/signin", { method: "POST", form: { email: emailC } }));
+
 const saveManualPlan = (items) => request("/api/plan", { method: "POST", json: { dumpText: SAMPLE_DUMP, items } });
 
 // Pozytywny strażnik wcześniejszego „0 kart” B: po ręcznym planie B widzi dokładnie 1 kartę z tym fragmentem.
@@ -338,6 +384,41 @@ const steps = [
     { status: 422 },
   ],
   ["dump of A is unchanged after B tried", () => historyShowsEdit(), { status: 200 }],
+  // S-08: „Usuń wszystkie dane” na osobnym użytkowniku C, przed końcowymi krokami destrukcyjnymi A.
+  [
+    "anonymous delete account is refused",
+    asAnonymous(() => request("/api/account", { method: "DELETE", json: {} })),
+    { status: 401 },
+  ],
+  ["user C gets a magic link", requestLinkC, { status: 302, location: "/auth/check-email" }],
+  ["user C mailbox has link", () => readMagicLink(emailC, (token) => (tokenHashC = token)), { status: 200 }],
+  ["user C signs in", signInC, { status: 302, location: "/" }],
+  ["user C saves a manual plan", asC(() => saveManualPlan([manualItem(MANUAL_FRAGMENT)])), { status: 200 }],
+  [
+    "user C gives AI consent",
+    asC(() => request("/api/consent", { method: "POST", json: { version: 1 } })),
+    { status: 200 },
+  ],
+  // Pozytywni strażnicy (lekcja nr 7): dane C istnieją i są widoczne tym samym sposobem, którym potem sprawdzamy brak.
+  ["user C history shows exactly 1 dump", historyOfCHasCards(1), { status: 200 }],
+  ["user C consent page shows consent", asC(consentState("Zgoda wyrażona")), { status: 200 }],
+  ["user C deletes all data", asC(() => request("/api/account", { method: "DELETE", json: {} })), { status: 200 }],
+  ["user C today redirects after delete", asC(() => request("/dzisiaj")), { status: 302, location: "/auth/signin" }],
+  [
+    "user C gets a new magic link",
+    async () => {
+      // max_frequency maili w supabase/config.toml to 1 s.
+      await sleep(1100);
+      return requestLinkC();
+    },
+    { status: 302, location: "/auth/check-email" },
+  ],
+  ["user C mailbox has a new link", () => readNewMagicLinkOfC(), { status: 200 }],
+  ["user C signs in again", signInC, { status: 302, location: "/" }],
+  ["user C history is empty after delete", historyOfCHasCards(0), { status: 200 }],
+  ["user C has no consent after delete", asC(consentState("Nie wyrażono zgody")), { status: 200 }],
+  // Usunięcie konta C nie dotknęło A: A nadal ma oba swoje zrzuty.
+  ["history of user A is intact after C deleted", () => historyListsDumpsOfA(), { status: 200 }],
   ["user A deletes newest dump", () => deleteDump(newestOfA()), { status: 200 }],
   ["user A deletes older dump", () => deleteDump(dumpsOfA[1]?.id ?? "brak"), { status: 200 }],
   ["history and today are empty after delete", () => nothingLeftAfterDelete(), { status: 200 }],
