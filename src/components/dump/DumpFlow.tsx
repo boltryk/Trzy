@@ -106,6 +106,8 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
   // „Popraw tekst” przy gotowym wyniku: pole wraca, wynik zostaje, dopóki tekst się nie zmieni.
   const [editing, setEditing] = useState(false);
   const textArea = useRef<HTMLTextAreaElement>(null);
+  // Po nowym wyniku „Uporządkuj” znika razem z fokusem: przenosimy go na nagłówek wyniku (nie przy odczycie szkicu).
+  const focusResult = useRef(false);
   // Zapis szkicu dopiero po odczycie (inaczej pusty stan z serwera nadpisałby szkic) i nie po udanym „Biorę to”.
   const [draftLoaded, setDraftLoaded] = useState(false);
   const draftDone = useRef(false);
@@ -184,6 +186,12 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
     if (editing) textArea.current?.focus();
   }, [editing]);
 
+  useEffect(() => {
+    if (!focusResult.current) return;
+    focusResult.current = false;
+    document.getElementById(proposal ? "proposal-heading" : "manual-pick-heading")?.focus();
+  }, [proposal, fragments]);
+
   // Po „Wstecz” z /dzisiaj przeglądarka może przywrócić stronę z pamięci (bfcache) ze stanem „saving”;
   // bez tego przyciski zostałyby wyłączone do przeładowania (F3 z przeglądu fazy 4).
   useEffect(() => {
@@ -240,6 +248,7 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
       return;
     }
     setEditing(false);
+    focusResult.current = true;
     setProposal(next);
   }
 
@@ -272,6 +281,7 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
       return;
     }
     setEditing(false);
+    focusResult.current = true;
     setFragments(next);
   }
 
@@ -463,7 +473,9 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
 
       {proposal ? (
         <section className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Dzisiaj</h2>
+          <h2 id="proposal-heading" tabIndex={-1} className="text-lg font-semibold focus:outline-none">
+            Dzisiaj
+          </h2>
           {proposal.today.length > 0 ? (
             <ul className="flex flex-col gap-3">
               {proposal.today.map((item) => (

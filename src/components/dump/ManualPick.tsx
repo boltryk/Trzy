@@ -29,7 +29,7 @@ export default function ManualPick({ fragments, onSave, busy }: Props) {
 
   return (
     <section aria-labelledby="manual-pick-heading" data-testid="manual-pick" className="flex flex-col gap-3">
-      <h2 id="manual-pick-heading" className="text-lg font-semibold">
+      <h2 id="manual-pick-heading" tabIndex={-1} className="text-lg font-semibold focus:outline-none">
         Wybierz do 3 rzeczy na dziś
       </h2>
       <p className="text-sm text-blue-100">To fragmenty Twojego tekstu. Reszta może poczekać.</p>
