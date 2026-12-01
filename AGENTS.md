@@ -19,6 +19,7 @@ Trzy to asystent dnia: „Masz dziś trzy rzeczy. Reszta może poczekać.” Uż
 - Logowanie tylko magic linkiem (FR-001, `src/pages/api/auth/`). Nie dodawaj logowania hasłem ani osobnej rejestracji — szkielet je miał, zostały usunięte (PR #8, #9).
 - `wrangler.jsonc` ma włączone `observability`, więc każdy `console.*` w Workerze trafia do logów Cloudflare. Nigdy nie loguj treści zrzutu, propozycji ani odpowiedzi modelu (reguła 6).
 - Zod importuj z `astro/zod`; `zod` nie jest bezpośrednią zależnością w `package.json`.
+- Ciasteczko sesji ma `httpOnly` i (w buildzie produkcyjnym) `secure` (`cookieOptions` w `src/lib/supabase.ts`, krok w smoke). Nie czytaj sesji w przeglądarce i nie dodawaj `createBrowserClient` bez nowej decyzji.
 
 ## Komendy
 
