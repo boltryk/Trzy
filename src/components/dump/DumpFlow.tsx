@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import ConsentText from "@/components/consent/ConsentText";
 import { CONSENT_REQUIRED_MESSAGE, CONSENT_VERSION } from "@/lib/consent-text";
+import { dumpView } from "@/lib/dump-view";
 import { clearDraft, createDirtyFlag, type DraftStorage, loadDraft, saveDraft, SIGNOUT_EVENT } from "@/lib/draft";
 import { manualItem, splitFragments } from "@/lib/fragments";
 import type { ProposalItem } from "@/lib/proposal";
@@ -15,6 +16,8 @@ import ManualPick from "./ManualPick";
 // przejściu pod inny adres i zamknięciu karty; szkic znika po udanym „Biorę to”, „Wyczyść szkic” i „Wyloguj”.
 // Tryb bez AI (S-03, FR-009, reguła 5): gdy „Uporządkuj” nie daje propozycji (brak zgody, limit, błąd modelu
 // lub sieci), użytkownik może spróbować ponownie albo sam wybrać do 3 fragmentów tekstu (ManualPick).
+// Jedna główna akcja naraz (uwagi Karoliny, 1.12, src/lib/dump-view.ts): przy gotowym wyniku pole zwija się
+// do ramki z „Popraw tekst”, a przy karcie zgody „Uporządkuj” znika.
 
 interface Proposal {
   today: ProposalItem[];
@@ -100,6 +103,9 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
   const [canManual, setCanManual] = useState(false);
   const [fragments, setFragments] = useState<string[] | null>(null);
   const [restored, setRestored] = useState(false);
+  // „Popraw tekst” przy gotowym wyniku: pole wraca, wynik zostaje, dopóki tekst się nie zmieni.
+  const [editing, setEditing] = useState(false);
+  const textArea = useRef<HTMLTextAreaElement>(null);
   // Zapis szkicu dopiero po odczycie (inaczej pusty stan z serwera nadpisałby szkic) i nie po udanym „Biorę to”.
   const [draftLoaded, setDraftLoaded] = useState(false);
   const draftDone = useRef(false);
@@ -173,6 +179,11 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
     if (askConsent) consentCard.current?.focus();
   }, [askConsent]);
 
+  // Po „Popraw tekst” ramka znika razem z przyciskiem, więc fokus idzie do pola, a nie na początek strony.
+  useEffect(() => {
+    if (editing) textArea.current?.focus();
+  }, [editing]);
+
   // Po „Wstecz” z /dzisiaj przeglądarka może przywrócić stronę z pamięci (bfcache) ze stanem „saving”;
   // bez tego przyciski zostałyby wyłączone do przeładowania (F3 z przeglądu fazy 4).
   useEffect(() => {
@@ -228,6 +239,7 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
       setCanManual(true);
       return;
     }
+    setEditing(false);
     setProposal(next);
   }
 
@@ -259,6 +271,7 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
       setMessage(NO_FRAGMENTS);
       return;
     }
+    setEditing(false);
     setFragments(next);
   }
 
@@ -299,9 +312,11 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
     setRestored(false);
     setCanManual(false);
     setFragments(null);
+    setEditing(false);
   }
 
   const busy = status !== "idle";
+  const view = dumpView({ askConsent, hasProposal: proposal !== null, hasFragments: fragments !== null, editing });
 
   return (
     <div className="flex flex-col gap-4">
@@ -353,41 +368,69 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
           </button>
         </div>
       ) : null}
-      <textarea
-        aria-labelledby="dump-heading"
-        value={text}
-        maxLength={MAX_CHARS}
-        rows={8}
-        placeholder="Wpisz wszystko, co masz w głowie — w dowolnej kolejności."
-        onChange={(e) => {
-          setText(e.target.value);
-          setRestored(false);
-          // Po „Wstecz” z /dzisiaj zapisany już zrzut nie wraca jako szkic, dopóki użytkownik go nie zmieni.
-          draftDone.current = false;
-          // Propozycja i fragmenty dotyczą starego tekstu; po zmianie trzeba je zbudować od nowa.
-          setProposal(null);
-          setFragments(null);
-        }}
-        className="w-full rounded-xl border border-white/20 bg-white/10 p-3 text-base text-white placeholder-white/40 focus:ring-2 focus:ring-purple-400 focus:outline-none"
-      />
-      <button
-        type="button"
-        disabled={busy || text.trim().length === 0}
-        onClick={() => void sort()}
-        className={`${button} bg-purple-500 text-white hover:bg-purple-400`}
-      >
-        {status === "sorting" ? "Porządkuję…" : "Uporządkuj"}
-      </button>
+      {view.textCollapsed ? (
+        <div
+          data-testid="dump-collapsed"
+          className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 py-1 pr-1 pl-3"
+        >
+          <p className="line-clamp-2 text-sm break-words text-blue-100">{text}</p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setEditing(true);
+            }}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg px-3 text-sm font-medium text-white transition-colors hover:bg-white/10 disabled:opacity-60"
+          >
+            Popraw tekst
+          </button>
+        </div>
+      ) : (
+        <textarea
+          ref={textArea}
+          aria-labelledby="dump-heading"
+          value={text}
+          maxLength={MAX_CHARS}
+          rows={8}
+          placeholder="Wpisz wszystko, co masz w głowie — w dowolnej kolejności."
+          onChange={(e) => {
+            setText(e.target.value);
+            setRestored(false);
+            // Po „Wstecz” z /dzisiaj zapisany już zrzut nie wraca jako szkic, dopóki użytkownik go nie zmieni.
+            draftDone.current = false;
+            // Propozycja i fragmenty dotyczą starego tekstu; po zmianie trzeba je zbudować od nowa.
+            setProposal(null);
+            setFragments(null);
+          }}
+          className="w-full rounded-xl border border-white/20 bg-white/10 p-3 text-base text-white placeholder-white/40 focus:ring-2 focus:ring-purple-400 focus:outline-none"
+        />
+      )}
+      {view.sortButton !== "hidden" ? (
+        <button
+          type="button"
+          disabled={busy || text.trim().length === 0}
+          onClick={() => void sort()}
+          className={`${button} ${
+            view.sortButton === "primary"
+              ? "bg-purple-500 text-white hover:bg-purple-400"
+              : "border border-white/20 text-white hover:bg-white/10"
+          }`}
+        >
+          {status === "sorting" ? "Porządkuję…" : view.sortButton === "primary" ? "Uporządkuj" : "Uporządkuj ponownie"}
+        </button>
+      ) : null}
       {/* Nowa karta (zgłoszenie autora 30.11): przejście pod /zgoda nie przerywa pracy nad zrzutem.
           Tekst i propozycja i tak przetrwałyby przejście dzięki szkicowi (S-03, FR-004). */}
-      <a
-        href="/zgoda"
-        target="_blank"
-        rel="noopener"
-        className="-mt-2 inline-flex min-h-11 items-center self-center rounded-lg px-2 text-sm text-blue-100 underline underline-offset-4 hover:bg-white/10"
-      >
-        Co wysyłamy do AI
-      </a>
+      {!view.textCollapsed ? (
+        <a
+          href="/zgoda"
+          target="_blank"
+          rel="noopener"
+          className="-mt-2 inline-flex min-h-11 items-center self-center rounded-lg px-2 text-sm text-blue-100 underline underline-offset-4 hover:bg-white/10"
+        >
+          Co wysyłamy do AI
+        </a>
+      ) : null}
 
       <p role="status" aria-live="polite" className="text-sm text-blue-100">
         {message}
@@ -448,7 +491,7 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
             type="button"
             disabled={busy}
             onClick={() => void accept()}
-            className={`${button} bg-white text-slate-900 hover:bg-blue-50`}
+            className={`${button} bg-purple-500 text-white hover:bg-purple-400`}
           >
             {status === "saving" ? "Zapisuję…" : "Biorę to"}
           </button>
