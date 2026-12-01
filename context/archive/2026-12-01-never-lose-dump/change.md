@@ -4,7 +4,7 @@ title: Nie tracę wpisanego tekstu — szkic zrzutu i tryb bez AI
 status: archived
 created: 2026-11-30
 updated: 2026-12-01
-archived_at: 2026-12-01T19:30:00Z
+archived_at: 2026-12-01T18:33:17Z
 ---
 
 ## Notes
