@@ -1,0 +1,41 @@
+// Ekran zrzutu (uwagi Karoliny z testu S-03, 1.12): w każdym stanie jest dokładnie jedna główna akcja
+// (jeden fioletowy przycisk), a tekst zrzutu zawsze da się poprawić. Czysta funkcja, żeby testy
+// sprawdzały te reguły bez renderowania komponentu (DumpFlow tylko z niej korzysta).
+
+/** Główna akcja ekranu: jedyny fioletowy przycisk. */
+export type PrimaryAction = "sort" | "consent" | "accept" | "manual-save";
+
+/** Jak wygląda „Uporządkuj”: główny, obrys („Uporządkuj ponownie”) albo ukryty. */
+export type SortButton = "primary" | "secondary" | "hidden";
+
+export interface DumpViewState {
+  /** Otwarta karta zgody na AI. */
+  askConsent: boolean;
+  /** Gotowa propozycja modelu. */
+  hasProposal: boolean;
+  /** Lista fragmentów do ręcznego wyboru (tryb bez AI). */
+  hasFragments: boolean;
+  /** Użytkownik kliknął „Popraw tekst” przy gotowym wyniku. */
+  editing: boolean;
+}
+
+export interface DumpView {
+  primary: PrimaryAction;
+  sortButton: SortButton;
+  /** Pole tekstu zwinięte do ramki z „Popraw tekst”. */
+  textCollapsed: boolean;
+}
+
+export function dumpView(state: DumpViewState): DumpView {
+  // Karta zgody: jej przycisk jest jedyną główną akcją, drugi „Uporządkuj” pod nią znika (uwaga 1).
+  if (state.askConsent) return { primary: "consent", sortButton: "hidden", textCollapsed: false };
+
+  const result: PrimaryAction | null = state.hasProposal ? "accept" : state.hasFragments ? "manual-save" : null;
+  if (!result) return { primary: "sort", sortButton: "primary", textCollapsed: false };
+
+  // Gotowy wynik: główną akcją jest jego zapis, a tekst zwija się do ramki (uwaga 2).
+  // Po „Popraw tekst” pole wraca, a „Uporządkuj ponownie” jest tylko obrysem.
+  return state.editing
+    ? { primary: result, sortButton: "secondary", textCollapsed: false }
+    : { primary: result, sortButton: "hidden", textCollapsed: true };
+}
