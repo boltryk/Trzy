@@ -1,6 +1,6 @@
-# Handoff: stan projektu Trzy (2026-12-01, ok. 8:30)
+# Handoff: stan projektu Trzy (2026-12-01, ok. 19:30)
 
-Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/upbeat-knuth-aozkzg` (łatka linku zgody, archiwa `proposal-quality` i S-09; PR do `main` do otwarcia). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
+Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/cool-shannon-qsoaoh` (archiwum S-03; PR do `main`). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
 ## Termin
 
@@ -27,11 +27,9 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 **S-07 `dump-history` — zrobione i zarchiwizowane** (PR #29, merge `06e0a81`; archiwum: `context/archive/2026-11-29-dump-history/`). `/historia`: 20 zrzutów na stronę, „Pokaż starsze” jako link z kursorem `(created_at, id)`, „Popraw tekst” (trigger `updated_at`, „edytowano”), usuwanie z kaskadą po potwierdzeniu „Usunąć zrzut i N spraw z niego?”. Migracja `updated_at` na produkcji zastosowana przed merge'em, przegląd w 3 porcjach przed merge'em (jedna poprawka), test autora na telefonie i `wrangler tail` ✅. Bez formalnego `/10x-impl-review` (zgoda autora przy archiwizacji). Lekcja nr 7: „Test negatywny potrzebuje pozytywnego strażnika”.
 
-**S-03 `never-lose-dump` — na produkcji, czeka na test autora** (PR #33 zmergowany 30.11 po przeglądzie w 3 porcjach; pierwsze użycie `/10x-research` z lekcji m2l4). Szkic w `localStorage` (`trzy:draft:v1:<user_id>`, `src/lib/draft.ts`, bez zod, propozycja tylko z tego samego tekstu i dnia, zapis przy `pagehide` tylko po zmianach w tej karcie), czyszczony po „Biorę to”, „Wyloguj” i „Wyczyść szkic”; tryb bez AI: „Spróbuj ponownie” i „Wybierz sam do 3 rzeczy” (fragmenty tekstu, `src/lib/fragments.ts`, zapis przez `/api/plan`, bez migracji). Progress: 15/17; **otwarte 3.4–3.6** (test na telefonie: szkic po odświeżeniu, nawigacji, zamknięciu przeglądarki, „Wyczyść szkic”, wylogowanie ze strażnikiem; tryb ręczny po wycofaniu zgody; `wrangler tail`). Plan: `context/changes/never-lose-dump/plan.md`.
+**S-03 `never-lose-dump` — zrobione i zarchiwizowane** (PR #33, #34, #35; archiwum: `context/archive/2026-12-01-never-lose-dump/`). Szkic w `localStorage` (`trzy:draft:v1:<user_id>`, `src/lib/draft.ts`), tryb bez AI („Spróbuj ponownie”, „Wybierz sam do 3 rzeczy”, `src/lib/fragments.ts`). Testy autora na telefonie 3.4–3.6 ✅ (1.12, `wrangler tail` ze strażnikiem). Uwagi Karoliny w PR #35: jedna główna akcja naraz (`src/lib/dump-view.ts`: przy wyniku pole zwinięte z „Popraw tekst”, „Biorę to” fioletowe, przy zgodzie bez drugiego „Uporządkuj”, fokus na nagłówku wyniku), przegląd w 3 porcjach, test na telefonie ✅. Luka: podpięcie `dumpView` w `DumpFlow` bez testu e2e (Playwright jeszcze niezainstalowany). Backlog: dzielenie zrzutu bez AI (A/B/C), podwójny przycisk w trybie bez AI.
 
-**Uwagi Karoliny z testu na produkcji (1.12, 8:12, bez instrukcji):** (1) przy otwartej karcie zgody pod kartą jest drugi, aktywny „Uporządkuj” — powinien być wyłączony albo ukryty (`src/components/dump/DumpFlow.tsx:375`: `disabled` tylko przy `busy`, nie przy `askConsent`); (2) przy gotowej propozycji pole z tekstem i fioletowy „Uporządkuj” dominują, a właściwa akcja „Biorę to” jest daleko w dole (pole i przycisk zawsze widoczne, propozycja doklejana pod spodem, `:421`). Wspólna zasada: jedna główna akcja naraz (bez propozycji „Uporządkuj”, przy karcie zgody „Zgadzam się i porządkuj”, przy propozycji „Biorę to”), ale tekst musi dać się poprawić i uporządkować ponownie. Pytanie do autora (tryb nauki): jak pogodziłby „jedna główna akcja” z „mogę poprawić tekst”. Mały osobny PR w ramach S-03, przed archiwum.
-
-**Następny krok (1.12):** testy 3.4–3.6 S-03 (szkic: odświeżenie, nawigacja, zamknięcie przeglądarki, „Wyczyść szkic”, wylogowanie ze strażnikiem; tryb ręczny po wycofaniu zgody; `wrangler tail`) → PR z poprawkami UX Karoliny → archiwum S-03 i mapa → mały PR z ciasteczkiem sesji `httpOnly: true` (backlog) → kolejny wycinek M-1 (S-08 musi czyścić `ai_consents` i szkice `clearAllDrafts`; S-02, S-04/S-05, S-06). Do 6.12 zostało 5 dni.
+**Następny krok (po 1.12):** mapa projektu (artefakt z `CLAUDE.md`) → mały PR z ciasteczkiem sesji `httpOnly: true` (backlog) → kolejny wycinek M-1 (S-08 musi czyścić `ai_consents` i szkice `clearAllDrafts`; S-02, S-04/S-05, S-06). Do 6.12 zostało 5 dni.
 
 **Koszt sesji (1.12):** jedna długa sesja (28.11–30.11) zużywała dużo limitu na każdą turę, bo każda odpowiedź czyta cały kontekst (historia, skille kursu, logi CI, powiadomienia PR). Zasada: jedna sesja na wycinek lub dzień, start od tego handoffu; obserwowanie PR tylko gdy potrzebne.
 
@@ -50,7 +48,7 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 ## Otwarte PR i gałęzie
 
-- Gałąź `claude/upbeat-knuth-aozkzg`: łatka linku zgody, archiwa i ten handoff (PR do otwarcia). Zmergowane 29.11: #29 (S-07), #30 (zamknięcie S-07), #31 (S-09). Zmergowane 29.11: #26 (archiwum S-01), #27 (`proposal-quality`), #28 (ciepło promptu).
+- Gałąź `claude/cool-shannon-qsoaoh`: archiwum S-03 i ten handoff (PR do `main`). Zmergowane 1.12: #34 (testy S-03, handoff), #35 (jedna główna akcja na ekranie zrzutu). Zmergowane 30.11: #32 (łatka linku zgody), #33 (S-03). Zmergowane 29.11: #26–#31.
 - Ostatnie zmergowane: #23–#24 F-01, #25 S-01 (bez przeglądu w porcjach → lekcja nr 6), #26–#28 (z przeglądem).
 - Lekcja z #21: PR, który ma czekać, ma to w pierwszej linii opisu.
 
@@ -84,7 +82,6 @@ Obowiązują zasady z sekcji „Współpraca z autorem: tryb nauki” w `CLAUDE.
 ## Ryzyka do pamiętania
 
 - Termin: zostało 6 dni; wymagania obowiązkowe certyfikacji spełnione. Przed pierwszym testerem: S-09 ✅; zostają decyzja o `token_hash` w logach, F2 i polityka prywatności.
-- Utrata tekstu zrzutu przy przejściu z `/` (linki w pasku) i po 409 zgody — S-03 (FR-004).
 - **F2 z przeglądu fazy 4 S-01 (przed pierwszym testerem):** po drugim „Biorę to” tego samego dnia twardy termin z wcześniejszego planu znika z widoku — nie ma go w „Dzisiaj” ani w „Później” (reguła 7). Rozstrzygnąć w S-02 albo w wycinku z resetem dnia. Szczegóły: `context/archive/2026-11-28-first-sorted-day/follow-ups/review-fixes.md`.
 - `token_hash` w logach Cloudflare: platforma loguje adres żądania, a jednorazowy kod jest w `?` linku z maila (ważny ok. godzinę przed użyciem). Rozstrzygnąć przed pierwszym testerem: wyłączyć logi żądań (`observability.logs.invocation_logs`, do sprawdzenia w dokumentacji), przenieść kod do `#` albo świadomie zaakceptować. Dziennik: `deploy-plan.md`, 2026-11-28.
 - RODO: brak polityki prywatności — przed pierwszym testerem. Polityka dostawcy AI ustalona w planie S-01: `data_collection: "deny"`, `zdr: true`, `require_parameters: true`.
