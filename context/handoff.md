@@ -1,6 +1,6 @@
-# Handoff: stan projektu Trzy (2026-12-01, ok. 19:30)
+# Handoff: stan projektu Trzy (2026-12-01, ok. 21:30)
 
-Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/cool-shannon-qsoaoh` (archiwum S-03; PR do `main`). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
+Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/upbeat-knuth-aozkzg` (archiwum ciasteczka sesji; PR do `main`). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
 ## Termin
 
@@ -29,7 +29,9 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 **S-03 `never-lose-dump` — zrobione i zarchiwizowane** (PR #33, #34, #35; archiwum: `context/archive/2026-12-01-never-lose-dump/`). Szkic w `localStorage` (`trzy:draft:v1:<user_id>`, `src/lib/draft.ts`), tryb bez AI („Spróbuj ponownie”, „Wybierz sam do 3 rzeczy”, `src/lib/fragments.ts`). Testy autora na telefonie 3.4–3.6 ✅ (1.12, `wrangler tail` ze strażnikiem). Uwagi Karoliny w PR #35: jedna główna akcja naraz (`src/lib/dump-view.ts`: przy wyniku pole zwinięte z „Popraw tekst”, „Biorę to” fioletowe, przy zgodzie bez drugiego „Uporządkuj”, fokus na nagłówku wyniku), przegląd w 3 porcjach, test na telefonie ✅. Luka: podpięcie `dumpView` w `DumpFlow` bez testu e2e (Playwright jeszcze niezainstalowany). Backlog: dzielenie zrzutu bez AI (A/B/C), podwójny przycisk w trybie bez AI.
 
-**Następny krok (po 1.12):** mapa projektu (artefakt z `CLAUDE.md`) → mały PR z ciasteczkiem sesji `httpOnly: true` (backlog) → kolejny wycinek M-1 (S-08 musi czyścić `ai_consents` i szkice `clearAllDrafts`; S-02, S-04/S-05, S-06). Do 6.12 zostało 5 dni.
+**Ciasteczko sesji `session-cookie-httponly` — zrobione i zarchiwizowane** (PR #37; archiwum: `context/archive/2026-12-01-session-cookie-httponly/`). Pierwsza zmiana przez `/10x-new-plan` → `/10x-implement` → `/10x-archive` ze skillami m2l4 w sesji. `httpOnly: true`, `secure` w buildzie prod, `sameSite: lax`; krok smoke ze strażnikiem; test autora na telefonie i w DevTools ✅.
+
+**Następny krok (po 1.12):** kolejny wycinek M-1 (S-08 musi czyścić `ai_consents` i szkice `clearAllDrafts`; S-02, S-04/S-05, S-06) oraz przed pierwszym testerem: decyzja o `token_hash` w logach, F2, polityka prywatności. Do 6.12 zostało 5 dni.
 
 **Koszt sesji (1.12):** jedna długa sesja (28.11–30.11) zużywała dużo limitu na każdą turę, bo każda odpowiedź czyta cały kontekst (historia, skille kursu, logi CI, powiadomienia PR). Zasada: jedna sesja na wycinek lub dzień, start od tego handoffu; obserwowanie PR tylko gdy potrzebne.
 
@@ -48,7 +50,7 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 ## Otwarte PR i gałęzie
 
-- Gałąź `claude/cool-shannon-qsoaoh`: archiwum S-03 i ten handoff (PR do `main`). Zmergowane 1.12: #34 (testy S-03, handoff), #35 (jedna główna akcja na ekranie zrzutu). Zmergowane 30.11: #32 (łatka linku zgody), #33 (S-03). Zmergowane 29.11: #26–#31.
+- Gałąź `claude/upbeat-knuth-aozkzg`: archiwum ciasteczka sesji i ten handoff (PR do `main`). Zmergowane 1.12: #34 (testy S-03, handoff), #35 (jedna główna akcja na ekranie zrzutu), #36 (archiwum S-03), #37 (ciasteczko sesji). Zmergowane 30.11: #32 (łatka linku zgody), #33 (S-03). Zmergowane 29.11: #26–#31.
 - Ostatnie zmergowane: #23–#24 F-01, #25 S-01 (bez przeglądu w porcjach → lekcja nr 6), #26–#28 (z przeglądem).
 - Lekcja z #21: PR, który ma czekać, ma to w pierwszej linii opisu.
 
