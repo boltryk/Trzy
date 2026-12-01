@@ -29,7 +29,7 @@ export default function ManualPick({ fragments, onSave, busy }: Props) {
 
   return (
     <section aria-labelledby="manual-pick-heading" data-testid="manual-pick" className="flex flex-col gap-3">
-      <h2 id="manual-pick-heading" className="text-lg font-semibold">
+      <h2 id="manual-pick-heading" tabIndex={-1} className="text-lg font-semibold focus:outline-none">
         Wybierz do 3 rzeczy na dziś
       </h2>
       <p className="text-sm text-blue-100">To fragmenty Twojego tekstu. Reszta może poczekać.</p>
@@ -66,7 +66,7 @@ export default function ManualPick({ fragments, onSave, busy }: Props) {
         onClick={() => {
           onSave(selected.map((i) => fragments[i]));
         }}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-white px-4 font-medium text-slate-900 transition-colors hover:bg-blue-50 disabled:opacity-60"
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-purple-500 px-4 font-medium text-white transition-colors hover:bg-purple-400 disabled:opacity-60"
       >
         {busy ? "Zapisuję…" : "Biorę te rzeczy"}
       </button>

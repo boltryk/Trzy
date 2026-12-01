@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+
+import { dumpView, type DumpViewState } from "./dump-view";
+
+const base: DumpViewState = { askConsent: false, hasProposal: false, hasFragments: false, editing: false };
+
+/** Wszystkie 16 kombinacji stanu ekranu. */
+const allStates: DumpViewState[] = [false, true].flatMap((askConsent) =>
+  [false, true].flatMap((hasProposal) =>
+    [false, true].flatMap((hasFragments) =>
+      [false, true].map((editing) => ({ askConsent, hasProposal, hasFragments, editing })),
+    ),
+  ),
+);
+
+describe("dumpView", () => {
+  it("bez wyniku: pełne pole i fioletowy „Uporządkuj”", () => {
+    expect(dumpView(base)).toEqual({ primary: "sort", sortButton: "primary", textCollapsed: false });
+  });
+
+  it("karta zgody: „Uporządkuj” ukryty, główna akcja to zgoda (uwaga 1)", () => {
+    expect(dumpView({ ...base, askConsent: true })).toEqual({
+      primary: "consent",
+      sortButton: "hidden",
+      textCollapsed: false,
+    });
+  });
+
+  it("gotowa propozycja: pole zwinięte, główna akcja to „Biorę to” (uwaga 2)", () => {
+    expect(dumpView({ ...base, hasProposal: true })).toEqual({
+      primary: "accept",
+      sortButton: "hidden",
+      textCollapsed: true,
+    });
+  });
+
+  it("propozycja po „Popraw tekst”: pole wraca, „Uporządkuj ponownie” jako obrys", () => {
+    expect(dumpView({ ...base, hasProposal: true, editing: true })).toEqual({
+      primary: "accept",
+      sortButton: "secondary",
+      textCollapsed: false,
+    });
+  });
+
+  it("lista fragmentów działa tak samo jak propozycja", () => {
+    expect(dumpView({ ...base, hasFragments: true })).toEqual({
+      primary: "manual-save",
+      sortButton: "hidden",
+      textCollapsed: true,
+    });
+    expect(dumpView({ ...base, hasFragments: true, editing: true }).sortButton).toBe("secondary");
+  });
+
+  it("w każdym stanie dokładnie jedna główna akcja i tekst da się poprawić", () => {
+    // Strażnik: sprawdzamy naprawdę 16 różnych stanów, a nie pustą listę (lekcja nr 7).
+    expect(allStates).toHaveLength(16);
+    for (const state of allStates) {
+      const view = dumpView(state);
+      // Fioletowy „Uporządkuj” tylko wtedy, gdy to on jest główną akcją: nigdy dwa fioletowe naraz.
+      expect(view.sortButton === "primary").toBe(view.primary === "sort");
+      // Zwinięte pole zawsze ma „Popraw tekst”, więc tekst jest osiągalny; przy karcie zgody pole jest pełne.
+      if (state.askConsent) expect(view.textCollapsed).toBe(false);
+      if (view.textCollapsed) expect(state.editing).toBe(false);
+    }
+  });
+});
