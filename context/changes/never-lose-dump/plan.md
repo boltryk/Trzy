@@ -280,6 +280,6 @@ Zapis szkicu z opóźnieniem ~300 ms; zrzut ≤ 5000 znaków plus propozycja ≤
 #### Manual
 
 - [x] 3.3 Przegląd PR w porcjach zamknięty przed merge'em (lekcja nr 6) — 3 porcje 30.11, poprawki 598a853
-- [ ] 3.4 Autor na telefonie: szkic wraca po odświeżeniu, nawigacji i ponownym otwarciu przeglądarki; znika po „Wyczyść”, „Biorę to” i „Wyloguj”
+- [x] 3.4 Autor na telefonie: szkic wraca po odświeżeniu, nawigacji i ponownym otwarciu przeglądarki; znika po „Wyczyść”, „Biorę to” i „Wyloguj” — test autora 1.12, ok (wylogowanie ze strażnikiem)
 - [ ] 3.5 Autor na telefonie: po wycofaniu zgody ręczny wybór do 3 rzeczy zapisuje plan widoczny w `/dzisiaj`
 - [ ] 3.6 `wrangler tail trzy` w czasie testu nie pokazuje treści zrzutów
