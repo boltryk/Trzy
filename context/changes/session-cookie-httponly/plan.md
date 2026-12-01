@@ -146,8 +146,8 @@ Brak migracji bazy. Istniejące sesje dostaną nowe flagi przy najbliższym zapi
 - [x] 1.2 Linting przechodzi: `npm run lint` — e076c35
 - [x] 1.3 Sprawdzanie typów przechodzi: `npx astro check` — e076c35
 - [x] 1.4 Build przechodzi: `npm run build` — e076c35
-- [ ] 1.5 W PR job `smoke` jest zielony, w tym nowy krok „session cookie is HttpOnly and Secure”
-- [ ] 1.6 W PR job `ci` jest zielony
+- [x] 1.5 W PR job `smoke` jest zielony, w tym nowy krok „session cookie is HttpOnly and Secure” — 6e26269
+- [x] 1.6 W PR job `ci` jest zielony — 6e26269
 
 #### Manual
 
