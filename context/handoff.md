@@ -1,4 +1,4 @@
-# Handoff: stan projektu Trzy (2026-11-30, ok. 23:15)
+# Handoff: stan projektu Trzy (2026-12-01, ok. 8:30)
 
 Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/upbeat-knuth-aozkzg` (łatka linku zgody, archiwa `proposal-quality` i S-09; PR do `main` do otwarcia). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
@@ -29,7 +29,11 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 **S-03 `never-lose-dump` — na produkcji, czeka na test autora** (PR #33 zmergowany 30.11 po przeglądzie w 3 porcjach; pierwsze użycie `/10x-research` z lekcji m2l4). Szkic w `localStorage` (`trzy:draft:v1:<user_id>`, `src/lib/draft.ts`, bez zod, propozycja tylko z tego samego tekstu i dnia, zapis przy `pagehide` tylko po zmianach w tej karcie), czyszczony po „Biorę to”, „Wyloguj” i „Wyczyść szkic”; tryb bez AI: „Spróbuj ponownie” i „Wybierz sam do 3 rzeczy” (fragmenty tekstu, `src/lib/fragments.ts`, zapis przez `/api/plan`, bez migracji). Progress: 15/17; **otwarte 3.4–3.6** (test na telefonie: szkic po odświeżeniu, nawigacji, zamknięciu przeglądarki, „Wyczyść szkic”, wylogowanie ze strażnikiem; tryb ręczny po wycofaniu zgody; `wrangler tail`). Plan: `context/changes/never-lose-dump/plan.md`.
 
-**Następny krok (1.12):** testy 3.4–3.6 S-03 → archiwum S-03 i mapa → mały PR z ciasteczkiem sesji `httpOnly: true` (backlog, przegląd PR #33) → kolejny wycinek M-1 (S-08 musi czyścić `ai_consents` i szkice `clearAllDrafts`; S-02, S-04/S-05, S-06).
+**Uwagi Karoliny z testu na produkcji (1.12, 8:12, bez instrukcji):** (1) przy otwartej karcie zgody pod kartą jest drugi, aktywny „Uporządkuj” — powinien być wyłączony albo ukryty (`src/components/dump/DumpFlow.tsx:375`: `disabled` tylko przy `busy`, nie przy `askConsent`); (2) przy gotowej propozycji pole z tekstem i fioletowy „Uporządkuj” dominują, a właściwa akcja „Biorę to” jest daleko w dole (pole i przycisk zawsze widoczne, propozycja doklejana pod spodem, `:421`). Wspólna zasada: jedna główna akcja naraz (bez propozycji „Uporządkuj”, przy karcie zgody „Zgadzam się i porządkuj”, przy propozycji „Biorę to”), ale tekst musi dać się poprawić i uporządkować ponownie. Pytanie do autora (tryb nauki): jak pogodziłby „jedna główna akcja” z „mogę poprawić tekst”. Mały osobny PR w ramach S-03, przed archiwum.
+
+**Następny krok (1.12):** testy 3.4–3.6 S-03 (szkic: odświeżenie, nawigacja, zamknięcie przeglądarki, „Wyczyść szkic”, wylogowanie ze strażnikiem; tryb ręczny po wycofaniu zgody; `wrangler tail`) → PR z poprawkami UX Karoliny → archiwum S-03 i mapa → mały PR z ciasteczkiem sesji `httpOnly: true` (backlog) → kolejny wycinek M-1 (S-08 musi czyścić `ai_consents` i szkice `clearAllDrafts`; S-02, S-04/S-05, S-06). Do 6.12 zostało 5 dni.
+
+**Koszt sesji (1.12):** jedna długa sesja (28.11–30.11) zużywała dużo limitu na każdą turę, bo każda odpowiedź czyta cały kontekst (historia, skille kursu, logi CI, powiadomienia PR). Zasada: jedna sesja na wycinek lub dzień, start od tego handoffu; obserwowanie PR tylko gdy potrzebne.
 
 **Pozostałe decyzje i pomysły:** drugie „Tak, wchodzę” przy aktywnej sesji → `/` (do decyzji autora); backlog: wybór tonu (kandydat FR-019), B2 (wieczorny plan na jutro, przed S-05), uwaga przy US-120 (krok przy wydarzeniu: godzina wyjścia).
 
