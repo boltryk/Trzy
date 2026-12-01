@@ -206,11 +206,11 @@ Nowa migracja tylko dodaje funkcję; nic nie zmienia w istniejących tabelach. S
 
 #### Automated
 
-- [ ] 1.1 Migracja na lokalnym PostgreSQL 16 z atrapą `auth.users`: A usuwa siebie i znikają jego wiersze we wszystkich 4 tabelach, dane B zostają (strażnik: przed usunięciem A ma wiersze w każdej tabeli), anon nie może wywołać funkcji
-- [ ] 1.2 Testy przechodzą: `npm test`
-- [ ] 1.3 Linting przechodzi: `npm run lint`
-- [ ] 1.4 Sprawdzanie typów przechodzi: `npx astro check`
-- [ ] 1.5 Build przechodzi: `npm run build`
+- [x] 1.1 Migracja na lokalnym PostgreSQL 16 z atrapą `auth.users`: A usuwa siebie i znikają jego wiersze we wszystkich 4 tabelach, dane B zostają (strażnik: przed usunięciem A ma wiersze w każdej tabeli), anon nie może wywołać funkcji
+- [x] 1.2 Testy przechodzą: `npm test`
+- [x] 1.3 Linting przechodzi: `npm run lint`
+- [x] 1.4 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 1.5 Build przechodzi: `npm run build`
 
 ### Phase 2: Ekran i smoke
 
