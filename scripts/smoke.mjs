@@ -15,13 +15,16 @@ const jarB = new Map();
 let jar = jarA;
 let tokenHash = "";
 let tokenHashB = "";
+// Surowe nagłówki Set-Cookie ostatniej odpowiedzi: do sprawdzenia flag ciasteczka sesji po logowaniu.
+let lastSetCookies = [];
 
 function cookieHeader() {
   return [...jar.entries()].map(([k, v]) => `${k}=${v}`).join("; ");
 }
 
 function storeCookies(response) {
-  for (const raw of response.headers.getSetCookie()) {
+  lastSetCookies = response.headers.getSetCookie();
+  for (const raw of lastSetCookies) {
     const [pair, ...attrs] = raw.split(";");
     const [name, ...rest] = pair.split("=");
     const expired = attrs.some((a) => /max-age=0/i.test(a.trim()));
@@ -247,6 +250,22 @@ async function todayOfBShowsManualItem() {
   return { status: ok ? 200 : response.status, location: ok ? "" : `cards=${String(cards)}` };
 }
 
+// Ciasteczko sesji (przegląd PR S-03): po logowaniu każde ciasteczko sb-*-auth-token ma HttpOnly i Secure
+// (smoke działa na buildzie produkcyjnym). Strażnik (lekcja nr 7): najpierw ciasteczko sesji w ogóle jest.
+// Przy porażce zwracamy nazwę i brakujące flagi, nigdy wartość ciasteczka (to sekret sesji).
+function sessionCookieHasFlags() {
+  const session = lastSetCookies
+    .map((raw) => raw.split(";").map((part) => part.trim()))
+    .filter(([pair]) => /^sb-.+-auth-token(\.\d+)?=/.test(pair))
+    .filter((parts) => !parts.some((a) => /^max-age=0$/i.test(a)));
+  if (session.length === 0) return { status: 0, location: "no session cookie" };
+  for (const [pair, ...attrs] of session) {
+    const missing = ["HttpOnly", "Secure"].filter((flag) => !attrs.some((a) => a.toLowerCase() === flag.toLowerCase()));
+    if (missing.length > 0) return { status: 0, location: `${pair.split("=")[0]} missing ${missing.join(", ")}` };
+  }
+  return { status: 200, location: "" };
+}
+
 const steps = [
   ["home redirects anonymous user", () => request("/"), { status: 302, location: "/auth/signin" }],
   ["today redirects anonymous user", () => request("/dzisiaj"), { status: 302, location: "/auth/signin" }],
@@ -273,6 +292,8 @@ const steps = [
     () => request("/api/auth/confirm", { method: "POST", form: confirmForm() }),
     { status: 302, location: "/" },
   ],
+  // Zaraz po logowaniu: tylko ta odpowiedź na pewno zapisuje ciasteczko sesji.
+  ["session cookie is HttpOnly and Secure", sessionCookieHasFlags, { status: 200 }],
   ["home renders for signed-in user", () => request("/"), { status: 200 }],
   ["today renders for signed-in user", () => request("/dzisiaj"), { status: 200 }],
   // S-09: najpierw odmowa bez zgody; strażnikiem jest krok „proposal returns 3 items” po zgodzie (to samo żądanie → 200).
