@@ -1,6 +1,7 @@
 ---
 import ConsentSettings from "@/components/consent/ConsentSettings";
 import ConsentText from "@/components/consent/ConsentText";
+import DeleteAllData from "@/components/consent/DeleteAllData";
 import Topbar from "@/components/Topbar.astro";
 import Layout from "@/layouts/Layout.astro";
 import { hasCurrentConsent } from "@/lib/consent";
@@ -46,6 +47,12 @@ if (db && user) {
         ) : (
           <ConsentSettings client:load acceptedDay={acceptedDay} />
         )}
+        <section id="usun" aria-labelledby="usun-heading" class="flex flex-col gap-3 border-t border-white/10 pt-6">
+          <h2 id="usun-heading" class="text-xl font-semibold">
+            Usuń wszystkie dane
+          </h2>
+          <DeleteAllData client:load />
+        </section>
         <a
           href="/"
           class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-white/20 px-4 font-medium hover:bg-white/10"
