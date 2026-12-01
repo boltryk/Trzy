@@ -157,6 +157,6 @@ Brak migracji bazy. Istniejące sesje dostaną nowe flagi przy najbliższym zapi
 
 #### Manual
 
-- [ ] 2.1 Autor na telefonie: logowanie magic linkiem i wylogowanie działają po wdrożeniu
-- [ ] 2.2 Autor w DevTools na komputerze (Application → Cookies): ciasteczko `sb-*-auth-token` ma zaznaczone HttpOnly i Secure, SameSite = Lax
-- [ ] 2.3 `wrangler tail trzy` w czasie testu nie pokazuje wartości ciasteczek ani treści zrzutów
+- [x] 2.1 Autor na telefonie: logowanie magic linkiem i wylogowanie działają po wdrożeniu — test autora 1.12
+- [x] 2.2 Autor w DevTools na komputerze (Application → Cookies): ciasteczko `sb-*-auth-token` ma zaznaczone HttpOnly i Secure, SameSite = Lax — test autora 1.12
+- [x] 2.3 `wrangler tail trzy` w czasie testu nie pokazuje wartości ciasteczek ani treści zrzutów — test autora 1.12
