@@ -151,7 +151,7 @@ Brak migracji bazy. Istniejące sesje dostaną nowe flagi przy najbliższym zapi
 
 #### Manual
 
-- [ ] 1.7 Przegląd PR w porcjach zamknięty przed merge'em (lekcja nr 6)
+- [x] 1.7 Przegląd PR w porcjach zamknięty przed merge'em (lekcja nr 6) — 3 porcje 1.12, bez poprawek
 
 ### Phase 2: Produkcja
 
