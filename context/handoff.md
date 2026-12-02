@@ -1,6 +1,6 @@
-# Handoff: stan projektu Trzy (2026-12-01, ok. 21:30)
+# Handoff: stan projektu Trzy (2026-12-02, ok. 22:40)
 
-Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/upbeat-knuth-aozkzg` (archiwum ciasteczka sesji; PR do `main`). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
+Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/cool-shannon-qsoaoh` (archiwum S-08, lekcja nr 8; PR do `main`). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
 ## Termin
 
@@ -31,7 +31,11 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 **Ciasteczko sesji `session-cookie-httponly` — zrobione i zarchiwizowane** (PR #37; archiwum: `context/archive/2026-12-01-session-cookie-httponly/`). Pierwsza zmiana przez `/10x-new-plan` → `/10x-implement` → `/10x-archive` ze skillami m2l4 w sesji. `httpOnly: true`, `secure` w buildzie prod, `sameSite: lax`; krok smoke ze strażnikiem; test autora na telefonie i w DevTools ✅.
 
-**Następny krok (po 1.12):** kolejny wycinek M-1 (S-08 musi czyścić `ai_consents` i szkice `clearAllDrafts`; S-02, S-04/S-05, S-06) oraz przed pierwszym testerem: decyzja o `token_hash` w logach, F2, polityka prywatności. Do 6.12 zostało 5 dni.
+**S-08 `delete-all-data` — zrobione i zarchiwizowane** (PR #39; archiwum: `context/archive/2026-12-01-delete-all-data/`). Funkcja `delete_my_account()` (security definer, tylko `auth.uid()`, kaskada z `auth.users` na 4 tabele), `DELETE /api/account`, sekcja na `/zgoda` z linkiem z `/historia`, `clearAllDrafts`, smoke z użytkownikiem C. Przegląd planu (F1, F2), test na produkcji 2.12 ✅. **Merge był przed migracją i przed przeglądem** (migracja i przegląd po fakcie, bez szkód) → lekcja nr 8 „Zastosuj migrację na produkcji przed merge’em zależnego kodu”.
+
+**Stan FR (2.12, 22:30):** 9/15 koniecznych FR na produkcji (001–006, 009, 014, 015). Zostają S-04 (FR-010, FR-011), S-05 (FR-012), S-02 (FR-007, FR-008), S-06 (FR-013). Przed pierwszym testerem: `token_hash` w logach (widoczny w `wrangler tail` przy `/auth/confirm?token_hash=…`), F2, polityka prywatności.
+
+**Następny krok (3.12):** nowa sesja od tego handoffu → S-04 (odhaczanie i cofanie) przez `/10x-new-plan`, potem S-05. Do 6.12 zostały 4 dni; wymagania certyfikacji są spełnione.
 
 **Koszt sesji (1.12):** jedna długa sesja (28.11–30.11) zużywała dużo limitu na każdą turę, bo każda odpowiedź czyta cały kontekst (historia, skille kursu, logi CI, powiadomienia PR). Zasada: jedna sesja na wycinek lub dzień, start od tego handoffu; obserwowanie PR tylko gdy potrzebne.
 
