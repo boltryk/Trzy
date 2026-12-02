@@ -1,10 +1,10 @@
 ---
 change_id: delete-all-data
 title: Usunięcie wszystkich danych jednym przyciskiem
-status: implemented
+status: archived
 created: 2026-12-01
-updated: 2026-12-01
-archived_at: null
+updated: 2026-12-02
+archived_at: 2026-12-02T21:34:33Z
 ---
 
 ## Notes
