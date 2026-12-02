@@ -50,3 +50,10 @@
 - **Problem**: Test negatywny może zakończyć się sukcesem z niewłaściwego powodu (false positive). Błędny regex może zawsze zwracać zero kart, a odpowiedź HTTP 404 dla usuniętego zasobu jest nieodróżnialna od oczekiwanej odmowy dostępu wynikającej z RLS. W testach S-01 i S-07 konieczne było wielokrotne uzupełnianie asercji kontrolnych oraz zmiana kolejności operacji.
 - **Rule**: Każdą asercję negatywną poprzedź pozytywną asercją kontrolną, wykonaną w tym samym przebiegu testowym, przy użyciu tego samego mechanizmu obserwacji. Potwierdź, że dane istnieją, są wykrywalne i dostępne w uprawnionym kontekście. Weryfikuj dokładną oczekiwaną liczność, jeśli jest znana, zamiast sprawdzać wyłącznie niepustość zbioru. Operacje destrukcyjne wykonuj dopiero po zakończeniu wszystkich testów, które wymagają istnienia danego zasobu.
 - **Applies to**: plan, implement, impl-review
+
+## Zastosuj migrację na produkcji przed merge'em zależnego kodu
+
+- **Context**: Każdy PR zawierający migrację w `supabase/migrations/` oraz kod aplikacji zależny od wprowadzanych zmian w bazie danych, np. nowych tabel, kolumn, funkcji RPC, widoków lub polityk RLS.
+- **Problem**: Wdrożenie kodu przed zastosowaniem wymaganej migracji powoduje niespójność pomiędzy aplikacją a bazą danych. W PR #39 kod wdrożony na produkcji wywoływał funkcję, która nie istniała jeszcze w produkcyjnej bazie danych. Poprawne testy lokalne i zielony CI nie gwarantują zgodności ze stanem środowiska produkcyjnego.
+- **Rule**: Zawsze traktuj migrację bazy danych jako warunek wstępny wdrożenia zależnego od niej kodu. Jeżeli merge PR-a automatycznie uruchamia deployment produkcyjny, przed merge zastosuj zatwierdzoną migrację na produkcji oraz zweryfikuj jej poprawność. Nie uznawaj samej obecności pliku migracji w repozytorium za dowód jej wykonania. Zapewnij kompatybilność migracji z aktualnie działającą wersją aplikacji. Zmiany niekompatybilne wstecz realizuj etapowo, zgodnie ze wzorcem Expand–Contract.
+- **Applies to**: plan, plan-review, implement, impl-review
