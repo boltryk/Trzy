@@ -225,7 +225,7 @@ Nowa migracja tylko dodaje funkcję; nic nie zmienia w istniejących tabelach. S
 
 #### Manual
 
-- [ ] 2.7 Autor ogląda zrzuty ekranu: sekcja „Usuń wszystkie dane”, stan potwierdzenia, komunikat na logowaniu; brzmienie i brak czerwieni
+- [x] 2.7 Autor ogląda zrzuty ekranu: sekcja „Usuń wszystkie dane”, stan potwierdzenia, komunikat na logowaniu; brzmienie i brak czerwieni — zrzuty 1.12 i ekran na produkcji 2.12
 - [ ] 2.8 Przegląd PR w porcjach zamknięty przed merge'em (lekcja nr 6)
 
 ### Phase 3: Produkcja
@@ -233,6 +233,6 @@ Nowa migracja tylko dodaje funkcję; nic nie zmienia w istniejących tabelach. S
 #### Manual
 
 - [x] 3.1 Migracja `delete_my_account` zastosowana na produkcyjnym Supabase przed merge'em, a `select has_table_privilege('postgres', 'auth.users', 'DELETE');` w SQL Editor zwraca `true` — autor 2.12, po merge'u (lekcja nr 8); pg_proc: delete_my_account, security definer
-- [ ] 3.2 Autor na telefonie: testowe konto (inny e-mail) z jednym zrzutem i zgodą → „Usuń wszystkie dane” → logowanie z komunikatem → ponowne logowanie tym e-mailem pokazuje pustą historię i brak zgody
-- [ ] 3.3 Konto autora po teście nietknięte (strażnik: historia autora dalej ma zrzuty)
-- [ ] 3.4 `wrangler tail trzy` w czasie testu nie pokazuje treści zrzutów ani identyfikatorów
+- [x] 3.2 Autor na telefonie: testowe konto (inny e-mail) z jednym zrzutem i zgodą → „Usuń wszystkie dane” → logowanie z komunikatem → ponowne logowanie tym e-mailem pokazuje pustą historię i brak zgody — test autora 2.12 (adres z plusem)
+- [x] 3.3 Konto autora po teście nietknięte (strażnik: historia autora dalej ma zrzuty) — test autora 2.12
+- [x] 3.4 `wrangler tail trzy` w czasie testu nie pokazuje treści zrzutów ani identyfikatorów — test autora 2.12 (token_hash w adresie confirm: znane ryzyko sprzed testera)
