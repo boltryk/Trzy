@@ -226,7 +226,7 @@ Nowa migracja tylko dodaje funkcję; nic nie zmienia w istniejących tabelach. S
 #### Manual
 
 - [x] 2.7 Autor ogląda zrzuty ekranu: sekcja „Usuń wszystkie dane”, stan potwierdzenia, komunikat na logowaniu; brzmienie i brak czerwieni — zrzuty 1.12 i ekran na produkcji 2.12
-- [ ] 2.8 Przegląd PR w porcjach zamknięty przed merge'em (lekcja nr 6)
+- [x] 2.8 Przegląd PR w porcjach zamknięty przed merge'em (lekcja nr 6) — po fakcie 2.12 (merge przed przeglądem), 3 porcje, bez poprawek
 
 ### Phase 3: Produkcja
 
