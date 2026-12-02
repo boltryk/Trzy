@@ -47,6 +47,8 @@ Kolejność „dane → API → UI → test przepływu”, jak przy S-07. Logika
 ## Critical Implementation Details
 
 - **State sequencing (cofanie):** pasek zapamiętuje `{ itemId, previousStatus }` **przed** wysłaniem żądania. „Cofnij” wysyła `previousStatus` dla tego `itemId`, a nie „przeciwieństwo bieżącego”. Dzięki temu cofnięcie odznaczenia przywraca `done`. Nowa akcja nadpisuje zapamiętaną. Gdy cofnięcie się nie uda, stan na ekranie wraca, a pasek pokazuje komunikat błędu.
+- **Żądania w locie (F3 z przeglądu planu):** pole danej pozycji (i „Cofnij”, gdy dotyczy tej pozycji) jest nieaktywne, dopóki jej żądanie nie wróci (`pending` per `itemId`). Bez tego dwa szybkie kliknięcia z odpowiedziami w odwrotnej kolejności zostawiają ekran `done` przy `active` w bazie.
+- **Smoke a wyspa (F1 z przeglądu planu):** Astro serializuje propsy wyspy do atrybutu `<astro-island props="…">`, więc tytuły występują w HTML więcej niż raz. Krok `todayShowsLatestPlan` (`scripts/smoke.mjs:109-120`) sprawdza „każdy tytuł dokładnie raz” w całym HTML i padnie. Nazwa dostępna pola: `aria-labelledby` na element z tytułem (nie `aria-label` z tytułem).
 - **Bezpieczeństwo:** filtr `in('status', ['active','done'])` w zapytaniu `UPDATE` (a nie tylko w zod) gwarantuje, że ręczne żądanie nie przywróci pozycji `dismissed` ani `archived`. Zod ogranicza wartość docelową, filtr ogranicza stan źródłowy.
 - **Prywatność (reguła 6):** logujemy tylko kod błędu bazy, bez tytułów i id pozycji.
 
@@ -123,7 +125,7 @@ Interaktywna lista na `/dzisiaj`: przełącznik, pasek „Cofnij”, delikatna a
 **Contract**:
 
 - Props: `{ items: TodayItem[]; dueItems: TodayItem[] }`.
-- Karta: `<li data-testid="today-item" | "due-item" data-item-id={id} data-status={status}>`. Pole to natywny `<input type="checkbox">` z etykietą tytułu (min. 44 px celu dotyku); nazwa dostępna: „Zrobione: {tytuł}”.
+- Karta: `<li data-testid="today-item" | "due-item" data-item-id={id} data-status={status}>`. Pole to natywny `<input type="checkbox">` (min. 44 px celu dotyku) z nazwą dostępną z tytułu przez `aria-labelledby` (tytuł w HTML karty tylko raz). Pole pozycji z żądaniem w locie jest nieaktywne.
 - Zrobiona: `line-through` i przygaszony tekst. Przejście przez `transition` z wariantem `motion-reduce:transition-none` i `motion-reduce:animate-none`, bez konfetti i bez dźwięku.
 - Pasek: `role="status" aria-live="polite"`. Tekst „Zrobione” po odhaczeniu, „Odznaczone” po odznaczeniu. Przycisk „Cofnij” (sekwencja z Critical Implementation Details). Komunikat błędu: „Nie udało się zapisać. Spróbuj jeszcze raz.”, w kolorach `text-blue-100`, bez czerwieni.
 - Fetch: `PATCH /api/items/{id}` z `Content-Type: application/json`, wzorzec `sendJson` (`DumpHistory.tsx:26-41`).
@@ -135,6 +137,14 @@ Interaktywna lista na `/dzisiaj`: przełącznik, pasek „Cofnij”, delikatna a
 **Intent**: Strona zostawia odczyt, stan „brak planu” i błąd wczytania w Astro, a listy oddaje wyspie `<TodayList client:load …/>`.
 
 **Contract**: Stany „Nie udało się wczytać planu” i „Na dziś nie masz jeszcze planu” bez zmian. Gdy plan jest pusty, ale są terminy, sekcja terminów dalej się renderuje, jak dziś.
+
+#### 3. Istniejący krok smoke
+
+**File**: `scripts/smoke.mjs`
+
+**Intent**: `todayShowsLatestPlan` liczy tytuły tylko wewnątrz kart `<li data-testid="today-item">…</li>`, a nie w całym HTML (atrybut `props` wyspy powtarza tytuły). Sens kroku zostaje: dokładnie 3 karty i każdy tytuł z ostatniego planu w kartach dokładnie raz, ze strażnikiem niepustej listy tytułów.
+
+**Contract**: Pomocnik wycinający treść kart `today-item` z HTML; `todayOfBHasNothingOfA`, `nothingLeftAfterDelete`, `todayOfBShowsManualItem` bez zmian (sprawdzone w przeglądzie: odporne na wyspę).
 
 ### Success Criteria:
 
@@ -151,7 +161,7 @@ Interaktywna lista na `/dzisiaj`: przełącznik, pasek „Cofnij”, delikatna a
 - Systemowe „ogranicz ruch” włączone → zmiana bez animacji
 - Tryb samolotowy przy odhaczeniu → pole wraca, łagodny komunikat, brak czerwieni
 
-**Implementation Note**: Po fazie pauza na potwierdzenie autora przed fazą 3.
+**Implementation Note**: Po fazie pauza na potwierdzenie autora przed fazą 3. Kryteria ręczne 2.3–2.7 da się sprawdzić dopiero na produkcji po merge'u (brak lokalnego Supabase u autora i w sesji, F4 z przeglądu planu), razem z 3.3. Przed merge'em bramką są CI (smoke) i przegląd PR w porcjach; agent może dodatkowo pokazać zrzut ekranu wyspy z danymi testowymi.
 
 ---
 
@@ -169,15 +179,22 @@ Test przepływu z perspektywy użytkownika i domknięcie dokumentów.
 
 **Intent**: Sprawdza odhaczenie i cofnięcie przez HTTP oraz izolację B, z pozytywnym strażnikiem (lekcja nr 7), przed krokami destrukcyjnymi (usuwanie zrzutu, konto C).
 
-**Contract**: Nowe kroki w tablicy `steps`, po „today shows 3 items”:
+**Contract**: Nowe kroki w tablicy `steps` w dwóch miejscach (F2 z przeglądu planu: B loguje się dopiero po „today shows 3 items”, więc wcześniej dostałby 401, nie 404):
 
-- A: id pierwszej karty `today-item` z HTML `/dzisiaj` (`data-item-id`).
+Zaraz po „today shows 3 items, not 6 after two plans”:
+
+- A: id pierwszej karty `today-item` z HTML `/dzisiaj` (`data-item-id`), zapamiętane dla kolejnych kroków.
 - A: `PATCH {status:"done"}` → 200.
 - `/dzisiaj` ma dalej dokładnie 3 karty, w tym tę z `data-status="done"`.
-- B: `PATCH` tego samego id → 404.
+- A: `PATCH {status:"dismissed"}` → 400.
+
+Obok „user B cannot delete dump of A” (B zalogowany, zrzuty A jeszcze istnieją):
+
+- B: `PATCH {status:"active"}` na id pozycji A → 404.
 - A: `/dzisiaj` dalej pokazuje tę kartę jako `done`. To strażnik: odmowa B niczego nie zmieniła.
 - A: `PATCH {status:"active"}` → 200, a karta ma `data-status="active"`.
-- A: `PATCH {status:"dismissed"}` → 400.
+
+Wszystkie kroki przed „user A deletes newest dump”.
 
 #### 2. Dokumenty
 
