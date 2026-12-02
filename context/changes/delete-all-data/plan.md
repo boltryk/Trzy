@@ -220,8 +220,8 @@ Nowa migracja tylko dodaje funkcję; nic nie zmienia w istniejących tabelach. S
 - [x] 2.2 Linting przechodzi: `npm run lint` — 3628968
 - [x] 2.3 Sprawdzanie typów przechodzi: `npx astro check` — 3628968
 - [x] 2.4 Build przechodzi: `npm run build` — 3628968
-- [ ] 2.5 W PR job `smoke` jest zielony, w tym kroki użytkownika C i anonimowy 401
-- [ ] 2.6 W PR job `ci` jest zielony
+- [x] 2.5 W PR job `smoke` jest zielony, w tym kroki użytkownika C i anonimowy 401 — ab6f1f4
+- [x] 2.6 W PR job `ci` jest zielony — ab6f1f4
 
 #### Manual
 
@@ -232,7 +232,7 @@ Nowa migracja tylko dodaje funkcję; nic nie zmienia w istniejących tabelach. S
 
 #### Manual
 
-- [ ] 3.1 Migracja `delete_my_account` zastosowana na produkcyjnym Supabase przed merge'em, a `select has_table_privilege('postgres', 'auth.users', 'DELETE');` w SQL Editor zwraca `true`
+- [x] 3.1 Migracja `delete_my_account` zastosowana na produkcyjnym Supabase przed merge'em, a `select has_table_privilege('postgres', 'auth.users', 'DELETE');` w SQL Editor zwraca `true` — autor 2.12, po merge'u (lekcja nr 8); pg_proc: delete_my_account, security definer
 - [ ] 3.2 Autor na telefonie: testowe konto (inny e-mail) z jednym zrzutem i zgodą → „Usuń wszystkie dane” → logowanie z komunikatem → ponowne logowanie tym e-mailem pokazuje pustą historię i brak zgody
 - [ ] 3.3 Konto autora po teście nietknięte (strażnik: historia autora dalej ma zrzuty)
 - [ ] 3.4 `wrangler tail trzy` w czasie testu nie pokazuje treści zrzutów ani identyfikatorów
