@@ -103,7 +103,7 @@ Wartości Calm Focus trafiają do tokenów, ciemny motyw włącza się na stałe
 - Autor akceptuje zrzuty stron publicznych (ciemny motyw Calm Focus zamiast kosmosu)
 - Po merge'u na telefonie: `/`, `/historia`, `/zgoda` mają płaskie tło i czytelny tekst; pola tekstowe i pola wyboru w ciemnym schemacie
 
-**Implementation Note**: Po fazie 1 zatrzymaj się na akceptację zrzutów przez autora.
+**Implementation Note**: Po fazie 1 zatrzymaj się na akceptację zrzutów przez autora (1.5). Krok 1.6 wymaga produkcji: wykonujemy go po merge'u PR, po fazie 4 — nie blokuje przejścia do fazy 2.
 
 ---
 
@@ -129,7 +129,7 @@ Strona, wyspa i pasek nawigacji przechodzą z literałów na role i wspólny prz
 
 **Intent**: Karta, chip terminu, pasek i „Cofnij” na rolach; zrobiona pozycja czytelna bez przygaszenia; termin z ikoną.
 
-**Contract**: karta `border-border bg-card text-card-foreground`; pole wyboru `accent-success` (natywne, w etykiecie 44 px); zrobione: tytuł i `next_action` przekreślone (`line-through`, dekoracja `muted-foreground`), **bez `opacity-*` na tekście**, `next_action` w `text-muted-foreground`; chip terminu: `bg-muted text-muted-foreground` + ikona `CalendarDays` (lucide, `aria-hidden`) + istniejące „Termin: …”; pasek `border-border bg-popover/95 text-popover-foreground`; „Cofnij” = `Button` wariant `outline`. Bez zmian: `data-testid`, `data-item-id`, `data-status`, `aria-labelledby`, `role="status"`, logika `today-undo.ts`.
+**Contract**: karta `border-border bg-card text-card-foreground`; pole wyboru `accent-success` (natywne, w etykiecie 44 px); zrobione: tytuł i `next_action` przekreślone (`line-through`, dekoracja `muted-foreground`), **bez `opacity-*` na tekście**, `next_action` w `text-muted-foreground`; chip terminu: `bg-muted text-muted-foreground` + ikona `CalendarDays` (lucide, `aria-hidden`) + istniejące „Termin: …”; pasek `border-border bg-popover/95 text-popover-foreground`; „Cofnij” = `Button` wariant `outline`. Bez zmian: `data-testid`, `data-item-id`, `data-status`, `aria-labelledby`, `role="status"`, logika `today-undo.ts`. Ograniczenia smoke (`scripts/smoke.mjs:111, 120, 328-331`): karta zostaje elementem `<li>` z `data-testid`/`data-item-id`/`data-status` w znaczniku otwierającym i bez zagnieżdżonego `<li>`; tytuł pozycji występuje w treści karty dokładnie raz (ikony z `aria-hidden` i bez tekstu, bez ukrytych powtórzeń tytułu); „Odśwież” stoi poza kartami.
 
 #### 3. Pasek nawigacji
 
@@ -137,7 +137,7 @@ Strona, wyspa i pasek nawigacji przechodzą z literałów na role i wspólny prz
 
 **Intent**: Linki na rolach, oznaczenie bieżącej strony i nazwa nawigacji.
 
-**Contract**: `<nav aria-label="Główna nawigacja">`; hover `hover:bg-accent hover:text-accent-foreground`; bieżąca strona wyliczona z `Astro.url.pathname` → `aria-current="page"` + `text-primary` i podkreślenie (`underline decoration-2 underline-offset-8`), czyli sygnał nie tylko kolorem; fokus `focus-visible:outline-2 focus-visible:outline-ring` (pełny kolor). „Wyloguj” bez zmian w działaniu.
+**Contract**: `<nav aria-label="Główna nawigacja">`; hover `hover:bg-accent hover:text-accent-foreground`; bieżąca strona wyliczona z `Astro.url.pathname` po obcięciu końcowego „/” (`trailingSlash` nieustawione, więc `/dzisiaj/` też serwuje stronę); „/” pasuje tylko dokładnie, pozostałe linki gdy `href === path`; `/zgoda` nie ma linku, więc żaden nie jest bieżący → `aria-current="page"` + `text-primary` i podkreślenie (`underline decoration-2 underline-offset-8`), czyli sygnał nie tylko kolorem; fokus `focus-visible:outline-2 focus-visible:outline-ring` (pełny kolor). „Wyloguj” bez zmian w działaniu.
 
 ### Success Criteria:
 
@@ -153,7 +153,7 @@ Strona, wyspa i pasek nawigacji przechodzą z literałów na role i wspólny prz
 - Autor ocenia zrzuty „po” obok prototypu
 - Po merge'u na telefonie: odhaczenie i „Cofnij” działają jak w S-04, „Dzisiaj” w pasku jest oznaczone
 
-**Implementation Note**: Po fazie 2 zatrzymaj się na ocenę zrzutów przez autora.
+**Implementation Note**: Po fazie 2 zatrzymaj się na ocenę zrzutów przez autora (2.5). Krok 2.6 wymaga produkcji: wykonujemy go po merge'u PR, po fazie 4 — nie blokuje przejścia do fazy 3.
 
 ---
 
@@ -171,7 +171,7 @@ Każda kontrolka widoku ma komplet stanów z macierzy `/10x-ui`, a strona dewelo
 
 **Intent**: Fokus widoczny na polu wyboru, czytelny stan „w trakcie”, błąd zapisu odróżnialny bez koloru, błąd wczytania z akcją.
 
-**Contract**: pole wyboru: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`; pozycja w trakcie (`pending`): `aria-busy="true"` na karcie i delikatny sygnał wizualny bez przygaszania tekstu (np. obrys `border-input`), animacja wyłączona przy `motion-reduce`; błąd zapisu (`message === SAVE_ERROR`): ikona `AlertCircle` (lucide, `text-warning`, `aria-hidden`) przed tekstem w `text-foreground`, ten sam `role="status"`; błąd wczytania w `dzisiaj.astro`: tekst + link „Odśwież” z `buttonVariants({ variant: "outline" })` do `/dzisiaj`. Bez czerwieni (reguła 2).
+**Contract**: pole wyboru: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`; pozycja w trakcie (`pending`): `aria-busy="true"` na karcie i delikatny sygnał wizualny bez przygaszania tekstu (np. obrys `border-input`), animacja wyłączona przy `motion-reduce`; błąd zapisu (`message === SAVE_ERROR`): ikona `CircleAlert` (lucide, `text-warning`, `aria-hidden`) przed tekstem w `text-foreground`, ten sam `role="status"`; błąd wczytania w `dzisiaj.astro`: tekst + link „Odśwież” z `buttonVariants({ variant: "outline" })` do `/dzisiaj`. Bez czerwieni (reguła 2).
 
 #### 2. Kitchen-sink
 
@@ -179,23 +179,33 @@ Każda kontrolka widoku ma komplet stanów z macierzy `/10x-ui`, a strona dewelo
 
 **Intent**: Jedna strona z macierzą 7 stanów widoku w obu motywach, tylko w trybie deweloperskim, bez Supabase.
 
-**Contract**: na początku frontmattera `if (import.meta.env.PROD) return new Response(null, { status: 404 });`; dwie kolumny (`<div class="dark">` i `<div>` jasny na `bg-background`) renderujące `TodayList` z atrapą danych i statycznie stany: default, hover (opis, sprawdzane myszą), focus-visible (instrukcja „przejdź klawiszem Tab”), disabled/pending, error (pasek z błędem), empty (stan pusty strony), loading (N/A z powodem: SSR wyspy, brak ładowania danych po stronie klienta). Atrapa danych bez danych użytkownika.
+**Contract**: na początku frontmattera `if (import.meta.env.PROD) return new Response(null, { status: 404 });`; dwie kolumny (`<div class="dark">` i `<div>` jasny na `bg-background`) renderujące `TodayList` z atrapą danych i statycznie stany: default, hover (opis, sprawdzane myszą), focus-visible (instrukcja „przejdź klawiszem Tab”), disabled/pending, error (pasek z błędem), empty (stan pusty strony), loading (N/A z powodem: SSR wyspy, brak ładowania danych po stronie klienta). Atrapa danych bez danych użytkownika. Komentarz na górze strony: zwrot `Response` 404 z frontmattera to pierwszy taki wzorzec w `src/pages` (działa przy `output: "server"`, `astro.config.mjs:11`) i chroni stronę deweloperską na produkcji; kliknięcie pola wyboru woła prawdziwe `PATCH /api/items` (401 bez sesji, 404 dla atrapy), więc pokazany błąd zapisu jest zamierzonym stanem „error”.
+
+#### 3. Smoke
+
+**File**: `scripts/smoke.mjs`
+
+**Intent**: Automatycznie potwierdzić, że strona deweloperska nie wycieka na build produkcyjny.
+
+**Contract**: nowy krok `["dev states page is hidden in production", () => request("/dev/dzisiaj-stany"), { status: 404 }]` w tablicy kroków zaraz po istniejącym kroku `"signin page renders"` (200, `smoke.mjs:374`), który jest strażnikiem.
 
 ### Success Criteria:
 
 #### Automated Verification:
 
-- `npm run build` przechodzi, a w buildzie produkcyjnym `GET /dev/dzisiaj-stany` zwraca 404 (sprawdzenie na `npm run preview` albo w smoke — wybór przy implementacji, z uzasadnieniem)
+- W buildzie produkcyjnym `GET /dev/dzisiaj-stany` zwraca 404: krok w `scripts/smoke.mjs` (job smoke działa na `npm run preview` po `npm run build`, `ci.yml:50-55`) ustawiony zaraz po istniejącym kroku z odpowiedzią 200, który jest jego strażnikiem w tym samym przebiegu (lekcja nr 7)
 - Skan literałów na nowej stronie zwraca 0
 - Raport kontrastu rzeczywistych kombinacji (hover `bg-accent`, fokus `ring` na `card` i `background`, `text-warning` na `popover`, pole wyboru `input` na `card`) bez FAIL w obu motywach
 - `npm run lint`, `npx astro check`, `npm test` przechodzą
 
 #### Manual Verification:
 
+- W `npm run dev` `/dev/dzisiaj-stany` zwraca 200 i pokazuje macierz (pozytywna strona tego samego mechanizmu)
+- Po wdrożeniu: `curl -s -o /dev/null -w '%{http_code}' https://trzy.lukasz-boltryk.workers.dev/dev/dzisiaj-stany` → 404 (lekcja nr 4)
 - Autor otwiera `/dev/dzisiaj-stany` lokalnie (`npm run dev`) i przechodzi klawiaturą (Tab) po kontrolkach w obu motywach
 - Zrzuty kitchen-sink (komputer + telefon) w `screens/` zaakceptowane
 
-**Implementation Note**: Po fazie 3 zatrzymaj się na przejście klawiaturą przez autora.
+**Implementation Note**: Po fazie 3 zatrzymaj się na przejście klawiaturą przez autora (3.5–3.7). Krok 3.8 wymaga produkcji: wykonujemy go po merge'u PR, po fazie 4.
 
 ---
 
@@ -316,7 +326,7 @@ Brak danych i migracji bazy. Wycofanie: revert commitów faz (wygląd wraca do k
 
 #### Automated
 
-- [ ] 3.1 W buildzie produkcyjnym `GET /dev/dzisiaj-stany` zwraca 404
+- [ ] 3.1 Smoke: w buildzie produkcyjnym `GET /dev/dzisiaj-stany` zwraca 404, po kroku-strażniku z 200
 - [ ] 3.2 Skan literałów na stronie kitchen-sink zwraca 0
 - [ ] 3.3 Raport kontrastu rzeczywistych kombinacji (hover, fokus, ostrzeżenie, pole wyboru) bez FAIL w obu motywach
 - [ ] 3.4 `npm run lint`, `npx astro check`, `npm test` przechodzą
@@ -325,6 +335,8 @@ Brak danych i migracji bazy. Wycofanie: revert commitów faz (wygląd wraca do k
 
 - [ ] 3.5 Autor przechodzi klawiaturą po `/dev/dzisiaj-stany` w obu motywach
 - [ ] 3.6 Zrzuty kitchen-sink (komputer + telefon) zaakceptowane
+- [ ] 3.7 W `npm run dev` `/dev/dzisiaj-stany` zwraca 200 i pokazuje macierz
+- [ ] 3.8 Po wdrożeniu `curl` na produkcyjne `/dev/dzisiaj-stany` → 404
 
 ### Phase 4: Zabezpieczenie
 
