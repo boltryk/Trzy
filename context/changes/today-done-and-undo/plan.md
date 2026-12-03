@@ -260,13 +260,13 @@ Brak migracji. Lekcja nr 8 nie ma zastosowania; gdyby podczas implementacji okaz
 
 #### Automated
 
-- [ ] 1.1 Testy items.test.ts przechodzą
-- [ ] 1.2 Testy today-plan.test.ts przechodzą
-- [ ] 1.3 npm test, lint, astro check i build przechodzą
+- [x] 1.1 Testy items.test.ts przechodzą
+- [x] 1.2 Testy today-plan.test.ts przechodzą
+- [x] 1.3 npm test, lint, astro check i build przechodzą
 
 #### Manual
 
-- [ ] 1.4 Przegląd diffu: brak logów z treścią, filtr statusu w magazynie
+- [x] 1.4 Przegląd diffu: brak logów z treścią, filtr statusu w magazynie
 
 ### Phase 2: Wyspa na /dzisiaj
 
