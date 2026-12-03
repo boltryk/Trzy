@@ -42,7 +42,7 @@ Przenosimy widok `/dzisiaj` na kontrakt systemu projektowego: semantyczne tokeny
 
 ## Implementation Approach
 
-Kolejność z `/10x-ui`: wartości tokenów → jeden widok → stany → zabezpieczenie (faza „środowisko/biblioteka” odpada: Tailwind v4 i shadcn są). Faza 1 zmienia globalnie wygląd (tło, motyw, fokus, rozmiar przycisku), więc jej bramką są zrzuty stron publicznych i test ręczny stron za logowaniem. Faza 2 jest refaktorem widoku na role, którego wynik porównujemy z prototypem z `screens/compare-*.png`. Faza 3 dokłada stany i stronę z macierzą, faza 4 zamyka zmianę kontrolą w CI i regułą. Każda faza to jeden commit na gałęzi roboczej.
+Kolejność z `/10x-ui`: wartości tokenów → jeden widok → stany → zabezpieczenie (faza „środowisko/biblioteka” odpada: Tailwind v4 i shadcn są). Faza 1 zmienia globalnie wygląd (tło, motyw, fokus, rozmiar przycisku), więc jej bramką są zrzuty stron publicznych i test ręczny stron za logowaniem. Faza 2 jest refaktorem widoku na role, którego wynik porównujemy z prototypem z `screens/compare-*.png`. Faza 3 dokłada stany i stronę z macierzą, faza 4 zamyka zmianę kontrolą w CI i regułą. Każda faza to jeden commit na gałęzi roboczej. **Dwa PR-y** (decyzja autora 3.12, żeby zobaczyć efekt na telefonie wcześniej): PR A = fazy 1–2 (przegląd w porcjach, merge autora w piątek koło południa), PR B = fazy 3–4. Między merge'ami produkcja działa bez `lint:ui` i bez stanów z fazy 3 — świadomie zaakceptowane.
 
 ## Critical Implementation Details
 
@@ -103,7 +103,7 @@ Wartości Calm Focus trafiają do tokenów, ciemny motyw włącza się na stałe
 - Autor akceptuje zrzuty stron publicznych (ciemny motyw Calm Focus zamiast kosmosu)
 - Po merge'u na telefonie: `/`, `/historia`, `/zgoda` mają płaskie tło i czytelny tekst; pola tekstowe i pola wyboru w ciemnym schemacie
 
-**Implementation Note**: Po fazie 1 zatrzymaj się na akceptację zrzutów przez autora (1.5). Krok 1.6 wymaga produkcji: wykonujemy go po merge'u PR, po fazie 4 — nie blokuje przejścia do fazy 2.
+**Implementation Note**: Po fazie 1 zatrzymaj się na akceptację zrzutów przez autora (1.5). Krok 1.6 wymaga produkcji: wykonujemy go po merge'u PR A (po fazie 2) — nie blokuje przejścia do fazy 2.
 
 ---
 
@@ -153,7 +153,7 @@ Strona, wyspa i pasek nawigacji przechodzą z literałów na role i wspólny prz
 - Autor ocenia zrzuty „po” obok prototypu
 - Po merge'u na telefonie: odhaczenie i „Cofnij” działają jak w S-04, „Dzisiaj” w pasku jest oznaczone
 
-**Implementation Note**: Po fazie 2 zatrzymaj się na ocenę zrzutów przez autora (2.5). Krok 2.6 wymaga produkcji: wykonujemy go po merge'u PR, po fazie 4 — nie blokuje przejścia do fazy 3.
+**Implementation Note**: Po fazie 2 zatrzymaj się na ocenę zrzutów przez autora (2.5). Po fazie 2: PR A z opisem, przegląd w porcjach, merge robi autor; potem kroki 1.6 i 2.6 na telefonie. Faza 3 startuje na nowej gałęzi od `main` po merge'u PR A.
 
 ---
 
@@ -205,7 +205,7 @@ Każda kontrolka widoku ma komplet stanów z macierzy `/10x-ui`, a strona dewelo
 - Autor otwiera `/dev/dzisiaj-stany` lokalnie (`npm run dev`) i przechodzi klawiaturą (Tab) po kontrolkach w obu motywach
 - Zrzuty kitchen-sink (komputer + telefon) w `screens/` zaakceptowane
 
-**Implementation Note**: Po fazie 3 zatrzymaj się na przejście klawiaturą przez autora (3.5–3.7). Krok 3.8 wymaga produkcji: wykonujemy go po merge'u PR, po fazie 4.
+**Implementation Note**: Po fazie 3 zatrzymaj się na przejście klawiaturą przez autora (3.5–3.7). Krok 3.8 wymaga produkcji: wykonujemy go po merge'u PR B (po fazie 4).
 
 ---
 
@@ -253,7 +253,7 @@ Kolejny agent nie może po cichu wrócić do literałów w oczyszczonych plikach
 
 - Autor czyta blok UI w `AGENTS.md` i potwierdza, że jest zrozumiały dla następnego agenta (np. przy karcie S-05)
 
-**Implementation Note**: Po fazie 4: PR z opisem, przegląd w porcjach przed merge'em (merge robi autor), po merge'u test na telefonie i aktualizacja mapy projektu.
+**Implementation Note**: Po fazie 4: PR B z opisem, przegląd w porcjach przed merge'em (merge robi autor), po merge'u test na telefonie i aktualizacja mapy projektu.
 
 ---
 
