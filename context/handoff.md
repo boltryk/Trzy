@@ -1,6 +1,6 @@
 # Handoff: stan projektu Trzy (2026-12-02, ok. 22:40)
 
-Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/cool-shannon-qsoaoh` (archiwum S-08, lekcja nr 8; PR do `main`). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
+Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/gracious-dirac-wui0wz` (S-04; PR do `main`). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
 ## Termin
 
@@ -33,9 +33,11 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 **S-08 `delete-all-data` — zrobione i zarchiwizowane** (PR #39; archiwum: `context/archive/2026-12-01-delete-all-data/`). Funkcja `delete_my_account()` (security definer, tylko `auth.uid()`, kaskada z `auth.users` na 4 tabele), `DELETE /api/account`, sekcja na `/zgoda` z linkiem z `/historia`, `clearAllDrafts`, smoke z użytkownikiem C. Przegląd planu (F1, F2), test na produkcji 2.12 ✅. **Merge był przed migracją i przed przeglądem** (migracja i przegląd po fakcie, bez szkód) → lekcja nr 8 „Zastosuj migrację na produkcji przed merge’em zależnego kodu”.
 
-**Stan FR (2.12, 22:30):** 9/15 koniecznych FR na produkcji (001–006, 009, 014, 015). Zostają S-04 (FR-010, FR-011), S-05 (FR-012), S-02 (FR-007, FR-008), S-06 (FR-013). Przed pierwszym testerem: `token_hash` w logach (widoczny w `wrangler tail` przy `/auth/confirm?token_hash=…`), F2, polityka prywatności.
+**S-04 `today-done-and-undo` — zaimplementowane, PR otwarty** (gałąź `claude/gracious-dirac-wui0wz`; plan: `context/changes/today-done-and-undo/`). Odhaczanie przez istniejące `items.status` (`active` ↔ `done`), bez migracji i bez `done_at` (decyzja autora; `done_at` do rozstrzygnięcia w S-05). `PATCH /api/items/[id]` (zod + filtr `status IN (active, done)` w `UPDATE`), wyspa `TodayList.tsx` z paskiem „Zrobione · Cofnij”, delikatną animacją (wyłączoną przy „ogranicz ruch”) i blokadą pozycji w locie. Zrobione z planu zostają przekreślone i liczą się do limitu 3; zrobione terminy z „Później” znikają po przeładowaniu. Przegląd planu: 4 ustalenia (F1 smoke liczy tytuły w kartach, F2 krok B po zalogowaniu B, F3 wyścig kliknięć, F4 testy ręczne po merge'u). Luka: filtr statusu w magazynie bez testu jednostkowego (jak `dumps-store`), kliknięcia bez e2e (Playwright). Testy na telefonie 2.3–2.7 i 3.3 po merge'u.
 
-**Następny krok (3.12):** nowa sesja od tego handoffu → S-04 (odhaczanie i cofanie) przez `/10x-new-plan`, potem S-05. Do 6.12 zostały 4 dni; wymagania certyfikacji są spełnione.
+**Stan FR (3.12):** 9/15 koniecznych FR na produkcji (001–006, 009, 014, 015); po merge'u S-04 11/15 (+010, 011). Zostają S-05 (FR-012), S-02 (FR-007, FR-008), S-06 (FR-013). Przed pierwszym testerem: `token_hash` w logach (widoczny w `wrangler tail` przy `/auth/confirm?token_hash=…`), F2, polityka prywatności.
+
+**Następny krok (3.12):** przegląd PR S-04 w porcjach → wynik CI (smoke) → merge przez autora (bez migracji) → test na telefonie → `/10x-archive`. Potem S-05 (nowy dzień o 4:00, decyzja o `done_at` i F2). Do 6.12 zostały 3 dni; wymagania certyfikacji są spełnione.
 
 **Koszt sesji (1.12):** jedna długa sesja (28.11–30.11) zużywała dużo limitu na każdą turę, bo każda odpowiedź czyta cały kontekst (historia, skille kursu, logi CI, powiadomienia PR). Zasada: jedna sesja na wycinek lub dzień, start od tego handoffu; obserwowanie PR tylko gdy potrzebne.
 
