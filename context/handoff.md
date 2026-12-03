@@ -1,10 +1,10 @@
-# Handoff: stan projektu Trzy (2026-12-02, ok. 22:40)
+# Handoff: stan projektu Trzy (2026-12-03, ok. 22:30)
 
-Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/gracious-dirac-wui0wz` (S-04; PR do `main`). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
+Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/intelligent-albattani-pg0s6r` (planowanie m2l5 i S-05; bez PR, tylko dokumenty w `context/changes/`). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
 ## Termin
 
-Certyfikacja 6.12.2026 (decyzja D13), zostało 6 dni (stan na 30.11, ok. 21:00). Wymagania obowiązkowe: kontrola dostępu, CRUD sensowny dla domeny, logika biznesowa, dokumenty kontekstowe, co najmniej jeden test z perspektywy użytkownika; mile widziany publiczny URL.
+Certyfikacja 6.12.2026 (decyzja D13), upload projektu w sobotę 5.12 (stan na 3.12, ok. 22:30: zostały 2 dni robocze). Wymagania obowiązkowe: kontrola dostępu, CRUD sensowny dla domeny, logika biznesowa, dokumenty kontekstowe, co najmniej jeden test z perspektywy użytkownika; mile widziany publiczny URL.
 
 | Wymaganie                      | Stan                                                                                                                                                                    |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -37,7 +37,11 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 **Stan FR (3.12):** 11/15 koniecznych FR na produkcji (001–006, 009, 010, 011, 014, 015). Zostają S-05 (FR-012), S-02 (FR-007, FR-008), S-06 (FR-013). Przed pierwszym testerem: `token_hash` w logach (widoczny w `wrangler tail` przy `/auth/confirm?token_hash=…`, potwierdzone ponownie 3.12), F2, polityka prywatności, limit maili Supabase (`over_email_send_rate_limit`, 429 przy kilku linkach w minutę, 3.12).
 
-**Następny krok (4.12):** merge PR z poprawkami F2/F3 i archiwum S-04 (przegląd: 5 linii w `TodayList.tsx`), potem S-05 (nowy dzień o 4:00, FR-012) przez `/10x-new-plan`: decyzja o `done_at`, F2 z S-01 (twardy termin po drugim „Biorę to”), F1 i F5 z przeglądu S-04. Do 6.12 zostały 2 dni; wymagania certyfikacji są spełnione.
+**m2l5 `today-ui-contract` — zaplanowane i przejrzane (3.12, status `plan_reviewed`).** Kontrakt UI dla `/dzisiaj` przez `/10x-ui`: `research.md` (zarzuty C1–C4, odroczone D1–D4, zrzuty „przed”), wzór wyglądu autora **TRZY / Calm Focus — Colorful Neutral** (inspiracja Sunsama; wartości i zasady kolorów w `tokens-calm-focus.md`), prototyp z kontrastem WCAG (`preview/`, `screens/compare-*.png`: tokeny przechodzą, ale `outline-ring/50` w jasnym 2,48:1 i zrobione `opacity-60` 2,98:1 — poprawione w planie), `plan.md` 4 fazy / 24 kroki, `reviews/plan-review.md` REVISE → SOUND (F1–F6 naniesione). Decyzje: oba motywy w tokenach, `<html class="dark">` na stałe (przełącznik Light/Dark/System po migracji wszystkich stron), płaskie tło z tokenów na 7 stronach (bez `bg-cosmic`), twardy termin = neutralny chip z ikoną (rose tylko dla usuwania, reguła 2), domyślny `Button` 44 px, natywne pole wyboru, błąd z ikoną `CircleAlert` (amber) i „Odśwież”, kitchen-sink `/dev/dzisiaj-stany` (404 na produkcji, krok smoke po `"signin page renders"`), `npm run lint:ui` w CI + blok UI w `AGENTS.md`.
+
+**S-05 `new-day-reset` — planowanie wstrzymane po pytaniu 1/7** (`context/changes/new-day-reset/change.md`, sekcja „Stan planowania”). Złożoność MEDIUM, 7 pytań; reset leniwy przy otwarciu, bez crona. Decyzja 1: „rozpoczęte” = niezrobione z ostatniego planu poprzedniego dnia; na pustym `/dzisiaj` karta „Z wczoraj możesz kontynuować”, wybór do 3, „Weź na dziś” (`pick_count` +1). Zostały: reguła 7 przy resecie (sekcja „Z terminem na dziś” już istnieje), F2 z S-01, `done_at`, B2, F1 (brak infrastruktury testów SQL), test granicy dnia; do tego D1 z research UI (stan pusty sprzeczny z terminami). Karta S-05 ma powstać na kontrakcie Calm Focus.
+
+**Następny krok (piątek 4.12), w nowej sesji:** (1) `/10x-implement today-ui-contract` — najpierw fazy 1–2 (widać na telefonie), pauzy na zrzuty; kroki „po merge'u” (1.6, 2.6, 3.8) po fazie 4; (2) S-05: `/10x-plan new-day-reset` od pytania 2/7, `/10x-plan-review`, implementacja. Gdy zabraknie czasu: fazy 3–4 UI po certyfikacji, S-05 (FR-012, must-have) ma pierwszeństwo. Upload projektu w sobotę 5.12, certyfikacja 6.12.
 
 **Koszt sesji (1.12):** jedna długa sesja (28.11–30.11) zużywała dużo limitu na każdą turę, bo każda odpowiedź czyta cały kontekst (historia, skille kursu, logi CI, powiadomienia PR). Zasada: jedna sesja na wycinek lub dzień, start od tego handoffu; obserwowanie PR tylko gdy potrzebne.
 
@@ -47,6 +51,7 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 - Moduł 1 (m1l1–m1l5) zamknięty. Z m1l4 zrobiony przegląd `/10x-rule-review` dla `AGENTS.md` (poprawki w #14).
 - m2l1 zrobione: `context/foundation/roadmap.md` (PR #20).
+- m2l5 (`/10x-ui`) w toku: audyt, research, plan i przegląd planu dla `/dzisiaj` (3.12); implementacja 4.12.
 - m2l2 i m2l3 przećwiczone dwa razy: na F-01 (archiwum `2026-11-28-test-harness-with-mock-ai/`) i na S-01 (5 faz, przegląd po fazach 1–4, archiwum `2026-11-28-first-sorted-day/`).
 - Materiały kursu nie są w repo (D14). W nowym kontenerze, z `NODE_USE_ENV_PROXY=1`:
   1. `mkdir -p .claude` (bez tego `get` nie ma gdzie pisać),
@@ -56,6 +61,7 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 ## Otwarte PR i gałęzie
 
+- Gałąź `claude/intelligent-albattani-pg0s6r` (3.12): `context/changes/today-ui-contract/` i `new-day-reset/`, ten handoff; bez PR (kod jeszcze nie ruszony). Zmergowane 3.12: #42 (poprawki F2/F3 i archiwum S-04).
 - Gałąź `claude/upbeat-knuth-aozkzg`: archiwum ciasteczka sesji i ten handoff (PR do `main`). Zmergowane 1.12: #34 (testy S-03, handoff), #35 (jedna główna akcja na ekranie zrzutu), #36 (archiwum S-03), #37 (ciasteczko sesji). Zmergowane 30.11: #32 (łatka linku zgody), #33 (S-03). Zmergowane 29.11: #26–#31.
 - Ostatnie zmergowane: #23–#24 F-01, #25 S-01 (bez przeglądu w porcjach → lekcja nr 6), #26–#28 (z przeglądem).
 - Lekcja z #21: PR, który ma czekać, ma to w pierwszej linii opisu.
@@ -76,6 +82,7 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 - Klon `--depth 1` śledzi tylko `main`: po pushu nowej gałęzi zrób `git fetch origin +refs/heads/<gałąź>:refs/remotes/origin/<gałąź>`, inaczej hook sesji zgłasza „niewypchnięty commit”.
 - W `change.md` tytuł bez „: ” w środku (dwukropek ze spacją łamie YAML frontmatter); użyj myślnika.
 - W świeżym kontenerze: `npm ci`, potem `npx astro sync` przed `npm run lint` (bez wygenerowanych typów `astro:*` lint pada na `middleware.ts`; CI robi to samo). Kontener ma Node 22, nie 26 z `.nvmrc` — wiążące jest CI.
+- Zrzuty ekranu bez Supabase: render wyspy przez React SSR (esbuild z `NODE_PATH=node_modules`) + CSS z `npm run build` albo kompilacja Tailwinda przez `@tailwindcss/node` + `@tailwindcss/oxide` (skrypty w `context/changes/today-ui-contract/screens/` i `preview/`); `page.setContent` nie wczyta plików `file://` — zapisz HTML do pliku i otwórz przez `goto`.
 - Docker nie działa, ale jest PostgreSQL 16 (`/usr/lib/postgresql/16/bin`). Migrację da się sprawdzić z atrapą `auth.users`/`auth.uid()` i rolami `anon`/`authenticated`; katalog danych trzymać poza scratchpadem (np. `/var/lib/pgtest`, właściciel `postgres`), bo uprawnienia scratchpadu się resetują i serwer pada.
 - `10x-cli auth` w tle czeka na kliknięcie linku przez autora i kończy się sam (`authenticated: true`).
 - Windows u autora: PowerShell blokuje `npx`/`npm` (Execution Policy) — podawaj `npx.cmd` / `npm.cmd`.
@@ -89,7 +96,7 @@ Obowiązują zasady z sekcji „Współpraca z autorem: tryb nauki” w `CLAUDE.
 
 ## Ryzyka do pamiętania
 
-- Termin: zostało 6 dni; wymagania obowiązkowe certyfikacji spełnione. Przed pierwszym testerem: S-09 ✅; zostają decyzja o `token_hash` w logach, F2 i polityka prywatności.
+- Termin: upload 5.12, certyfikacja 6.12; wymagania obowiązkowe certyfikacji spełnione. Przed pierwszym testerem: S-09 ✅; zostają decyzja o `token_hash` w logach, F2 i polityka prywatności.
 - **F2 z przeglądu fazy 4 S-01 (przed pierwszym testerem):** po drugim „Biorę to” tego samego dnia twardy termin z wcześniejszego planu znika z widoku — nie ma go w „Dzisiaj” ani w „Później” (reguła 7). Rozstrzygnąć w S-02 albo w wycinku z resetem dnia. Szczegóły: `context/archive/2026-11-28-first-sorted-day/follow-ups/review-fixes.md`.
 - `token_hash` w logach Cloudflare: platforma loguje adres żądania, a jednorazowy kod jest w `?` linku z maila (ważny ok. godzinę przed użyciem). Rozstrzygnąć przed pierwszym testerem: wyłączyć logi żądań (`observability.logs.invocation_logs`, do sprawdzenia w dokumentacji), przenieść kod do `#` albo świadomie zaakceptować. Dziennik: `deploy-plan.md`, 2026-11-28.
 - RODO: brak polityki prywatności — przed pierwszym testerem. Polityka dostawcy AI ustalona w planie S-01: `data_collection: "deny"`, `zdr: true`, `require_parameters: true`.
