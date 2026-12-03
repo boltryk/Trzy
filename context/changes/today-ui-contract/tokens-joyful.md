@@ -48,6 +48,10 @@
 | rose-surface           | #FFE0EC | #3E2030 |
 | rose-ink               | #7A2650 | #FFC6DC |
 
+Dekoracyjne kropki logo (te same w obu motywach, bez progu kontrastu): `brand-rose` `#FF84C3`, `brand-lavender` `#C695FF`, `brand-mint` `#67DF90` (pink-300, purple-300, green-300 z CSS amie.so).
+
+**Decyzje autora 3.12:** wariant A (kolory ze stanów), PR A ciemny na stałe → PR B migracja 6 stron i motyw według telefonu, Inter przez `@fontsource-variable/inter`.
+
 Kontrast: `preview-amie/contrast-report.txt` — wszystkie pary tekstowe ≥ 7:1 w obu motywach, fokus ≥ 4,79:1, obrys pola wyboru ≥ 3,26:1, 0 FAIL.
 
 ## Użycie w komponentach (propozycja)

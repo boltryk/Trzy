@@ -2,6 +2,8 @@
 
 # Plan Review: Kontrakt UI Calm Focus dla widoku Dzisiaj
 
+> **Dotyczy poprzedniej wersji planu (Calm Focus, `b41036a`).** Plan przepisany 3.12 na kierunek Joyful (Amie); poprawki F1–F6 przeniesione do nowej wersji. Nowa wersja czeka na ponowny `/10x-plan-review`.
+
 - **Plan**: context/changes/today-ui-contract/plan.md
 - **Mode**: Deep
 - **Date**: 2026-12-03
