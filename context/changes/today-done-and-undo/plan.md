@@ -260,9 +260,9 @@ Brak migracji. Lekcja nr 8 nie ma zastosowania; gdyby podczas implementacji okaz
 
 #### Automated
 
-- [x] 1.1 Testy items.test.ts przechodzą
-- [x] 1.2 Testy today-plan.test.ts przechodzą
-- [x] 1.3 npm test, lint, astro check i build przechodzą
+- [x] 1.1 Testy items.test.ts przechodzą — e3f9064
+- [x] 1.2 Testy today-plan.test.ts przechodzą — e3f9064
+- [x] 1.3 npm test, lint, astro check i build przechodzą — e3f9064
 
 #### Manual
 
