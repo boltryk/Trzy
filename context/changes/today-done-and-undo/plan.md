@@ -266,7 +266,7 @@ Brak migracji. Lekcja nr 8 nie ma zastosowania; gdyby podczas implementacji okaz
 
 #### Manual
 
-- [x] 1.4 Przegląd diffu: brak logów z treścią, filtr statusu w magazynie
+- [x] 1.4 Przegląd diffu: brak logów z treścią, filtr statusu w magazynie — e3f9064
 
 ### Phase 2: Wyspa na /dzisiaj
 
