@@ -273,23 +273,23 @@ Brak migracji. Lekcja nr 8 nie ma zastosowania; gdyby podczas implementacji okaz
 #### Automated
 
 - [x] 2.1 lint, astro check, test i build przechodzą — fbe0906
-- [ ] 2.2 smoke dalej widzi 3 karty today-item
+- [x] 2.2 smoke dalej widzi 3 karty today-item
 
 #### Manual
 
-- [ ] 2.3 Odhaczenie z animacją i paskiem, Cofnij przywraca
-- [ ] 2.4 Cofnij cofa tylko ostatnią akcję, A odznaczalne polem
-- [ ] 2.5 Przeładowanie: plan zostaje przekreślony, zrobiony termin znika
-- [ ] 2.6 Ogranicz ruch: zmiana bez animacji
-- [ ] 2.7 Błąd sieci: pole wraca z łagodnym komunikatem
+- [x] 2.3 Odhaczenie z animacją i paskiem, Cofnij przywraca
+- [x] 2.4 Cofnij cofa tylko ostatnią akcję, A odznaczalne polem
+- [x] 2.5 Przeładowanie: plan zostaje przekreślony, zrobiony termin znika
+- [x] 2.6 Ogranicz ruch: zmiana bez animacji
+- [x] 2.7 Błąd sieci: pole wraca z łagodnym komunikatem
 
 ### Phase 3: Smoke i dokumenty
 
 #### Automated
 
-- [ ] 3.1 smoke z krokami odhacz, cofnij i izolacja B przechodzi
-- [ ] 3.2 CI zielone
+- [x] 3.1 smoke z krokami odhacz, cofnij i izolacja B przechodzi
+- [x] 3.2 CI zielone
 
 #### Manual
 
-- [ ] 3.3 Test autora na telefonie na produkcji i wrangler tail bez treści
+- [x] 3.3 Test autora na telefonie na produkcji i wrangler tail bez treści
