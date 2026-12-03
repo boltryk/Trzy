@@ -1,0 +1,92 @@
+
+== light
+AAA  16.38:1  foreground / background — tekst
+AAA  17.36:1  foreground / card — tekst na karcie
+AAA   9.48:1  muted-foreground / card — tekst pomocniczy na karcie
+AAA   8.95:1  muted-foreground / background — tekst pomocniczy
+AAA   8.20:1  muted-foreground / muted — chip terminu
+AAA   7.12:1  primary-foreground / primary — przycisk pill
+AAA   7.02:1  link / background — link/aktywna nawigacja
+AAA   7.44:1  link / card — link na karcie
+AAA   7.44:1  ring / card — fokus (nie-tekst)
+AAA   7.02:1  ring / background — fokus na tle
+AA    4.01:1  input / card — obrys pola wyboru
+AAA  15.42:1  accent-foreground / accent — hover
+AAA   8.04:1  success / card — ikona/tekst sukcesu
+AAA   8.18:1  warning / popover — ikona błędu w pasku
+AAA   7.92:1  destructive / card — rose tekst (usuwanie)
+AAA   7.92:1  destructive-foreground / destructive — przycisk usuń
+AAA   7.20:1  ai / card — fiolet AI
+AAA   7.73:1  sky-ink / sky-surface — atrament na sky
+AAA  15.06:1  foreground / sky-surface — tekst na sky
+AAA   8.23:1  muted-foreground / sky-surface — pomocniczy na sky
+AA    6.46:1  ring / sky-surface — fokus na sky
+AA    3.48:1  input / sky-surface — pole wyboru na sky
+AAA   7.83:1  mint-ink / mint-surface — atrament na mint
+AAA  15.08:1  foreground / mint-surface — tekst na mint
+AAA   8.24:1  muted-foreground / mint-surface — pomocniczy na mint
+AA    6.47:1  ring / mint-surface — fokus na mint
+AA    3.49:1  input / mint-surface — pole wyboru na mint
+AAA   7.18:1  lavender-ink / lavender-surface — atrament na lavender
+AAA  14.11:1  foreground / lavender-surface — tekst na lavender
+AAA   7.71:1  muted-foreground / lavender-surface — pomocniczy na lavender
+AA    6.05:1  ring / lavender-surface — fokus na lavender
+AA    3.26:1  input / lavender-surface — pole wyboru na lavender
+AAA   7.85:1  peach-ink / peach-surface — atrament na peach
+AAA  14.49:1  foreground / peach-surface — tekst na peach
+AAA   7.92:1  muted-foreground / peach-surface — pomocniczy na peach
+AA    6.21:1  ring / peach-surface — fokus na peach
+AA    3.35:1  input / peach-surface — pole wyboru na peach
+AAA   7.71:1  rose-ink / rose-surface — atrament na rose
+AAA  14.16:1  foreground / rose-surface — tekst na rose
+AAA   7.73:1  muted-foreground / rose-surface — pomocniczy na rose
+AA    6.07:1  ring / rose-surface — fokus na rose
+AA    3.27:1  input / rose-surface — pole wyboru na rose
+AA   7.79:1  hover:bg-primary/90 — tekst przycisku
+
+== dark
+AAA  16.88:1  foreground / background — tekst
+AAA  15.32:1  foreground / card — tekst na karcie
+AAA  10.12:1  muted-foreground / card — tekst pomocniczy na karcie
+AAA  11.15:1  muted-foreground / background — tekst pomocniczy
+AAA   8.84:1  muted-foreground / muted — chip terminu
+AAA   8.55:1  primary-foreground / primary — przycisk pill
+AAA  11.09:1  link / background — link/aktywna nawigacja
+AAA  10.07:1  link / card — link na karcie
+AAA  10.07:1  ring / card — fokus (nie-tekst)
+AAA  11.09:1  ring / background — fokus na tle
+AA    5.67:1  input / card — obrys pola wyboru
+AAA  11.68:1  accent-foreground / accent — hover
+AAA  11.12:1  success / card — ikona/tekst sukcesu
+AAA  10.04:1  warning / popover — ikona błędu w pasku
+AAA   8.67:1  destructive / card — rose tekst (usuwanie)
+AAA   8.47:1  destructive-foreground / destructive — przycisk usuń
+AAA   9.21:1  ai / card — fiolet AI
+AAA   9.91:1  sky-ink / sky-surface — atrament na sky
+AAA  12.04:1  foreground / sky-surface — tekst na sky
+AAA   7.95:1  muted-foreground / sky-surface — pomocniczy na sky
+AAA   7.91:1  ring / sky-surface — fokus na sky
+AA    4.45:1  input / sky-surface — pole wyboru na sky
+AAA   9.73:1  mint-ink / mint-surface — atrament na mint
+AAA  11.36:1  foreground / mint-surface — tekst na mint
+AAA   7.50:1  muted-foreground / mint-surface — pomocniczy na mint
+AAA   7.47:1  ring / mint-surface — fokus na mint
+AA    4.20:1  input / mint-surface — pole wyboru na mint
+AAA   9.69:1  lavender-ink / lavender-surface — atrament na lavender
+AAA  13.11:1  foreground / lavender-surface — tekst na lavender
+AAA   8.66:1  muted-foreground / lavender-surface — pomocniczy na lavender
+AAA   8.61:1  ring / lavender-surface — fokus na lavender
+AA    4.85:1  input / lavender-surface — pole wyboru na lavender
+AAA   9.91:1  peach-ink / peach-surface — atrament na peach
+AAA  12.27:1  foreground / peach-surface — tekst na peach
+AAA   8.10:1  muted-foreground / peach-surface — pomocniczy na peach
+AAA   8.06:1  ring / peach-surface — fokus na peach
+AA    4.54:1  input / peach-surface — pole wyboru na peach
+AAA   9.88:1  rose-ink / rose-surface — atrament na rose
+AAA  13.05:1  foreground / rose-surface — tekst na rose
+AAA   8.62:1  muted-foreground / rose-surface — pomocniczy na rose
+AAA   8.57:1  ring / rose-surface — fokus na rose
+AA    4.83:1  input / rose-surface — pole wyboru na rose
+AA   7.14:1  hover:bg-primary/90 — tekst przycisku
+
+FAIL: 0
