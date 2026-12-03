@@ -272,7 +272,7 @@ Brak migracji. Lekcja nr 8 nie ma zastosowania; gdyby podczas implementacji okaz
 
 #### Automated
 
-- [ ] 2.1 lint, astro check, test i build przechodzą
+- [x] 2.1 lint, astro check, test i build przechodzą
 - [ ] 2.2 smoke dalej widzi 3 karty today-item
 
 #### Manual

@@ -1,11 +1,13 @@
 ---
 import Topbar from "@/components/Topbar.astro";
+import TodayList from "@/components/today/TodayList";
 import Layout from "@/layouts/Layout.astro";
 import { dayKey } from "@/lib/day";
 import { createClient } from "@/lib/supabase";
 import { loadDueFromLater, loadToday, TodayReadError, type TodayItem } from "@/lib/today-plan";
 
 // Trasa chroniona w middleware, więc user jest ustawiony. Odczyt przez RLS, bez liczników (reguła 2).
+// Odczyt, brak planu i błąd wczytania zostają tu; listy z odhaczaniem renderuje wyspa TodayList (S-04).
 const user = Astro.locals.user;
 const db = createClient(Astro.request.headers, Astro.cookies);
 let items: TodayItem[] = [];
@@ -25,9 +27,6 @@ if (db && user) {
     console.error("today.read.failed", { code: error.code });
   }
 }
-
-const formatDue = (dueDate: string) =>
-  new Date(`${dueDate}T12:00:00`).toLocaleDateString("pl-PL", { day: "numeric", month: "long" });
 ---
 
 <Layout title="Dzisiaj · Trzy">
@@ -47,40 +46,9 @@ const formatDue = (dueDate: string) =>
             Nowy zrzut
           </a>
         </div>
-      ) : (
-        <ul class="flex flex-col gap-3">
-          {items.map((item) => (
-            <li class="rounded-xl border border-white/10 bg-white/5 p-4" data-testid="today-item">
-              <p class="font-medium">{item.title}</p>
-              <p class="mt-1 text-sm text-blue-100">{item.next_action}</p>
-              {item.is_hard && item.due_date ? (
-                <p class="mt-2 inline-block rounded-md bg-white/10 px-2 py-0.5 text-xs text-blue-100">
-                  Termin: {formatDue(item.due_date)}
-                </p>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      )}
-      {!unavailable && dueItems.length > 0 ? (
-        <section class="mt-8 flex flex-col gap-3" aria-labelledby="due-heading">
-          <h2 id="due-heading" class="text-lg font-semibold">
-            Z terminem na dziś
-          </h2>
-          <ul class="flex flex-col gap-3">
-            {dueItems.map((item) => (
-              <li class="rounded-xl border border-white/10 bg-white/5 p-4" data-testid="due-item">
-                <p class="font-medium">{item.title}</p>
-                <p class="mt-1 text-sm text-blue-100">{item.next_action}</p>
-                {item.due_date ? (
-                  <p class="mt-2 inline-block rounded-md bg-white/10 px-2 py-0.5 text-xs text-blue-100">
-                    Termin: {formatDue(item.due_date)}
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </section>
+      ) : null}
+      {!unavailable && (items.length > 0 || dueItems.length > 0) ? (
+        <TodayList client:load items={items} dueItems={dueItems} />
       ) : null}
     </div>
   </main>

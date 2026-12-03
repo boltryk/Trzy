@@ -105,14 +105,20 @@ async function savePlan() {
   return { status: ok ? 200 : result.status || 0, location: ok ? "" : JSON.stringify(result.body) };
 }
 
+// Treść kart planu: <li data-testid="today-item" …>…</li>. Wyspa TodayList powtarza tytuły w atrybucie
+// `props` elementu <astro-island>, więc tytuły liczymy tylko w kartach (karta nie zawiera zagnieżdżonych <li>).
+const todayCards = (html) =>
+  [...html.matchAll(/<li\b[^>]*data-testid="today-item"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+
 // Reguła 1 przy odczycie: po dwóch „Biorę to” jednego dnia /dzisiaj pokazuje 3 pozycje najnowszego planu, nie 6.
 async function todayShowsLatestPlan() {
   const response = await fetch(BASE_URL + "/dzisiaj", { redirect: "manual", headers: { Cookie: cookieHeader() } });
   const html = await response.text();
   const cards = html.split('data-testid="today-item"').length - 1;
+  const cardsHtml = todayCards(html).join("\n");
   const titles = (proposal?.today ?? []).map((item) => item.title);
-  const eachOnce = titles.every((title) => html.split(title).length - 1 === 1);
-  const ok = response.status === 200 && cards === 3 && eachOnce;
+  const eachOnce = titles.length > 0 && titles.every((title) => cardsHtml.split(title).length - 1 === 1);
+  const ok = response.status === 200 && cards === 3 && todayCards(html).length === 3 && eachOnce;
   return {
     status: ok ? 200 : response.status,
     location: ok ? "" : `cards=${String(cards)} eachOnce=${String(eachOnce)}`,
