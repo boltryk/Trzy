@@ -1,4 +1,5 @@
 <!-- PLAN-REVIEW-REPORT -->
+
 # Plan Review: Odhaczanie zrobionych pozycji w „Dzisiaj” i cofanie ostatniej akcji
 
 - **Plan**: context/changes/today-done-and-undo/plan.md
@@ -9,15 +10,16 @@
 
 ## Verdicts
 
-| Dimension | Verdict |
-|-----------|---------|
-| End-State Alignment | PASS |
-| Lean Execution | PASS |
-| Architectural Fitness | PASS |
-| Blind Spots | WARNING |
-| Plan Completeness | FAIL |
+| Dimension             | Verdict |
+| --------------------- | ------- |
+| End-State Alignment   | PASS    |
+| Lean Execution        | PASS    |
+| Architectural Fitness | PASS    |
+| Blind Spots           | WARNING |
+| Plan Completeness     | FAIL    |
 
 ## Grounding
+
 Grounding: 8/8 paths ✓ (nowe pliki jeszcze nie istnieją, zgodnie z planem), 3/3 symbols ✓ (`StoreError` w `src/lib/plan-service.ts:37-42`, `MAX_TODAY`, `items_update_own`), brief↔plan ✓
 
 ## Findings
