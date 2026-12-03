@@ -1,4 +1,4 @@
-import { useReducer } from "react";
+import { useReducer, useRef } from "react";
 
 import { barLabel, initialTodayState, todayReducer, type ItemStatus } from "@/lib/today-undo";
 import type { TodayItem } from "@/lib/today-plan";
@@ -9,7 +9,11 @@ import type { TodayItem } from "@/lib/today-plan";
 // Tytuł jest w karcie tylko raz, a pole bierze z niego nazwę przez aria-labelledby (smoke liczy tytuły w kartach).
 
 const formatDue = (dueDate: string) =>
-  new Date(`${dueDate}T12:00:00`).toLocaleDateString("pl-PL", { day: "numeric", month: "long" });
+  new Date(`${dueDate}T12:00:00`).toLocaleDateString("pl-PL", {
+    day: "numeric",
+    month: "long",
+    timeZone: "Europe/Warsaw",
+  });
 
 async function sendJson(url: string, body: unknown): Promise<{ ok: boolean }> {
   try {
@@ -83,13 +87,22 @@ function ItemCard({
 export default function TodayList({ items, dueItems }: { items: TodayItem[]; dueItems: TodayItem[] }) {
   const [state, dispatch] = useReducer(todayReducer, [...items, ...dueItems], initialTodayState);
 
+  // Pozycje z żądaniem w locie, ustawiane synchronicznie: `state.pending` jest migawką z renderu,
+  // więc dwa dotknięcia przed ponownym renderem przeszłyby sprawdzenie i wysłały dwa PATCH (F2 z impl-review).
+  const inFlight = useRef(new Set<string>());
+
   // `previousStatus` czytamy przed wysłaniem; pole i „Cofnij” są nieaktywne, dopóki żądanie nie wróci (F3).
   async function change(itemId: string, status: ItemStatus, undo: boolean) {
     const previousStatus = state.statuses[itemId];
-    if (previousStatus === undefined || state.pending[itemId]) return;
+    if (previousStatus === undefined || inFlight.current.has(itemId)) return;
+    inFlight.current.add(itemId);
     dispatch({ type: "start", itemId, status, undo });
-    const { ok } = await sendJson(`/api/items/${encodeURIComponent(itemId)}`, { status });
-    dispatch({ type: "settle", itemId, ok, previousStatus, undo });
+    try {
+      const { ok } = await sendJson(`/api/items/${encodeURIComponent(itemId)}`, { status });
+      dispatch({ type: "settle", itemId, ok, previousStatus, undo });
+    } finally {
+      inFlight.current.delete(itemId);
+    }
   }
 
   const card = (item: TodayItem, testId: "today-item" | "due-item") => (

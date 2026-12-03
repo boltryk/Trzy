@@ -1,7 +1,7 @@
 ---
 change_id: today-done-and-undo
 title: Odhaczanie zrobionych pozycji w Dzisiaj i cofanie ostatniej akcji
-status: implemented
+status: impl_reviewed
 created: 2026-12-02
 updated: 2026-12-03
 archived_at: null
