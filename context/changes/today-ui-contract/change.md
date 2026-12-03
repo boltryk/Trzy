@@ -1,7 +1,7 @@
 ---
 change_id: today-ui-contract
 title: Kontrakt systemu projektowego dla widoku Dzisiaj (m2l5, /10x-ui)
-status: preparing
+status: planned
 created: 2026-12-03
 updated: 2026-12-03
 archived_at: null
