@@ -18,10 +18,14 @@ export interface TodayItem {
   due_date: string | null;
   position: number;
   created_at: string;
+  /** Zrobione pozycje planu zostają na liście (przekreślone), żeby dało się je odznaczyć. */
+  status: "active" | "done";
 }
 
 /** Wiersz dnia z każdego koszyka i statusu: najnowszy plan wyznacza się po wszystkich jego pozycjach. */
-export type DayRow = TodayItem & { bucket: "today" | "later"; status: string };
+export type DayRow = Omit<TodayItem, "status"> & { bucket: "today" | "later"; status: string };
+
+const isShownStatus = (status: string): status is TodayItem["status"] => status === "active" || status === "done";
 
 /**
  * Wiersze dnia posortowane od najnowszego. Najnowszy plan to ten z pierwszego wiersza, nawet gdy nie ma
@@ -30,11 +34,16 @@ export type DayRow = TodayItem & { bucket: "today" | "later"; status: string };
 export function latestPlan(rows: DayRow[]): TodayItem[] {
   if (rows.length === 0) return [];
   const newestPlan = rows[0].dump_id;
-  return rows
-    .filter((row) => row.dump_id === newestPlan && row.bucket === "today" && row.status === "active")
+  const result: TodayItem[] = [];
+  // Zrobione liczą się do limitu 3 tak samo jak aktywne; dismissed i archived pomijamy.
+  const planRows = rows
+    .filter((row) => row.dump_id === newestPlan && row.bucket === "today" && isShownStatus(row.status))
     .sort((a, b) => a.position - b.position)
-    .slice(0, MAX_TODAY)
-    .map(({ bucket: _bucket, status: _status, ...item }) => item);
+    .slice(0, MAX_TODAY);
+  for (const { bucket: _bucket, status, ...item } of planRows) {
+    if (isShownStatus(status)) result.push({ ...item, status });
+  }
+  return result;
 }
 
 export class TodayReadError extends Error {
@@ -73,6 +82,7 @@ const dueKey = (item: Pick<TodayItem, "title" | "due_date">) =>
  */
 export function dueFromLater(rows: DayRow[], day: string, plan: TodayItem[]): TodayItem[] {
   const seen = new Set(plan.map(dueKey));
+  // Tylko aktywne: zrobiony termin z „Później” po przeładowaniu znika (decyzja autora).
   const result: TodayItem[] = [];
   const candidates = rows
     .filter((row) => row.bucket === "later" && row.status === "active" && row.is_hard && row.due_date !== null)
@@ -82,7 +92,7 @@ export function dueFromLater(rows: DayRow[], day: string, plan: TodayItem[]): To
     const key = dueKey(item);
     if (seen.has(key)) continue;
     seen.add(key);
-    result.push(item);
+    result.push({ ...item, status: "active" });
   }
   return result;
 }

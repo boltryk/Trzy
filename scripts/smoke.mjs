@@ -105,14 +105,20 @@ async function savePlan() {
   return { status: ok ? 200 : result.status || 0, location: ok ? "" : JSON.stringify(result.body) };
 }
 
+// Treść kart planu: <li data-testid="today-item" …>…</li>. Wyspa TodayList powtarza tytuły w atrybucie
+// `props` elementu <astro-island>, więc tytuły liczymy tylko w kartach (karta nie zawiera zagnieżdżonych <li>).
+const todayCards = (html) =>
+  [...html.matchAll(/<li\b[^>]*data-testid="today-item"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+
 // Reguła 1 przy odczycie: po dwóch „Biorę to” jednego dnia /dzisiaj pokazuje 3 pozycje najnowszego planu, nie 6.
 async function todayShowsLatestPlan() {
   const response = await fetch(BASE_URL + "/dzisiaj", { redirect: "manual", headers: { Cookie: cookieHeader() } });
   const html = await response.text();
   const cards = html.split('data-testid="today-item"').length - 1;
+  const cardsHtml = todayCards(html).join("\n");
   const titles = (proposal?.today ?? []).map((item) => item.title);
-  const eachOnce = titles.every((title) => html.split(title).length - 1 === 1);
-  const ok = response.status === 200 && cards === 3 && eachOnce;
+  const eachOnce = titles.length > 0 && titles.every((title) => cardsHtml.split(title).length - 1 === 1);
+  const ok = response.status === 200 && cards === 3 && todayCards(html).length === 3 && eachOnce;
   return {
     status: ok ? 200 : response.status,
     location: ok ? "" : `cards=${String(cards)} eachOnce=${String(eachOnce)}`,
@@ -312,6 +318,54 @@ function sessionCookieHasFlags() {
   return { status: 200, location: "" };
 }
 
+// S-04: odhaczanie pozycji. Id i status czytamy z otwierającego tagu karty (kolejność atrybutów w SSR może się zmieniać).
+// Diagnostyka podaje tylko liczby, id i statusy, nigdy tytułów (reguła 6).
+let tickedItemId = "";
+
+async function todayCardTags() {
+  const response = await fetch(BASE_URL + "/dzisiaj", { redirect: "manual", headers: { Cookie: cookieHeader() } });
+  const html = await response.text();
+  const cards = [...html.matchAll(/<li\b[^>]*data-testid="today-item"[^>]*>/g)].map((m) => ({
+    id: /\bdata-item-id="([^"]+)"/.exec(m[0])?.[1] ?? "",
+    status: /\bdata-status="([^"]+)"/.exec(m[0])?.[1] ?? "",
+  }));
+  return { status: response.status, cards };
+}
+
+const patchItem = (id, status) => request(`/api/items/${id}`, { method: "PATCH", json: { status } });
+
+// Pozytywny strażnik dla kroków odhaczania: A ma pierwszą kartę z id, inaczej kolejne kroki nie miałyby celu.
+async function pickFirstTodayItem() {
+  const page = await todayCardTags();
+  tickedItemId = page.cards[0]?.id ?? "";
+  const ok = page.status === 200 && page.cards.length === 3 && tickedItemId !== "";
+  return {
+    status: ok ? 200 : page.status,
+    location: ok ? "" : `cards=${String(page.cards.length)} id=${tickedItemId}`,
+  };
+}
+
+// PATCH na zapamiętanej pozycji; bez id krok nie może przejść (404 dla „brak” byłoby fałszywym sukcesem).
+const patchTickedItem = (status) => async () => {
+  if (!tickedItemId) return { status: 0, location: "no ticked item id" };
+  const result = await patchItem(tickedItemId, status);
+  const ok = result.status !== 200 || (result.body?.id === tickedItemId && result.body?.status === status);
+  return { status: ok ? result.status : 0, location: ok ? "" : JSON.stringify(result.body) };
+};
+
+// „Dzisiaj” ma dokładnie 3 karty, a zapamiętana pozycja ma oczekiwany data-status.
+const todayItemHasStatus = (expected) => async () => {
+  const page = await todayCardTags();
+  const card = page.cards.find((c) => c.id === tickedItemId);
+  const ok = page.status === 200 && tickedItemId !== "" && page.cards.length === 3 && card?.status === expected;
+  return {
+    status: ok ? 200 : page.status,
+    location: ok
+      ? ""
+      : `cards=${String(page.cards.length)} found=${String(Boolean(card))} status=${card?.status ?? "brak"}`,
+  };
+};
+
 const steps = [
   ["home redirects anonymous user", () => request("/"), { status: 302, location: "/auth/signin" }],
   ["today redirects anonymous user", () => request("/dzisiaj"), { status: 302, location: "/auth/signin" }],
@@ -351,6 +405,11 @@ const steps = [
   ["plan is saved", () => savePlan(), { status: 200 }],
   ["second plan the same day is saved", () => savePlan(), { status: 200 }],
   ["today shows 3 items, not 6 after two plans", () => todayShowsLatestPlan(), { status: 200 }],
+  // S-04: odhaczenie i cofnięcie. Najpierw pozytywny strażnik (id pierwszej karty), potem zmiany.
+  ["user A picks first today item", () => pickFirstTodayItem(), { status: 200 }],
+  ["user A ticks first today item", patchTickedItem("done"), { status: 200 }],
+  ["today keeps 3 cards with the ticked one done", todayItemHasStatus("done"), { status: 200 }],
+  ["user A cannot set dismissed status", patchTickedItem("dismissed"), { status: 400 }],
   [
     "user B gets a magic link",
     asB(() => request("/api/auth/signin", { method: "POST", form: { email: emailB } })),
@@ -374,6 +433,11 @@ const steps = [
   ["history shows new text and edited label", () => historyShowsEdit(), { status: 200 }],
   ["user B cannot edit dump of A", asB(() => patchDump(newestOfA(), "Zmiana od B.")), { status: 404 }],
   ["user B cannot delete dump of A", asB(() => deleteDump(newestOfA())), { status: 404 }],
+  // S-04: B nie odhaczy pozycji A; strażnik po odmowie: pozycja A dalej „done”, potem A cofa odhaczenie.
+  ["user B cannot tick item of A", asB(patchTickedItem("active")), { status: 404 }],
+  ["item of A stays done after B tried", todayItemHasStatus("done"), { status: 200 }],
+  ["user A unticks the item", patchTickedItem("active"), { status: 200 }],
+  ["today shows the item active again", todayItemHasStatus("active"), { status: 200 }],
   ["user B history shows nothing of user A", asB(historyOfBHasNothingOfA), { status: 200 }],
   // S-03: B nie ma zgody na AI, a mimo to zapisuje ręczny plan z fragmentu tekstu (reguła 5).
   ["user B saves a manual plan without AI", asB(() => saveManualPlan([manualItem(MANUAL_FRAGMENT)])), { status: 200 }],
