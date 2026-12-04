@@ -172,12 +172,28 @@
   --color-brand-mint: var(--brand-mint);
 }
 
+/* iPhone z wycięciem i paskiem gestów (viewport-fit=cover w Layout.astro): treść zaczyna się pod paskiem stanu,
+   a elementy przyklejone do dołu stoją nad paskiem gestów. Bez wycięcia env() daje 0, więc wygląd się nie zmienia.
+   Wartość po myślniku to zwykła skala odstępów Tailwinda (bottom-safe-4 = bottom-4 + wcięcie). */
+@utility bottom-safe-* {
+  bottom: calc(--spacing(--value(integer)) + env(safe-area-inset-bottom));
+}
+@utility pb-safe-* {
+  padding-bottom: calc(--spacing(--value(integer)) + env(safe-area-inset-bottom));
+}
+@utility scroll-pb-safe-* {
+  scroll-padding-bottom: calc(--spacing(--value(integer)) + env(safe-area-inset-bottom));
+}
+
 @layer base {
   * {
     @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
   h1,
   h2,

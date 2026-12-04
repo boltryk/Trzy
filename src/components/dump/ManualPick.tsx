@@ -72,7 +72,7 @@ export default function ManualPick({ fragments, onSave, busy }: Props) {
           );
         })}
       </ul>
-      <div className="sticky bottom-24 z-10">
+      <div className="bottom-safe-24 sticky z-10">
         <Button
           type="button"
           disabled={busy || selected.length === 0}

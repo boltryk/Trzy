@@ -18,10 +18,10 @@ const { title = "Trzy" } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="pl" class="scroll-pb-40">
+<html lang="pl" class="scroll-pb-safe-40">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <script is:inline>
       // Te same reguły co src/lib/theme.ts (skrypt inline nie importuje modułów): zapisany wybór wygrywa,
       // „system” i każda nieznana wartość idą za ustawieniem telefonu.

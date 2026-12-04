@@ -151,9 +151,9 @@ export default function TodayList({ items, dueItems }: { items: TodayItem[]; due
         </section>
       ) : null}
       {/* Pasek ostatniej akcji: region statusu jest zawsze w DOM, żeby czytnik ekranu ogłosił zmianę.
-          Pigułka nad dolną nawigacją (bottom-24) pojawia się tylko z tekstem; pusty region nie zajmuje miejsca. */}
+          Pigułka nad dolną nawigacją (bottom-safe-24) pojawia się tylko z tekstem; pusty region nie zajmuje miejsca. */}
       <div
-        className={`sticky bottom-24 z-10 mt-6 flex items-center justify-between gap-3 ${
+        className={`bottom-safe-24 sticky z-10 mt-6 flex items-center justify-between gap-3 ${
           barText ? "border-border bg-popover min-h-11 rounded-full border py-1.5 pr-1.5 pl-5 shadow-lg" : ""
         }`}
       >
