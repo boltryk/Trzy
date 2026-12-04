@@ -401,8 +401,8 @@ Istniejące kroki C („history shows exactly 1 dump”, usunięcie danych) bez 
 #### Automated
 
 - [ ] 1.1 Testy pgTAP items_done_at.test.sql przechodzą w kroku supabase test db w CI
-- [ ] 1.2 ItemStatus zdefiniowany raz w src/lib/item-status.ts bez importu zod
-- [ ] 1.3 lint, lint:ui, astro check, test i build przechodzą
+- [x] 1.2 ItemStatus zdefiniowany raz w src/lib/item-status.ts bez importu zod
+- [x] 1.3 lint, lint:ui, astro check, test i build przechodzą
 - [ ] 1.4 CI na gałęzi zielone (ci i smoke z krokiem pgTAP)
 
 #### Manual

@@ -1,12 +1,11 @@
 import { z } from "astro/zod";
 
+import { SWITCHABLE_STATUSES, type ItemStatus } from "./item-status";
 import { StoreError, type ServiceResult } from "./plan-service";
 
 // Odhaczanie pozycji „Dzisiaj” bez HTTP i bez Supabase, jak dumps.ts.
 // Baza jest za interfejsem ItemStore (adapter: items-store.ts), więc logika ma testy jednostkowe.
 // Tytuły i id pozycji nigdy nie trafiają do logów (reguła 6): logujemy wyłącznie kod błędu.
-
-export type ItemStatus = "active" | "done";
 
 /** Operacje na pozycjach użytkownika. Każda działa przez RLS, w imieniu zalogowanego użytkownika. */
 export interface ItemStore {
@@ -22,7 +21,7 @@ export const ITEM_MESSAGES = {
 
 const itemId = z.guid();
 // Zod ogranicza stan docelowy; stan źródłowy ogranicza filtr w magazynie (bez wskrzeszania dismissed/archived).
-const statusRequest = z.object({ status: z.enum(["active", "done"]) });
+const statusRequest = z.object({ status: z.enum(SWITCHABLE_STATUSES) });
 
 const error = (status: number, message: string): ServiceResult => ({ status, body: { error: message } });
 

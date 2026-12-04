@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ITEM_MESSAGES, setItemStatus, type ItemStatus, type ItemStore } from "./items";
+import type { ItemStatus } from "./item-status";
+import { ITEM_MESSAGES, setItemStatus, type ItemStore } from "./items";
 import { StoreError } from "./plan-service";
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;

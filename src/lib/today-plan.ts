@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import type { ItemStatus } from "./item-status";
 import { MAX_TODAY } from "./proposal";
 
 /** Jeden plan ma najwyżej 30 pozycji (MAX_ITEMS w proposal.ts), a wiersze najnowszego planu przychodzą pierwsze. */
@@ -19,7 +20,7 @@ export interface TodayItem {
   position: number;
   created_at: string;
   /** Zrobione pozycje planu zostają na liście (przekreślone), żeby dało się je odznaczyć. */
-  status: "active" | "done";
+  status: ItemStatus;
 }
 
 /** Wiersz dnia z każdego koszyka i statusu: najnowszy plan wyznacza się po wszystkich jego pozycjach. */

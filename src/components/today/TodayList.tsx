@@ -2,7 +2,8 @@ import { CalendarDays, Check, CircleAlert, Undo2 } from "lucide-react";
 import { useId, useReducer, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
-import { barLabel, initialTodayState, SAVE_ERROR, todayReducer, type ItemStatus } from "@/lib/today-undo";
+import type { ItemStatus } from "@/lib/item-status";
+import { barLabel, initialTodayState, SAVE_ERROR, todayReducer } from "@/lib/today-undo";
 import type { TodayItem } from "@/lib/today-plan";
 
 // Lista „Dzisiaj” z odhaczaniem (S-04): pole przy każdej pozycji planu i terminu, pasek „Cofnij” dla ostatniej akcji.
