@@ -114,57 +114,117 @@ Paleta Joyful trafia do tokenów, Inter do aplikacji, ciemny motyw włącza się
 
 ---
 
-## Faza 2: /dzisiaj w języku Amie
+## Faza 2: Koncepcja A · Agenda na ekranach Logowanie, Nowy zrzut i Dzisiaj
+
+> **Zmiana 4.12 (decyzja autora, design-first):** faza przepisana pod prototyp „A · Agenda” (`prototypes/README.md`, `prototypes/screens/sheet-A.png`, źródło `prototypes/src/concepts.py` funkcje `a_*`). Logowanie i ekran zrzutu przeniesione tu z fazy 4. Prototyp jest wzorem kompozycji; implementacja odwzorowuje go tokenami i komponentami repo.
 
 ### Overview
 
-Widok `/dzisiaj` przechodzi na tokeny i dostaje język wizualny Joyful: logo, nawigację z pigułek, karty w wariancie A, stan pusty i pasek akcji jako pigułkę. `Topbar.astro` jest wspólny (`dzisiaj.astro:35`, `historia.astro:45`, `zgoda.astro:41`, `index.astro:30`), więc nowe logo i nawigacja pojawiają się w PR A na 4 stronach.
+Trzy główne ekrany dostają kompozycję A: nagłówek z logo i wylogowaniem, dolny pływający pasek nawigacji z ikonami, typografia z etykietą-datą i odręczną falką, bloki agendy z kolorową krawędzią, pastelowe powierzchnie ze stanów i ilustracja trzech bloków na logowaniu.
 
 ### Changes Required:
 
-#### 1. Pasek nawigacji i logo
+#### 1. Wspólne elementy marki
+
+**Files**: `src/components/brand/Wordmark.astro`, `src/components/brand/Squiggle.astro`, `src/components/brand/BlocksIllustration.astro` (nowe)
+
+**Intent**: Logo „Trzy” z trzema kropkami, odręczna falka i ilustracja trzech bloków jako komponenty, żeby ekrany ich nie kopiowały.
+
+**Contract**: SVG inline z `aria-hidden`, kolory wyłącznie przez klasy tokenów (`fill-sky-surface`, `stroke-*-ink`, `bg-brand-*`); bez literałów.
+
+#### 2. Nawigacja
 
 **File**: `src/components/Topbar.astro`
 
-**Intent**: Rozpoznawalne logo i nawigacja z pigułek, która mieści się na 390 px.
+**Intent**: U góry logo + przycisk „Wyloguj” (ikona, `aria-label`), na dole pływający pasek-pigułka z trzema zakładkami z ikonami (Zrzut, Dzisiaj, Historia); bieżąca zakładka `bg-primary text-primary-foreground` + `aria-current="page"`.
 
-**Contract**: wiersz 1: link „Trzy” (Inter 700, `text-xl tracking-tight`) + trzy kropki dekoracyjne (`aria-hidden`, `bg-brand-rose`, `bg-brand-lavender`, `bg-brand-mint`) + „Wyloguj” (`buttonVariants({ variant: "ghost" })`); wiersz 2: `<nav aria-label="Główna nawigacja">` jako segmenty `rounded-full bg-muted p-1`, każdy link `min-h-11 flex-1 rounded-full`, bieżący: `bg-card text-link shadow-sm` + `aria-current="page"`. Bieżąca strona: `Astro.url.pathname` po obcięciu końcowego „/”; „/” tylko dokładnie, pozostałe `href === path`; `/zgoda` bez bieżącego linku. Fokus `focus-visible:outline-2 focus-visible:outline-ring`. Działanie „Wyloguj” (czyszczenie szkiców) bez zmian.
+**Contract**: `<nav aria-label="Główna nawigacja">` `fixed inset-x-4 bottom-4 … rounded-full bg-popover border shadow-lg`, zakładki `min-h-12`, ikony lucide (`PencilLine`/`Sun`/`History` jako inline SVG lub `lucide` w Astro); reguła bieżącej strony z F5 (obcięty „/”, „/” dokładnie). Formularz wylogowania i czyszczenie szkiców (skrypt) bez zmian. Strony z paskiem mają dolny odstęp (`pb-32`), żeby treść nie chowała się pod paskiem.
 
-#### 2. Strona
+#### 3. Logowanie
 
-**File**: `src/pages/dzisiaj.astro`
+**Files**: `src/pages/auth/signin.astro`, `check-email.astro`, `confirm.astro`, `src/components/auth/SignInForm.tsx`, `FormField.tsx`, `SubmitButton.tsx`, `ServerError.tsx`
 
-**Intent**: Nagłówek z odręczną falką, stan pusty jako karta sky z pigułką.
+**Intent**: Pierwszy kontakt z osobowością produktu: pastelowa sekcja `bg-sky-surface rounded-b-4xl` z logo i `BlocksIllustration`, pod nią hasło „Masz dziś trzy rzeczy. / Reszta może poczekać.” z falką, formularz z polem-pigułką z ikoną koperty i przyciskiem-pigułką z ikoną wysyłki; `check-email` i `confirm` w tej samej kompozycji.
 
-**Contract**: `<h1>` Inter 700 `text-3xl tracking-tight` + SVG falki (`aria-hidden`, `text-rose-ink`, inline); stan pusty: karta `rounded-xl bg-sky-surface p-6`, tytuł `text-sky-ink font-semibold` „Na dziś nie masz jeszcze planu.”, zdanie pomocnicze „Wypisz, co masz w głowie. Wybierzemy trzy rzeczy.” (`text-muted-foreground`), „Nowy zrzut” jako `buttonVariants()` (pigułka). Brak klas palety.
+**Contract**: teksty, nazwy pól, akcje formularzy, `POST`, `noindex`/`no-referrer` bez zmian; `SubmitButton` bez nadpisań koloru (domyślny `Button`), stan „wysyłam” zachowany; błędy `text-warning` + `CircleAlert`; komunikat „Twoje dane zostały usunięte.” zachowany.
 
-#### 3. Wyspa
+#### 4. Nowy zrzut
 
-**File**: `src/components/today/TodayList.tsx`
+**Files**: `src/pages/index.astro`, `src/components/dump/DumpFlow.tsx`, `src/components/dump/ManualPick.tsx`
 
-**Intent**: Karty w wariancie A (kolor ze stanu), okrągłe pole wyboru, chip terminu z ikoną, pasek akcji jako pigułka.
+**Intent**: Etykieta „Nowy zrzut” + nagłówek „Co masz teraz w głowie?” z falką; pole tekstu jako duży blok `bg-card rounded-2xl`, po uporządkowaniu zwinięty blok `bg-muted` z „Popraw tekst”; propozycja w `bg-lavender-surface rounded-3xl` z etykietą „Propozycja” (ikona iskier) i blokami 1–2–3 z lawendową krawędzią; „Później” jako zwijany wiersz; główna akcja („Uporządkuj” / „Biorę to” / „Zgadzam się i porządkuj”) jako pigułka przyklejona nad paskiem nawigacji; „Co wysyłamy do AI” z ikoną info.
 
-**Contract**: karta aktywna `rounded-xl border border-border bg-card p-4 shadow-sm text-card-foreground`; zrobiona `bg-mint-surface` (bez obramowania), tytuł i `next_action` przekreślone (`decoration-mint-ink/60`), **bez `opacity-*` na tekście**; karty sekcji „Z terminem na dziś” `bg-peach-surface`; pole wyboru: natywny `<input type="checkbox">` z `appearance-none size-6 rounded-full border-2 border-input bg-card checked:border-mint-ink checked:bg-mint-ink` + ikona `Check` (`aria-hidden`, `text-mint-surface`) jako rodzeństwo **po** `input` (`peer`), widoczna przez `peer-checked:`, w etykiecie 44 px z `relative` (ikona `absolute pointer-events-none`, wyśrodkowana); stan w trakcie przez `disabled` + `peer-disabled:cursor-wait` i `disabled:cursor-wait`; chip terminu: pigułka `bg-peach-surface text-peach-ink ring-1 ring-peach-ink/20` + `CalendarDays` (`aria-hidden`) + istniejące „Termin: …”; pasek: `rounded-full border border-border bg-popover shadow-lg`, „Cofnij” = `Button` `variant="outline"`. Ograniczenia smoke: `<li>` z `data-testid`/`data-item-id`/`data-status` w znaczniku otwierającym, bez zagnieżdżonego `<li>`, tytuł raz w karcie (ikony bez tekstu), `aria-labelledby` i `role="status"` bez zmian; logika `today-undo.ts` bez zmian.
+**Contract**: logika `dump-view.ts` (jedna główna akcja naraz), stany (zgoda, sortowanie, błąd, tryb bez AI/`ManualPick`, szkic), `data-*`, `aria-*`, fokus na nagłówku wyniku i wszystkie teksty bez zmian; tylko warstwa prezentacji.
+
+#### 5. Dzisiaj
+
+**Files**: `src/pages/dzisiaj.astro`, `src/components/today/TodayList.tsx`
+
+**Intent**: Etykieta z datą dnia (Europe/Warsaw), nagłówek „Twoje trzy na dziś” z falką; pozycje jako oś 1–2–3 z blokami (krawędź `sky-ink`, zrobione `mint-surface` + krawędź `mint-ink`, termin `peach-surface` + `peach-ink`), okrągłe pole wyboru po prawej; sekcja „Z terminem na dziś” z ikoną kalendarza; pasek „Zrobione · Cofnij” jako pigułka nad nawigacją; stan pusty jako blok `sky-surface` z pigułką „Nowy zrzut”.
+
+**Contract**: jak dotąd (F4 z przeglądu: natywne pole `appearance-none` z `peer`, `relative`/`absolute`, `peer-disabled:`; ograniczenia smoke: `<li data-testid data-item-id data-status>`, tytuł raz w karcie, bez zagnieżdżonego `<li>`); data z `dayKey`/`Intl` w Europe/Warsaw; logika `today-undo.ts` bez zmian.
 
 ### Success Criteria:
 
 #### Automated Verification:
 
-- Skan literałów na `dzisiaj.astro`, `TodayList.tsx`, `Topbar.astro`, `Layout.astro` zwraca 0 (było 16)
-- `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą; smoke w CI zielony
-- Zrzuty `/dzisiaj` na atrapie danych (ciemny i jasny — klasa `.light` na kontenerze, 390 i 1280 px; zrzut jasny ma być naprawdę jasny) zgodne z `screens/amie/compare-*.png` (różnice opisane)
-- Raport kontrastu rzeczywistych kombinacji widoku (tekst na `mint-surface`/`peach-surface`/`sky-surface`, fokus na kartach, `input` na kartach) bez FAIL w obu motywach
+- Skan literałów (regex z warunkiem `(?![-\w])`) na plikach fazy 2 zwraca 0
+- `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą
+- Zrzuty Logowania, Nowego zrzutu (atrapa) i Dzisiaj (atrapa) w obu motywach (`.light`/`.dark`) zgodne z `prototypes/screens/sheet-A.png` (różnice opisane)
+- Pomiar kontrastu wyrenderowanych stron (`prototypes/src/shoot.cjs` AUDIT) bez FAIL, teksty ≥ 7:1 w obu motywach
 
 #### Manual Verification:
 
-- Autor ocenia zrzuty „po” obok prototypu
-- Po merge'u PR A na telefonie: odhaczenie i „Cofnij” działają jak w S-04, „Dzisiaj” w nawigacji oznaczone, nagłówek mieści się w jednym rzędzie; pasek (logo, nawigacja, bieżąca strona) poprawny także na `/` i `/historia`, a na `/zgoda` żaden link nie jest bieżący
+- Autor ocenia zrzuty obok prototypu A
+- Po merge'u PR A na telefonie: logowanie magic linkiem, zrzut → „Uporządkuj” → „Biorę to” → Dzisiaj, odhaczenie i „Cofnij” działają jak wcześniej; dolny pasek nie zasłania treści
 
-**Implementation Note**: Po fazie 2: PR A z opisem, przegląd w porcjach, merge robi autor; potem 1.6 i 2.6 na telefonie. Następnie S-05. Faza 3 startuje na nowej gałęzi od `main`.
+**Implementation Note**: Po fazie 2 pauza na ocenę zrzutów (2.5); 2.6 po merge'u PR A.
 
 ---
 
-## Faza 3: Stany i kitchen-sink
+## Faza 3: Historia, zgoda i motyw według ustawień telefonu
+
+### Overview
+
+Pozostałe strony za logowaniem przechodzą na tokeny w języku A, a aplikacja pokazuje jasny albo ciemny motyw zgodnie z `prefers-color-scheme` (decyzja autora 4.12: jasny już w PR A).
+
+### Changes Required:
+
+#### 1. Historia i zgoda
+
+**Files**: `src/pages/historia.astro`, `src/components/history/DumpHistory.tsx`, `src/pages/zgoda.astro`, `src/components/consent/ConsentSettings.tsx`, `src/components/consent/DeleteAllData.tsx`, `src/components/Banner.astro`
+
+**Intent**: Etykieta + nagłówek z falką, karty zrzutów `bg-card rounded-2xl`, akcje jako `Button` (`outline`/`ghost`); potwierdzenie usuwania na `rose-surface` z przyciskiem `destructive` (rose tylko tu, reguła 2); `Banner` z klasami tokenów zamiast hex.
+
+**Contract**: zachowane `data-dump-id`, `<time datetime>`, „edytowano”, `data-testid="consent-state"` i ich treść (smoke `smoke.mjs:172, 203, 245`), teksty i akcje bez zmian.
+
+#### 2. Motyw według ustawień telefonu
+
+**File**: `src/layouts/Layout.astro`
+
+**Intent**: Jasny albo ciemny motyw zgodnie z `prefers-color-scheme`, bez mrugnięcia.
+
+**Contract**: statyczne `class="dark"` zastąpione inline `<script is:inline>` jako pierwszy element `<head>` po `meta charset`/`viewport`, przed `<slot name="head" />` (`Layout.astro:20`) i arkuszami stylów. Skrypt ustawia `document.documentElement.classList.toggle("dark", matchMedia("(prefers-color-scheme: dark)").matches)` i nasłuchuje zmiany; `<meta name="color-scheme" content="light dark">`; bez `localStorage`. Komentarz: projekt nie ma CSP; jeśli dojdzie, skrypt wymaga nonce albo hasha.
+
+### Success Criteria:
+
+#### Automated Verification:
+
+- Skan literałów na całym UI (bez `src/components/ui/`) zwraca 0 (było 103)
+- `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą; smoke w CI zielony
+- Zrzuty stron publicznych w obu motywach (emulacja `prefers-color-scheme`) bez mrugnięcia (klasa ustawiona przed pierwszym malowaniem)
+- Pomiar kontrastu wyrenderowanych stron w obu motywach bez FAIL
+
+#### Manual Verification:
+
+- Po merge'u PR A na telefonie w trybie jasnym i ciemnym: wszystkie strony czytelne i spójne, bez mrugnięcia przy ładowaniu
+- Autor (i Karolina) oceniają jasny motyw na telefonie
+
+**Implementation Note**: Po fazie 3: PR A z opisem, przegląd w porcjach, merge robi autor; potem 2.6, 3.5, 3.6 na telefonie. Następnie S-05. Fazy 4–5 jako PR B na nowej gałęzi od `main`.
+
+---
+
+## Faza 4: Stany i kitchen-sink
 
 ### Overview
 
@@ -212,65 +272,7 @@ Każda kontrolka `/dzisiaj` ma komplet stanów z macierzy `/10x-ui`; strona dewe
 - W `npm run dev` `/dev/dzisiaj-stany` zwraca 200 i pokazuje macierz
 - Po wdrożeniu `curl` na produkcyjne `/dev/dzisiaj-stany` → 404 (lekcja nr 4)
 
-**Implementation Note**: Po fazie 3 zatrzymaj się na przejście klawiaturą (3.5–3.7). Krok 3.8 po merge'u PR B.
-
----
-
-## Faza 4: Migracja stron i jasny motyw
-
-### Overview
-
-Pozostałe strony i komponenty przechodzą na tokeny i język Joyful; aplikacja wyświetla jasny albo ciemny motyw według ustawień telefonu.
-
-### Changes Required:
-
-#### 1. Ekran zrzutu
-
-**Files**: `src/components/dump/DumpFlow.tsx`, `src/components/dump/ManualPick.tsx`, `src/pages/index.astro`
-
-**Intent**: Pole zrzutu, propozycja i tryb bez AI na tokenach; akcent AI w lavender.
-
-**Contract**: pole tekstu `bg-card border-input rounded-xl`, główna akcja („Uporządkuj”, „Biorę to”) `Button` pigułka (reguła „jedna główna akcja naraz” z `dump-view.ts` bez zmian), propozycja na `lavender-surface` z nagłówkiem `text-lavender-ink` (akcent AI), karta zgody na `lavender-surface`; komunikaty błędów `text-warning` + `CircleAlert`; zachowane wszystkie atrybuty `data-*`, teksty i logika.
-
-#### 2. Historia i zgoda
-
-**Files**: `src/components/history/DumpHistory.tsx`, `src/pages/historia.astro`, `src/components/consent/ConsentSettings.tsx`, `src/components/consent/DeleteAllData.tsx`, `src/pages/zgoda.astro`
-
-**Intent**: Karty zrzutów i ustawienia na tokenach; rose tylko dla usuwania.
-
-**Contract**: karty `bg-card border-border rounded-xl`, akcje `Button` (`outline`/`ghost`); „Usuń zrzut” i „Usuń wszystkie dane” — potwierdzenie na `rose-surface`, przycisk `variant="destructive"`; zachowane `data-dump-id`, `<time datetime>`, `data-testid="consent-state"` i ich treść (smoke `smoke.mjs:172, 203, 245`).
-
-#### 3. Logowanie i wspólne
-
-**Files**: `src/pages/auth/signin.astro`, `check-email.astro`, `confirm.astro`, `src/components/auth/FormField.tsx`, `SubmitButton.tsx`, `ServerError.tsx`, `src/components/Banner.astro`
-
-**Intent**: Ekrany logowania i komunikaty na tokenach.
-
-**Contract**: karta logowania `bg-card rounded-xl`; `SubmitButton` bez nadpisań koloru (domyślny `Button`); błędy formularza `text-warning` + `CircleAlert` (bez czerwieni); `Banner` z klasami tokenów (`sky`/`peach`) zamiast hex w `<style>`.
-
-#### 4. Motyw według ustawień telefonu
-
-**File**: `src/layouts/Layout.astro`
-
-**Intent**: Jasny albo ciemny motyw zgodnie z `prefers-color-scheme`, bez mrugnięcia.
-
-**Contract**: statyczne `class="dark"` zastąpione inline `<script is:inline>` jako pierwszy element `<head>` po `meta charset`/`viewport`, przed `<slot name="head" />` (`Layout.astro:20`) i arkuszami stylów (inaczej mrugnięcie). Skrypt ustawia `document.documentElement.classList.toggle("dark", matchMedia("(prefers-color-scheme: dark)").matches)` i nasłuchuje zmiany; `<meta name="color-scheme" content="light dark">`; bez `localStorage`. Komentarz: projekt nie ma CSP; jeśli dojdzie, skrypt wymaga nonce albo hasha.
-
-### Success Criteria:
-
-#### Automated Verification:
-
-- Skan literałów na `src/pages`, `src/components`, `src/layouts` (bez `src/components/ui/`) zwraca 0 (było 103)
-- `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą; smoke w CI zielony (wszystkie atrybuty i teksty zachowane)
-- Zrzuty stron publicznych w obu motywach (emulacja `prefers-color-scheme`) i kitchen-sink: czytelne, bez białych liter na jasnym tle
-- Raport kontrastu nowych kombinacji (lavender w propozycji, rose w potwierdzeniu usuwania, warning w formularzach) bez FAIL w obu motywach
-
-#### Manual Verification:
-
-- Po merge'u PR B na telefonie w trybie jasnym i ciemnym: `/`, `/dzisiaj`, `/historia`, `/zgoda`, logowanie — czytelne, spójne, bez mrugnięcia przy ładowaniu
-- Autor (i Karolina) oceniają jasny motyw na telefonie
-
-**Implementation Note**: Po fazie 4 zrzuty obu motywów do akceptacji autora przed fazą 5.
+**Implementation Note**: Po fazie 3 zatrzymaj się na przejście klawiaturą (4.5–4.7). Krok 4.8 po merge'u PR B.
 
 ---
 
@@ -370,52 +372,52 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 
 #### Manual
 
-- [ ] 1.5 Autor akceptuje zrzuty stron publicznych
+- [x] 1.5 Autor akceptuje zrzuty stron publicznych
 - [ ] 1.6 Po merge'u PR A na telefonie: `/`, `/historia`, `/zgoda` mają płaskie tło i czytelny tekst; kontrolki w ciemnym schemacie
 
-### Phase 2: /dzisiaj w języku Amie
+### Phase 2: Koncepcja A · Agenda na ekranach Logowanie, Nowy zrzut i Dzisiaj
 
 #### Automated
 
-- [ ] 2.1 Skan literałów na plikach widoku `/dzisiaj` zwraca 0 (było 16)
-- [ ] 2.2 `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą; smoke w CI zielony
-- [ ] 2.3 Zrzuty `/dzisiaj` na atrapie danych (ciemny i jasny, 390 i 1280 px) zgodne z prototypem
-- [ ] 2.4 Raport kontrastu rzeczywistych kombinacji widoku bez FAIL w obu motywach
+- [ ] 2.1 Skan literałów na plikach fazy 2 zwraca 0
+- [ ] 2.2 `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą
+- [ ] 2.3 Zrzuty trzech ekranów w obu motywach zgodne z prototypem A
+- [ ] 2.4 Pomiar kontrastu wyrenderowanych stron bez FAIL, teksty ≥ 7:1 w obu motywach
 
 #### Manual
 
-- [ ] 2.5 Autor ocenia zrzuty „po” obok prototypu
-- [ ] 2.6 Po merge'u PR A na telefonie: odhaczenie i „Cofnij” działają, „Dzisiaj” oznaczone, nagłówek w jednym rzędzie; pasek poprawny na `/`, `/historia`, `/zgoda`
+- [ ] 2.5 Autor ocenia zrzuty obok prototypu A
+- [ ] 2.6 Po merge'u PR A na telefonie: logowanie, zrzut → plan → Dzisiaj, odhaczenie i „Cofnij” działają; pasek nie zasłania treści
 
-### Phase 3: Stany i kitchen-sink
+### Phase 3: Historia, zgoda i motyw według ustawień telefonu
 
 #### Automated
 
-- [ ] 3.1 Smoke: w buildzie produkcyjnym `GET /dev/dzisiaj-stany` zwraca 404, po kroku-strażniku z 200
-- [ ] 3.2 Skan literałów na stronie kitchen-sink zwraca 0
-- [ ] 3.3 Raport kontrastu stanów bez FAIL w obu motywach
-- [ ] 3.4 `npm run lint`, `npx astro check`, `npm test` przechodzą
+- [ ] 3.1 Skan literałów na całym UI zwraca 0 (było 103)
+- [ ] 3.2 `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą; smoke w CI zielony
+- [ ] 3.3 Zrzuty stron publicznych w obu motywach bez mrugnięcia
+- [ ] 3.4 Pomiar kontrastu wyrenderowanych stron w obu motywach bez FAIL
 
 #### Manual
 
-- [ ] 3.5 Autor przechodzi klawiaturą po `/dev/dzisiaj-stany` w obu motywach
-- [ ] 3.6 Zrzuty kitchen-sink (komputer + telefon) zaakceptowane
-- [ ] 3.7 W `npm run dev` `/dev/dzisiaj-stany` zwraca 200 i pokazuje macierz
-- [ ] 3.8 Po wdrożeniu `curl` na produkcyjne `/dev/dzisiaj-stany` → 404
+- [ ] 3.5 Po merge'u PR A na telefonie w trybie jasnym i ciemnym: wszystkie strony czytelne, spójne, bez mrugnięcia
+- [ ] 3.6 Autor (i Karolina) oceniają jasny motyw na telefonie
 
-### Phase 4: Migracja stron i jasny motyw
+### Phase 4: Stany i kitchen-sink
 
 #### Automated
 
-- [ ] 4.1 Skan literałów na całym UI (bez `src/components/ui/`) zwraca 0 (było 103)
-- [ ] 4.2 `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą; smoke w CI zielony
-- [ ] 4.3 Zrzuty stron publicznych w obu motywach i kitchen-sink: czytelne, bez białych liter na jasnym tle
-- [ ] 4.4 Raport kontrastu nowych kombinacji bez FAIL w obu motywach
+- [ ] 4.1 Smoke: w buildzie produkcyjnym `GET /dev/dzisiaj-stany` zwraca 404, po kroku-strażniku z 200
+- [ ] 4.2 Skan literałów na stronie kitchen-sink zwraca 0
+- [ ] 4.3 Raport kontrastu stanów bez FAIL w obu motywach
+- [ ] 4.4 `npm run lint`, `npx astro check`, `npm test` przechodzą
 
 #### Manual
 
-- [ ] 4.5 Po merge'u PR B na telefonie w trybie jasnym i ciemnym: wszystkie strony czytelne, spójne, bez mrugnięcia
-- [ ] 4.6 Autor (i Karolina) oceniają jasny motyw na telefonie
+- [ ] 4.5 Autor przechodzi klawiaturą po `/dev/dzisiaj-stany` w obu motywach
+- [ ] 4.6 Zrzuty kitchen-sink (komputer + telefon) zaakceptowane
+- [ ] 4.7 W `npm run dev` `/dev/dzisiaj-stany` zwraca 200 i pokazuje macierz
+- [ ] 4.8 Po wdrożeniu `curl` na produkcyjne `/dev/dzisiaj-stany` → 404
 
 ### Phase 5: Zabezpieczenie
 
