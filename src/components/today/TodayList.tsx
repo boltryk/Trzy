@@ -192,7 +192,7 @@ export function ActionBar({
         text ? "border-border bg-popover min-h-11 rounded-full border py-1.5 pr-1.5 pl-5 shadow-lg" : ""
       }`}
     >
-      <p role="status" aria-live="polite" className="text-foreground flex items-center gap-2 text-sm font-medium">
+      <p role="status" aria-live="polite" className="text-foreground flex items-center gap-2 text-sm font-medium text-blue-100">
         {text ? (
           error ? (
             <CircleAlert aria-hidden="true" className="text-warning size-4 shrink-0" />
