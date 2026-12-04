@@ -288,7 +288,7 @@ Kolejny agent nie wróci po cichu do literałów, a reguła mówi mu, gdzie są 
 
 **Intent**: Skan `/10x-ui` w CI na całym UI aplikacji.
 
-**Contract**: skrypt Node bez zależności; regex ze skilla `/10x-ui` (hex, `rgb/hsl/oklch(`, wartości arbitralne `-[…px|rem]`, klasy palety Tailwinda dla `bg|text|border|ring|outline|from|via|to|fill|stroke|shadow|divide|accent|decoration|placeholder`); zakres: `src/pages`, `src/components`, `src/layouts` bez `src/components/ui/`; wyjście `plik:linia: trafienie`, kod 1 przy trafieniu; `npm run lint:ui`; krok w jobie `ci` po `npm run lint` (`ci.yml:20`).
+**Contract**: skrypt Node bez zależności; regex ze skilla `/10x-ui` (hex, `rgb/hsl/oklch(`, wartości arbitralne `-[…px|rem]`, klasy palety Tailwinda dla `bg|text|border|ring|outline|from|via|to|fill|stroke|shadow|divide|accent|decoration|placeholder`) z warunkiem `(?![-\w])` po nazwie koloru — inaczej `text-rose-ink`, `fill-rose-surface` (nasze tokeny pasteli) dają fałszywy alarm (znalezisko z prototypów 4.12); zakres: `src/pages`, `src/components`, `src/layouts` bez `src/components/ui/`; wyjście `plik:linia: trafienie`, kod 1 przy trafieniu; `npm run lint:ui`; krok w jobie `ci` po `npm run lint` (`ci.yml:20`).
 
 #### 2. Reguła dla agentów
 
