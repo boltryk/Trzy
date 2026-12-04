@@ -222,7 +222,7 @@ export default function DumpHistory({ dumps, onlyPage }: { dumps: HistoryDump[];
       <div className="bg-sky-surface text-sky-ink flex flex-col gap-4 rounded-2xl p-6">
         <p>Nie masz jeszcze zapisanych zrzutów.</p>
         <a href="/" className={buttonVariants({ variant: "default" })}>
-          Nowy zrzut
+          Wpisz, co masz w głowie
         </a>
       </div>
     );

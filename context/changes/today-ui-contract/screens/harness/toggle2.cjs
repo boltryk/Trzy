@@ -1,0 +1,11 @@
+const { chromium } = require('playwright'); const H=process.argv[2];
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,colorScheme:'dark'});const p=await ctx.newPage();
+ const st=async(l)=>{await p.waitForTimeout(80);console.log(l.padEnd(40), await p.evaluate(()=>`html.dark=${document.documentElement.classList.contains('dark')} | wciśnięty=${[...document.querySelectorAll('[data-theme-choice]')].filter(x=>x.getAttribute('aria-pressed')==='true').map(x=>x.dataset.themeChoice).join(',')} | zapis=${localStorage.getItem('trzy:theme')}`))};
+ await p.goto('http://127.0.0.1:4399/page-today-full.html');await st('1. pierwsze wejście, urządzenie ciemne');
+ await p.emulateMedia({colorScheme:'light'});await st('2. urządzenie → jasne (bez klikania)');
+ await p.click('[data-theme-choice="dark"]');await st('3. klik „ciemny”');
+ await p.emulateMedia({colorScheme:'dark'});await p.emulateMedia({colorScheme:'light'});await st('4. urządzenie zmienia tryb');
+ await p.reload();await st('5. przeładowanie (urządzenie jasne)');
+ await p.click('[data-theme-choice="light"]');await st('6. klik „jasny”');
+ console.log('przyciski:',await p.evaluate(()=>[...document.querySelectorAll('[data-theme-choice]')].map(x=>`${x.getAttribute('aria-label')} ${x.getBoundingClientRect().width|0}x${x.getBoundingClientRect().height|0}`).join(' · ')));
+ await b.close();})();
