@@ -431,7 +431,7 @@ Istniejące kroki C („history shows exactly 1 dump”, usunięcie danych) bez 
 - [x] 3.2 Testy Vitest takeForToday i today-continue przechodzą — 6bf4f3b
 - [x] 3.3 Smoke z krokami kontynuacji i izolacją B przechodzi w CI — 6bf4f3b
 - [x] 3.4 lint, lint:ui, astro check, test i build przechodzą — 6bf4f3b
-- [ ] 3.5 CI na gałęzi zielone
+- [x] 3.5 CI na gałęzi zielone — 0a962c0
 
 #### Manual
 
