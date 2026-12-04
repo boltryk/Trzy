@@ -423,9 +423,9 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 
 #### Automated
 
-- [x] 5.1 `npm run lint:ui` przechodzi na czystym kodzie
-- [ ] 5.2 Dowód blokady: celowy literał daje czerwony `ci` na `lint:ui`, revert przywraca zielony
-- [ ] 5.3 `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą; CI zielone na PR B
+- [x] 5.1 `npm run lint:ui` przechodzi na czystym kodzie — 2c90366
+- [x] 5.2 Dowód blokady: celowy literał daje czerwony `ci` na `lint:ui`, revert przywraca zielony — b508732 (czerwony lint:ui), 557f58c (zielony po revercie)
+- [x] 5.3 `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą; CI zielone na PR B — 557f58c
 
 #### Manual
 
