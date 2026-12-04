@@ -1,5 +1,7 @@
+import { CircleAlert, Sparkles } from "lucide-react";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { CONSENT_VERSION } from "@/lib/consent-text";
 import { formatDay } from "@/lib/dumps-format";
 
@@ -8,8 +10,7 @@ import { formatDay } from "@/lib/dumps-format";
 
 const FALLBACK_ERROR = "Coś poszło nie tak. Spróbuj jeszcze raz.";
 
-const button =
-  "inline-flex min-h-11 w-full items-center justify-center rounded-lg px-4 font-medium transition-colors disabled:opacity-60";
+// Koncepcja A · Agenda: AI = lawenda. Kolory tylko z tokenów, bez czerwieni (reguła 2).
 
 async function sendJson(
   method: "POST" | "DELETE",
@@ -63,29 +64,32 @@ export default function ConsentSettings({ acceptedDay }: { acceptedDay: string |
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="font-medium" data-testid="consent-state">
-        {day ? `Zgoda wyrażona ${day}` : "Nie wyrażono zgody"}
-      </p>
-      {day ? (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void withdraw()}
-          className={`${button} border border-white/20 text-white hover:bg-white/10`}
-        >
-          {busy ? "Wycofuję…" : "Wycofaj zgodę"}
-        </button>
-      ) : (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void agree()}
-          className={`${button} bg-purple-500 text-white hover:bg-purple-400`}
-        >
-          {busy ? "Zapisuję zgodę…" : "Zgadzam się"}
-        </button>
-      )}
-      <p role="status" aria-live="polite" className="text-sm text-blue-100">
+      <div className="bg-lavender-surface text-lavender-ink flex flex-col gap-3 rounded-2xl p-4">
+        <div className="flex items-center gap-2">
+          <Sparkles aria-hidden="true" className="size-4 shrink-0" />
+          {/* Sam tekst w <p>: smoke czyta stan zgody wyrażeniem `data-testid="consent-state"[^>]*>([^<]*)<`. */}
+          <p className="font-semibold" data-testid="consent-state">
+            {day ? `Zgoda wyrażona ${day}` : "Nie wyrażono zgody"}
+          </p>
+        </div>
+        {day ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={() => void withdraw()}
+            className="text-foreground w-full"
+          >
+            {busy ? "Wycofuję…" : "Wycofaj zgodę"}
+          </Button>
+        ) : (
+          <Button type="button" disabled={busy} onClick={() => void agree()} className="w-full">
+            {busy ? "Zapisuję zgodę…" : "Zgadzam się"}
+          </Button>
+        )}
+      </div>
+      <p role="status" aria-live="polite" className="text-warning flex items-center gap-2 text-sm">
+        {message ? <CircleAlert aria-hidden="true" className="size-4 shrink-0" /> : null}
         {message}
       </p>
     </div>

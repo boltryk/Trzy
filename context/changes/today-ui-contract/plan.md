@@ -379,10 +379,10 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 
 #### Automated
 
-- [x] 2.1 Skan literałów na plikach fazy 2 zwraca 0
-- [x] 2.2 `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą
-- [x] 2.3 Zrzuty trzech ekranów w obu motywach zgodne z prototypem A
-- [x] 2.4 Pomiar kontrastu wyrenderowanych stron bez FAIL, teksty ≥ 7:1 w obu motywach
+- [x] 2.1 Skan literałów na plikach fazy 2 zwraca 0 — 9121f3f
+- [x] 2.2 `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą — 9121f3f
+- [x] 2.3 Zrzuty trzech ekranów w obu motywach zgodne z prototypem A — 9121f3f
+- [x] 2.4 Pomiar kontrastu wyrenderowanych stron bez FAIL, teksty ≥ 7:1 w obu motywach — 9121f3f
 
 #### Manual
 
@@ -393,10 +393,10 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 
 #### Automated
 
-- [ ] 3.1 Skan literałów na całym UI zwraca 0 (było 103)
+- [x] 3.1 Skan literałów na całym UI zwraca 0 (było 103)
 - [ ] 3.2 `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą; smoke w CI zielony
-- [ ] 3.3 Zrzuty stron publicznych w obu motywach bez mrugnięcia
-- [ ] 3.4 Pomiar kontrastu wyrenderowanych stron w obu motywach bez FAIL
+- [x] 3.3 Zrzuty stron publicznych w obu motywach bez mrugnięcia
+- [x] 3.4 Pomiar kontrastu wyrenderowanych stron w obu motywach bez FAIL
 
 #### Manual
 
