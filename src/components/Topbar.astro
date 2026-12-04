@@ -3,7 +3,7 @@
 // u góry logo i „Wyloguj”, na dole pływający pasek-pigułka z trzema zakładkami (wygodny kciukiem na telefonie).
 // Strona z paskiem potrzebuje dolnego odstępu (pb-32), żeby treść nie chowała się pod nim.
 // „Wyloguj” czyści też szkice zrzutu w tej przeglądarce (S-03): na współdzielonym telefonie nic nie zostaje.
-import { History, LogOut, PencilLine, Sun } from "lucide-react";
+import { History, LogOut, Moon, PencilLine, Smartphone, Sun } from "lucide-react";
 
 import Wordmark from "@/components/brand/Wordmark.astro";
 
@@ -14,6 +14,13 @@ const tabs = [
   { href: "/dzisiaj", label: "Dzisiaj", Icon: Sun },
   { href: "/historia", label: "Historia", Icon: History },
 ];
+// Przełącznik motywu: nazwa każdego przycisku mówi, co robi (lekcja „nazywaj element jego akcją”);
+// wybrany ma aria-pressed="true", a wygląd bierze się z tego atrybutu (wariant aria-pressed:). Stan ustawia skrypt niżej.
+const themes = [
+  { value: "light", label: "Motyw jasny", Icon: Sun },
+  { value: "dark", label: "Motyw ciemny", Icon: Moon },
+  { value: "system", label: "Motyw jak w telefonie", Icon: Smartphone },
+];
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 ---
 
@@ -21,15 +28,33 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
   <a href="/dzisiaj" class:list={`flex min-h-11 items-center rounded-full pr-2 ${focus}`}>
     <Wordmark />
   </a>
-  <form method="POST" action="/api/auth/signout" data-signout>
-    <button
-      type="submit"
-      aria-label="Wyloguj"
-      class:list={`flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground ${focus}`}
-    >
-      <LogOut aria-hidden="true" className="size-5" />
-    </button>
-  </form>
+  <div class="flex items-center gap-1">
+    <div role="group" aria-label="Motyw" class="flex rounded-full bg-muted p-0.5">
+      {themes.map(({ value, label, Icon }) => (
+        <button
+          type="button"
+          data-theme-choice={value}
+          aria-label={label}
+          aria-pressed="false"
+          class:list={[
+            "flex size-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm",
+            focus,
+          ]}
+        >
+          <Icon aria-hidden="true" className="size-4" />
+        </button>
+      ))}
+    </div>
+    <form method="POST" action="/api/auth/signout" data-signout>
+      <button
+        type="submit"
+        aria-label="Wyloguj"
+        class:list={`flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground ${focus}`}
+      >
+        <LogOut aria-hidden="true" className="size-5" />
+      </button>
+    </form>
+  </div>
 </header>
 
 <nav
@@ -59,6 +84,9 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 
 <script>
   import { clearAllDrafts, SIGNOUT_EVENT } from "@/lib/draft";
+  import { initThemeToggle } from "@/lib/theme-toggle";
+
+  initThemeToggle(document, window);
 
   // Bez preventDefault: formularz wysyła się zawsze, więc wylogowanie działa także, gdy czyszczenie zawiedzie.
   for (const form of document.querySelectorAll<HTMLFormElement>("form[data-signout]")) {

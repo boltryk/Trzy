@@ -1,0 +1,13 @@
+const { chromium } = require('playwright'); const H=process.argv[2];
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,colorScheme:'dark'});const p=await ctx.newPage();
+ const url='http://127.0.0.1:4399/page-today-full.html';
+ const state=async(l)=>console.log(l.padEnd(34), await p.evaluate(()=>`html.dark=${document.documentElement.classList.contains('dark')} | wybrany=${[...document.querySelectorAll('[data-theme-choice]')].filter(x=>x.getAttribute('aria-pressed')==='true').map(x=>x.dataset.themeChoice).join(',')} | storage=${localStorage.getItem('trzy:theme')}`));
+ await p.goto(url);await state('1. start, telefon ciemny');
+ await p.click('[data-theme-choice="light"]');await state('2. klik „jasny”');await p.screenshot({path:H+'/toggle-light.png'});
+ await p.reload();await state('3. przeładowanie');
+ await p.emulateMedia({colorScheme:'light'});await p.emulateMedia({colorScheme:'dark'});await state('4. telefon zmienia tryb');
+ await p.click('[data-theme-choice="system"]');await state('5. klik „jak w telefonie”');
+ await p.emulateMedia({colorScheme:'light'});await p.waitForTimeout(100);await state('6. telefon → jasny');
+ await p.click('[data-theme-choice="dark"]');await state('7. klik „ciemny”');await p.screenshot({path:H+'/toggle-dark.png'});
+ const sizes=await p.evaluate(()=>[...document.querySelectorAll('[data-theme-choice]')].map(x=>{const r=x.getBoundingClientRect();return `${x.getAttribute('aria-label')} ${r.width|0}x${r.height|0}`}));console.log('rozmiary:',sizes.join(' · '));
+ await b.close();})();

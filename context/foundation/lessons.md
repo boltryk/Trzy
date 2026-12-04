@@ -57,3 +57,17 @@
 - **Problem**: Wdrożenie kodu przed zastosowaniem wymaganej migracji powoduje niespójność pomiędzy aplikacją a bazą danych. W PR #39 kod wdrożony na produkcji wywoływał funkcję, która nie istniała jeszcze w produkcyjnej bazie danych. Poprawne testy lokalne i zielony CI nie gwarantują zgodności ze stanem środowiska produkcyjnego.
 - **Rule**: Zawsze traktuj migrację bazy danych jako warunek wstępny wdrożenia zależnego od niej kodu. Jeżeli merge PR-a automatycznie uruchamia deployment produkcyjny, przed merge zastosuj zatwierdzoną migrację na produkcji oraz zweryfikuj jej poprawność. Nie uznawaj samej obecności pliku migracji w repozytorium za dowód jej wykonania. Zapewnij kompatybilność migracji z aktualnie działającą wersją aplikacji. Zmiany niekompatybilne wstecz realizuj etapowo, zgodnie ze wzorcem Expand–Contract.
 - **Applies to**: plan, plan-review, implement, impl-review
+
+## Uruchamiaj bramki na stanie, który commitujesz
+
+- **Context**: Każdy commit i push zamykający fazę albo PR, zwłaszcza gdy po bramkach dochodzą do repo nowe pliki: dowody, skrypty pomocnicze, zrzuty, uprzęże testowe w `context/` albo poza `src/`.
+- **Problem**: Bramki (lint, `astro check`, testy, build) były zielone lokalnie, ale uruchomione przed skopiowaniem do repo uprzęży zrzutów (`screens/harness/render.test.ts`). CI na PR #43 padło na `astro check`, który sprawdza typy w całym repo, także w `context/`. Dzień wcześniej ten sam schemat dał czerwony lint na skryptach prototypu. Zielony wynik lokalny dotyczył innego stanu niż ten w commicie.
+- **Rule**: Zawsze uruchamiaj pełny zestaw bramek po ostatniej zmianie w drzewie roboczym, tuż przed commitem, na dokładnie tym zbiorze plików, który trafi do repo. Każdy nowy plik poza `src/` (dowody, skrypty, uprzęże) sprawdź pod kątem tego, czy obejmują go narzędzia skanujące całe repo (ESLint, `tsc`/`astro check`, prettier). Jeśli to nie kod aplikacji, wyklucz katalog jawnie i z komentarzem, a nie przez rozluźnienie reguł.
+- **Applies to**: implement, impl-review
+
+## Sprawdzaj zasłonięty fokus przy elementach przyklejonych do ekranu
+
+- **Context**: Każdy widok z elementem `position: fixed` albo `sticky` przy krawędzi ekranu (pływający pasek nawigacji, przyklejona główna akcja, pasek „Cofnij”, baner), w szczególności na telefonie.
+- **Problem**: Pomiar kontrastu na 222 elementach dał 0 FAIL, a mimo to ekran Dzisiaj łamał WCAG 2.2 AA (2.4.11): przy przechodzeniu klawiszem Tab trzecie pole wyboru dostawało fokus pod pływającym paskiem nawigacji. Testy statyczne (kontrast, skan klas, zrzut ekranu) nie widzą interakcji, więc problem wyszedł dopiero w przeglądzie w porcjach (PR #43).
+- **Rule**: Przy każdym nowym elemencie przyklejonym do krawędzi ekranu przejdź stronę klawiszem Tab w wąskim oknie (np. 390×640) i sprawdź, czy element z fokusem nie nachodzi na przyklejone warstwy (skrypt `focus.cjs` z `today-ui-contract`). Rezerwuj im miejsce: `scroll-padding` na `<html>` dla przewijania oraz dolny odstęp treści (`pb-*`) dla końca strony.
+- **Applies to**: plan, implement, impl-review
