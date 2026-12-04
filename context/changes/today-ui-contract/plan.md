@@ -394,7 +394,7 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 #### Automated
 
 - [x] 3.1 Skan literałów na całym UI zwraca 0 (było 103) — 3f716e6
-- [ ] 3.2 `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą; smoke w CI zielony
+- [x] 3.2 `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą; smoke w CI zielony — f4efef4
 - [x] 3.3 Zrzuty stron publicznych w obu motywach bez mrugnięcia — 3f716e6
 - [x] 3.4 Pomiar kontrastu wyrenderowanych stron w obu motywach bez FAIL — 3f716e6
 
