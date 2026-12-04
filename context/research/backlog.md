@@ -307,7 +307,7 @@ Jako użytkownik chcę, żeby aplikacja działała bez zasięgu i mogła wysyła
 
 ## NOT NOW (poza MVP, nowe pomysły lądują tutaj)
 
-- **Następny slice po S-05: granica dnia per użytkownik (B3, decyzja autora 4.12).** Użytkownik ustawia godzinę początku dnia (dziś stała 4:00 Europe/Warsaw). Zakres: tabela `user_settings` (`day_start`, RLS `user_id = auth.uid()`, `on delete cascade`, migracja na produkcji przed merge'em), `day_key` liczony z ustawienia wszędzie, gdzie dziś jest 4:00 (`create_plan`, odczyt „Dzisiaj”, reguła widoku „Później” z S-05, granica w prompcie), sekcja ustawień z walidacją godziny, zmiana FR-012 w PRD i wpis w `decisions.md`. Do rozstrzygnięcia w planie: zmiana godziny w trakcie dnia (pozycje nie mogą zniknąć ani się zdublować, reguła 7) i test granicy.
+- **Następny slice po S-05: granica dnia per użytkownik (B3, decyzja autora 4.12).** Użytkownik ustawia godzinę początku dnia (dziś stała 4:00 Europe/Warsaw). Zakres: tabela `user_settings` (`day_start`, RLS `user_id = auth.uid()`, `on delete cascade`, migracja na produkcji przed merge'em), `day_key` liczony z ustawienia wszędzie, gdzie dziś jest 4:00 (`create_plan`, odczyt „Dzisiaj”, reguła widoku „Później” z S-05, granica w prompcie), sekcja ustawień z walidacją godziny, zmiana FR-012 w PRD i wpis w `decisions.md`. Do rozstrzygnięcia w planie: zmiana godziny w trakcie dnia (pozycje nie mogą zniknąć ani się zdublować, reguła 7) i test granicy. Zaraz po B3: S-06 (ekran „Później”), bo po S-05 pozycje wracające do „Później” bez twardego terminu nie są widoczne w UI (F2 z przeglądu planu S-05).
 - Typy `idea` i `reminder` w modelu danych.
 - Logika AI na `pick_count` (w MVP tylko zapis licznika).
 - Integracje z komunikatorami (WhatsApp, Messenger, SMS).

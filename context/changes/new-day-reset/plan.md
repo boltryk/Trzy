@@ -36,7 +36,7 @@ S-05 z roadmapy (FR-012, `context/foundation/prd.md:90`). Po granicy dnia (4:00 
 
 - Bez crona i bez zapisu przy otwarciu `/dzisiaj` (lekcja nr 1, decyzja 2). Jedyny zapis to „Weź na dziś” po kliknięciu (reguła 3).
 - Bez zmian w `create_plan` (decyzja 3) i w `PATCH /api/items/[id]`.
-- Bez widoku „Później”, archiwizacji po 14 dniach i liczników (S-06, FR-013).
+- Bez widoku „Później”, archiwizacji po 14 dniach i liczników (S-06, FR-013). Skutek (F2 z przeglądu planu): pozycje, które wróciły do „Później”, są widoczne w UI tylko przez kartę kontynuacji (gdy plan dnia jest pusty) i sekcję terminów (`is_hard`, termin ≤ dziś). Po nowym „Biorę to” wczorajsze niezrobione pozycje bez twardego terminu nie są nigdzie widoczne aż do S-06; dane zostają. Handoff to opisuje, a S-06 idzie zaraz po B3.
 - Bez granicy dnia per użytkownik (B3, następny slice, `context/research/backlog.md:310`) i bez osobnego mechanizmu wieczornego planu (B2: wystarcza karta, decyzja 5).
 - `done_at` nie pojawia się w UI ani w API (reguła 2).
 - Bez zmiany `laterTitles` i danych wysyłanych do modelu, bez podbicia `CONSENT_VERSION` (R3).
@@ -319,7 +319,7 @@ Istniejące kroki C („history shows exactly 1 dump”, usunięcie danych) bez 
 
 **Intent**: Następny agent zna nowe niezmienniki.
 
-**Contract**: `AGENTS.md`, sekcja „Struktura i konwencje”: `done_at` ustawia trigger (nie zapisuj z aplikacji); tożsamość planu dnia = `(day_key, dump_id)` z najnowszym `planned_at` (lustro `latestPlan` ↔ `take_for_today`); „Później” liczone przy odczycie (`isLater`); `POST /api/items/take`; testy SQL `npx supabase test db` (`supabase/tests/`); smoke potrzebuje `SMOKE_DB_URL` i `psql`. Handoff: stan FR, R1–R5.
+**Contract**: `AGENTS.md`, sekcja „Struktura i konwencje”: `done_at` ustawia trigger (nie zapisuj z aplikacji); tożsamość planu dnia = `(day_key, dump_id)` z najnowszym `planned_at` (lustro `latestPlan` ↔ `take_for_today`); „Później” liczone przy odczycie (`isLater`); `POST /api/items/take`; testy SQL `npx supabase test db` (`supabase/tests/`); smoke potrzebuje `SMOKE_DB_URL` i `psql`. Handoff: stan FR, R1–R5 oraz luka widoczności „Później” do S-06 (F2 z przeglądu planu); kolejność po S-05: B3, potem S-06.
 
 ### Success Criteria:
 
