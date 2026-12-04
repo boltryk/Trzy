@@ -1,10 +1,15 @@
+import { Check } from "lucide-react";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { MAX_MANUAL } from "@/lib/fragments";
 
 // Tryb bez AI (FR-009, reguła 5): użytkownik sam wybiera do 3 fragmentów swojego zrzutu na dziś.
 // Komponent tylko zbiera wybór; kiedy go pokazać i jak zapisać, decyduje DumpFlow.
 // Limit 3 pilnuje UI (czwarte pole zablokowane) i drugi raz serwer (walidator i create_plan, reguła 1).
+// Koncepcja A · Agenda: fragmenty jako wiersze-pigułki z natywnym, okrągłym polem wyboru (appearance-none,
+// semantyka i klawiatura bez zmian), ptaszek jako ikona nałożona przez peer-checked; zablokowane pola
+// bez przezroczystości tekstu, tylko kolorem tokenu muted-foreground.
 
 interface Props {
   fragments: string[];
@@ -29,10 +34,10 @@ export default function ManualPick({ fragments, onSave, busy }: Props) {
 
   return (
     <section aria-labelledby="manual-pick-heading" data-testid="manual-pick" className="flex flex-col gap-3">
-      <h2 id="manual-pick-heading" tabIndex={-1} className="text-lg font-semibold focus:outline-none">
+      <h2 id="manual-pick-heading" tabIndex={-1} className="text-xl font-bold tracking-tight focus:outline-none">
         Wybierz do 3 rzeczy na dziś
       </h2>
-      <p className="text-sm text-blue-100">To fragmenty Twojego tekstu. Reszta może poczekać.</p>
+      <p className="text-muted-foreground text-sm">To fragmenty Twojego tekstu. Reszta może poczekać.</p>
       <ul className="flex flex-col gap-2">
         {fragments.map((fragment, index) => {
           const checked = selected.includes(index);
@@ -40,36 +45,45 @@ export default function ManualPick({ fragments, onSave, busy }: Props) {
           return (
             <li key={fragment}>
               <label
-                className={`flex min-h-11 items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-3 ${
-                  disabled ? "opacity-60" : "cursor-pointer hover:bg-white/10"
-                }`}
+                className={`flex min-h-12 items-center gap-3 rounded-3xl border px-4 py-3 ${
+                  checked ? "border-primary bg-accent text-accent-foreground" : "border-border bg-card"
+                } ${disabled ? "text-muted-foreground cursor-not-allowed" : "hover:bg-accent cursor-pointer"}`}
               >
-                <input
-                  type="checkbox"
-                  data-testid="manual-fragment"
-                  checked={checked}
-                  disabled={disabled}
-                  onChange={() => {
-                    toggle(index);
-                  }}
-                  className="mt-0.5 size-5 shrink-0 accent-purple-500"
-                />
+                <span className="relative flex size-6 shrink-0">
+                  <input
+                    type="checkbox"
+                    data-testid="manual-fragment"
+                    checked={checked}
+                    disabled={disabled}
+                    onChange={() => {
+                      toggle(index);
+                    }}
+                    className="peer border-input bg-card checked:border-primary checked:bg-primary focus-visible:outline-ring disabled:border-border size-6 shrink-0 cursor-pointer appearance-none rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed"
+                  />
+                  <Check
+                    aria-hidden="true"
+                    strokeWidth={3}
+                    className="text-primary-foreground pointer-events-none absolute inset-0 m-auto hidden size-4 peer-checked:block"
+                  />
+                </span>
                 <span className="break-words">{fragment}</span>
               </label>
             </li>
           );
         })}
       </ul>
-      <button
-        type="button"
-        disabled={busy || selected.length === 0}
-        onClick={() => {
-          onSave(selected.map((i) => fragments[i]));
-        }}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-purple-500 px-4 font-medium text-white transition-colors hover:bg-purple-400 disabled:opacity-60"
-      >
-        {busy ? "Zapisuję…" : "Biorę te rzeczy"}
-      </button>
+      <div className="sticky bottom-24 z-10">
+        <Button
+          type="button"
+          disabled={busy || selected.length === 0}
+          onClick={() => {
+            onSave(selected.map((i) => fragments[i]));
+          }}
+          className="min-h-12 w-full text-base shadow-lg"
+        >
+          {busy ? "Zapisuję…" : "Biorę te rzeczy"}
+        </Button>
+      </div>
     </section>
   );
 }

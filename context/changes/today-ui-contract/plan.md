@@ -379,10 +379,10 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 
 #### Automated
 
-- [ ] 2.1 Skan literałów na plikach fazy 2 zwraca 0
-- [ ] 2.2 `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą
-- [ ] 2.3 Zrzuty trzech ekranów w obu motywach zgodne z prototypem A
-- [ ] 2.4 Pomiar kontrastu wyrenderowanych stron bez FAIL, teksty ≥ 7:1 w obu motywach
+- [x] 2.1 Skan literałów na plikach fazy 2 zwraca 0
+- [x] 2.2 `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą
+- [x] 2.3 Zrzuty trzech ekranów w obu motywach zgodne z prototypem A
+- [x] 2.4 Pomiar kontrastu wyrenderowanych stron bez FAIL, teksty ≥ 7:1 w obu motywach
 
 #### Manual
 
