@@ -1,11 +1,18 @@
 ---
+import { CircleAlert } from "lucide-react";
+
+import Squiggle from "@/components/brand/Squiggle.astro";
 import DumpHistory, { type HistoryDump } from "@/components/history/DumpHistory";
 import Topbar from "@/components/Topbar.astro";
+import { buttonVariants } from "@/components/ui/button";
 import Layout from "@/layouts/Layout.astro";
 import { decodeCursor, encodeCursor, listDumps } from "@/lib/dumps";
 import { supabaseDumpStore } from "@/lib/dumps-store";
 import { StoreError } from "@/lib/plan-service";
 import { createClient } from "@/lib/supabase";
+
+// Fokus w pełnym kolorze (bez przezroczystości) dla zwykłych linków; przyciski mają własny z buttonVariants.
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 // Trasa chroniona w middleware. GET tylko czyta (lekcja nr 1): „Pokaż starsze” to zwykły link z kursorem,
 // zły kursor daje pierwszą stronę. Treść zrzutów nie trafia do logów, tylko kod błędu (reguła 6).
@@ -40,29 +47,31 @@ if (db && user) {
 ---
 
 <Layout title="Historia · Trzy">
-  <main class="bg-cosmic min-h-screen p-4 text-white">
-    <div class="mx-auto max-w-xl">
-      <Topbar />
-      <h1 class="mb-4 text-2xl font-semibold">Historia</h1>
+  <main class="mx-auto max-w-md px-5 pt-5 pb-32">
+    <Topbar />
+    <p class="mt-8 text-xs font-semibold tracking-widest text-muted-foreground uppercase">Twoje zrzuty</p>
+    <h1 class="mt-2 text-3xl font-bold tracking-tight">Historia</h1>
+    <Squiggle />
+    <div class="mt-6">
       {unavailable ? (
-        <p class="text-blue-100">Nie udało się wczytać historii. Odśwież stronę za chwilę.</p>
+        <p class="flex items-center gap-2 text-warning">
+          <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
+          Nie udało się wczytać historii. Odśwież stronę za chwilę.
+        </p>
       ) : (
         <DumpHistory client:load dumps={dumps} onlyPage={onlyPage} />
       )}
-      {!unavailable && olderHref ? (
-        <a
-          href={olderHref}
-          class="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-white/20 px-4 font-medium hover:bg-white/10"
-        >
-          Pokaż starsze
-        </a>
-      ) : null}
-      <a
-        href="/zgoda#usun"
-        class="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-lg px-2 text-sm text-blue-100 underline underline-offset-4 hover:bg-white/10"
-      >
-        Usuń wszystkie dane
-      </a>
     </div>
+    {!unavailable && olderHref ? (
+      <a href={olderHref} class:list={`${buttonVariants({ variant: "outline" })} mt-4 w-full`}>
+        Pokaż starsze
+      </a>
+    ) : null}
+    <a
+      href="/zgoda#usun"
+      class:list={`mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-full px-2 text-sm text-link underline underline-offset-4 hover:bg-muted ${focus}`}
+    >
+      Usuń wszystkie dane
+    </a>
   </main>
 </Layout>

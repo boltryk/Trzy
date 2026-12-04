@@ -1,6 +1,8 @@
+import { CalendarDays, Check, ChevronDown, CircleAlert, Info, Pencil, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import ConsentText from "@/components/consent/ConsentText";
+import { Button } from "@/components/ui/button";
 import { CONSENT_REQUIRED_MESSAGE, CONSENT_VERSION } from "@/lib/consent-text";
 import { dumpView } from "@/lib/dump-view";
 import { clearDraft, createDirtyFlag, type DraftStorage, loadDraft, saveDraft, SIGNOUT_EVENT } from "@/lib/draft";
@@ -48,8 +50,11 @@ function draftStorage(): DraftStorage | null {
   }
 }
 
-const button =
-  "inline-flex min-h-11 w-full items-center justify-center rounded-lg px-4 font-medium transition-colors disabled:opacity-60";
+// Koncepcja A · Agenda: tylko klasy tokenów. Główna akcja stanu (dump-view.ts) to pełna pigułka przyklejona
+// nad dolnym paskiem nawigacji; akcje drugorzędne to pigułki z obrysem albo bez tła.
+const stickyAction = "sticky bottom-24 z-10";
+const primaryPill = "min-h-12 w-full text-base shadow-lg";
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /** `status` 0 oznacza brak odpowiedzi (błąd sieci); wtedy `data` jest puste. */
 async function postJson(
@@ -75,16 +80,39 @@ function formatDue(dueDate: string): string {
   return new Date(`${dueDate}T12:00:00`).toLocaleDateString("pl-PL", { day: "numeric", month: "long" });
 }
 
-function ItemCard({ item }: { item: ProposalItem }) {
+/** Komunikat w regionie `aria-live`: ikona tylko przy treści, kolor ostrzeżenia zamiast czerwieni (reguła 2). */
+function StatusText({ text }: { text: string }) {
+  return text ? (
+    <>
+      <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <span>{text}</span>
+    </>
+  ) : null;
+}
+
+/** Blok propozycji z lawendową krawędzią; numer 1–3 tylko dla pozycji „Dzisiaj”. */
+function ItemCard({ item, n }: { item: ProposalItem; n?: number }) {
   return (
-    <li className="rounded-xl border border-white/10 bg-white/5 p-4">
-      <p className="font-medium">{item.title}</p>
-      <p className="mt-1 text-sm text-blue-100">{item.next_action}</p>
-      {item.is_hard && item.due_date ? (
-        <p className="mt-2 inline-block rounded-md bg-white/10 px-2 py-0.5 text-xs text-blue-100">
-          Termin: {formatDue(item.due_date)}
-        </p>
+    <li className="border-border bg-card relative flex items-start gap-3 overflow-hidden rounded-2xl border p-4 pl-5">
+      <span aria-hidden="true" className="bg-lavender-ink absolute inset-y-3 left-0 w-1.5 rounded-r-full" />
+      {n ? (
+        <span
+          aria-hidden="true"
+          className="bg-lavender-surface text-lavender-ink flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+        >
+          {n}
+        </span>
       ) : null}
+      <div className="min-w-0">
+        <p className="font-semibold break-words">{item.title}</p>
+        <p className="text-muted-foreground mt-1 text-sm break-words">{item.next_action}</p>
+        {item.is_hard && item.due_date ? (
+          <p className="bg-peach-surface text-peach-ink ring-peach-ink/20 mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1">
+            <CalendarDays aria-hidden="true" className="size-3.5 shrink-0" />
+            Termin: {formatDue(item.due_date)}
+          </p>
+        ) : null}
+      </div>
     </li>
   );
 }
@@ -336,64 +364,50 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
           tabIndex={-1}
           aria-labelledby="consent-card-heading"
           data-testid="consent-card"
-          className="flex flex-col gap-4 rounded-xl border border-white/20 bg-white/10 p-4 focus:outline-none"
+          className="bg-lavender-surface flex flex-col gap-4 rounded-3xl p-4 focus:outline-none"
         >
           <ConsentText headingId="consent-card-heading" />
           <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void agreeAndSort()}
-              className={`${button} bg-purple-500 text-white hover:bg-purple-400`}
-            >
-              {status === "consenting" ? "Zapisuję zgodę…" : "Zgadzam się i porządkuj"}
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={notNow}
-              className={`${button} border border-white/20 text-white hover:bg-white/10`}
-            >
+            <div className={stickyAction}>
+              <Button type="button" disabled={busy} onClick={() => void agreeAndSort()} className={primaryPill}>
+                {status === "consenting" ? "Zapisuję zgodę…" : "Zgadzam się i porządkuj"}
+              </Button>
+            </div>
+            <Button type="button" variant="outline" disabled={busy} onClick={notNow} className="w-full">
               Nie teraz
-            </button>
+            </Button>
           </div>
-          <p role="status" aria-live="polite" className="text-sm text-blue-100">
-            {consentMessage}
+          <p role="status" aria-live="polite" className="text-warning flex items-start gap-2 text-sm">
+            <StatusText text={consentMessage} />
           </p>
         </section>
       ) : null}
       {restored ? (
         <div
           data-testid="draft-restored"
-          className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 py-1 pr-1 pl-3 text-sm text-blue-100"
+          className="bg-sky-surface text-sky-ink flex items-center justify-between gap-3 rounded-2xl py-1 pr-1 pl-4 text-sm"
         >
           <p>Wróciliśmy do Twojego szkicu.</p>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={clearAll}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg px-3 font-medium text-white transition-colors hover:bg-white/10 disabled:opacity-60"
-          >
+          <Button type="button" variant="ghost" disabled={busy} onClick={clearAll} className="hover:bg-card shrink-0">
             Wyczyść szkic
-          </button>
+          </Button>
         </div>
       ) : null}
       {view.textCollapsed ? (
-        <div
-          data-testid="dump-collapsed"
-          className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 py-1 pr-1 pl-3"
-        >
-          <p className="line-clamp-2 text-sm break-words text-blue-100">{text}</p>
-          <button
+        <div data-testid="dump-collapsed" className="bg-muted rounded-2xl p-4">
+          <p className="text-muted-foreground line-clamp-2 text-sm break-words">{text}</p>
+          <Button
             type="button"
+            variant="ghost"
             disabled={busy}
             onClick={() => {
               setEditing(true);
             }}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg px-3 text-sm font-medium text-white transition-colors hover:bg-white/10 disabled:opacity-60"
+            className="hover:bg-card mt-1 -ml-3"
           >
+            <Pencil aria-hidden="true" />
             Popraw tekst
-          </button>
+          </Button>
         </div>
       ) : (
         <textarea
@@ -412,22 +426,27 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
             setProposal(null);
             setFragments(null);
           }}
-          className="w-full rounded-xl border border-white/20 bg-white/10 p-3 text-base text-white placeholder-white/40 focus:ring-2 focus:ring-purple-400 focus:outline-none"
+          className="border-input bg-card placeholder:text-muted-foreground focus:outline-ring w-full rounded-2xl border p-4 text-base focus:outline-2 focus:outline-offset-2"
         />
       )}
+      {/* „Uporządkuj” jako główna akcja jest przyklejone nad paskiem; „Uporządkuj ponownie” (obrys) zostaje w treści,
+          bo wtedy główną akcją jest zapis wyniku (dump-view.ts, jedna główna akcja naraz). */}
       {view.sortButton !== "hidden" ? (
-        <button
-          type="button"
-          disabled={busy || text.trim().length === 0}
-          onClick={() => void sort()}
-          className={`${button} ${
-            view.sortButton === "primary"
-              ? "bg-purple-500 text-white hover:bg-purple-400"
-              : "border border-white/20 text-white hover:bg-white/10"
-          }`}
-        >
-          {status === "sorting" ? "Porządkuję…" : view.sortButton === "primary" ? "Uporządkuj" : "Uporządkuj ponownie"}
-        </button>
+        <div className={view.sortButton === "primary" ? stickyAction : undefined}>
+          <Button
+            type="button"
+            variant={view.sortButton === "primary" ? "default" : "outline"}
+            disabled={busy || text.trim().length === 0}
+            onClick={() => void sort()}
+            className={view.sortButton === "primary" ? primaryPill : "w-full"}
+          >
+            {status === "sorting"
+              ? "Porządkuję…"
+              : view.sortButton === "primary"
+                ? "Uporządkuj"
+                : "Uporządkuj ponownie"}
+          </Button>
+        </div>
       ) : null}
       {/* Nowa karta (zgłoszenie autora 30.11): przejście pod /zgoda nie przerywa pracy nad zrzutem.
           Tekst i propozycja i tak przetrwałyby przejście dzięki szkicowi (S-03, FR-004). */}
@@ -436,34 +455,37 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
           href="/zgoda"
           target="_blank"
           rel="noopener"
-          className="-mt-2 inline-flex min-h-11 items-center self-center rounded-lg px-2 text-sm text-blue-100 underline underline-offset-4 hover:bg-white/10"
+          className={`text-link -mt-2 inline-flex min-h-11 items-center gap-2 self-start rounded-full text-sm underline underline-offset-4 ${focus}`}
         >
+          <Info aria-hidden="true" className="size-4 shrink-0" />
           Co wysyłamy do AI
         </a>
       ) : null}
 
-      <p role="status" aria-live="polite" className="text-sm text-blue-100">
-        {message}
+      <p role="status" aria-live="polite" className="text-warning flex items-start gap-2 text-sm">
+        <StatusText text={message} />
       </p>
 
       {canManual && !fragments ? (
         <div data-testid="no-ai-options" className="flex flex-col gap-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
             disabled={busy || text.trim().length === 0}
             onClick={() => void sort()}
-            className={`${button} border border-white/20 text-white hover:bg-white/10`}
+            className="w-full"
           >
             Spróbuj ponownie
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="outline"
             disabled={busy || text.trim().length === 0}
             onClick={pickManually}
-            className={`${button} border border-white/20 text-white hover:bg-white/10`}
+            className="w-full"
           >
             Wybierz sam do 3 rzeczy
-          </button>
+          </Button>
         </div>
       ) : null}
 
@@ -472,42 +494,59 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
       ) : null}
 
       {proposal ? (
-        <section className="flex flex-col gap-4">
-          <h2 id="proposal-heading" tabIndex={-1} className="text-lg font-semibold focus:outline-none">
-            Dzisiaj
-          </h2>
-          {proposal.today.length > 0 ? (
-            <ul className="flex flex-col gap-3">
-              {proposal.today.map((item) => (
-                <ItemCard key={item.source_text + item.title} item={item} />
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-blue-100/80">
-              Na dziś nic pilnego. Możesz odpocząć albo wybrać coś z „Później”.
+        <>
+          <section className="bg-lavender-surface rounded-3xl p-4">
+            <p className="text-lavender-ink flex items-center gap-2 text-sm font-semibold">
+              <Sparkles aria-hidden="true" className="size-4 shrink-0" />
+              Propozycja
             </p>
-          )}
-
-          {proposal.later.length > 0 ? (
-            <details className="rounded-xl border border-white/10 p-4">
-              <summary className="min-h-11 cursor-pointer content-center font-medium">Później</summary>
-              <ul className="mt-3 flex flex-col gap-3">
-                {proposal.later.map((item) => (
-                  <ItemCard key={item.source_text + item.title} item={item} />
+            <h2
+              id="proposal-heading"
+              tabIndex={-1}
+              className="mt-1 text-xl font-bold tracking-tight focus:outline-none"
+            >
+              Dzisiaj
+            </h2>
+            {proposal.today.length > 0 ? (
+              <ul className="mt-3 flex flex-col gap-2">
+                {proposal.today.map((item, index) => (
+                  <ItemCard key={item.source_text + item.title} item={item} n={index + 1} />
                 ))}
               </ul>
-            </details>
-          ) : null}
+            ) : (
+              <p className="text-muted-foreground mt-3 text-sm">
+                Na dziś nic pilnego. Możesz odpocząć albo wybrać coś z „Później”.
+              </p>
+            )}
 
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void accept()}
-            className={`${button} bg-purple-500 text-white hover:bg-purple-400`}
-          >
-            {status === "saving" ? "Zapisuję…" : "Biorę to"}
-          </button>
-        </section>
+            {/* „Później” bez licznika pozycji (reguła 2): zwijany wiersz. */}
+            {proposal.later.length > 0 ? (
+              <details className="group bg-card mt-3 rounded-2xl px-4">
+                <summary
+                  className={`flex min-h-12 cursor-pointer list-none items-center justify-between rounded-2xl font-medium ${focus}`}
+                >
+                  Później
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="text-muted-foreground size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                  />
+                </summary>
+                <ul className="flex flex-col gap-2 pb-4">
+                  {proposal.later.map((item) => (
+                    <ItemCard key={item.source_text + item.title} item={item} />
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </section>
+
+          <div className={stickyAction}>
+            <Button type="button" disabled={busy} onClick={() => void accept()} className={primaryPill}>
+              <Check aria-hidden="true" className="size-5" strokeWidth={2.5} />
+              {status === "saving" ? "Zapisuję…" : "Biorę to"}
+            </Button>
+          </div>
+        </>
       ) : null}
     </div>
   );

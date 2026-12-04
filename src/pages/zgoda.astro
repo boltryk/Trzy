@@ -1,8 +1,12 @@
 ---
+import { CircleAlert } from "lucide-react";
+
+import Squiggle from "@/components/brand/Squiggle.astro";
 import ConsentSettings from "@/components/consent/ConsentSettings";
 import ConsentText from "@/components/consent/ConsentText";
 import DeleteAllData from "@/components/consent/DeleteAllData";
 import Topbar from "@/components/Topbar.astro";
+import { buttonVariants } from "@/components/ui/button";
 import Layout from "@/layouts/Layout.astro";
 import { hasCurrentConsent } from "@/lib/consent";
 import { supabaseConsentStore } from "@/lib/consent-store";
@@ -36,30 +40,36 @@ if (db && user) {
 ---
 
 <Layout title="Co wysyłamy do AI · Trzy">
-  <main class="bg-cosmic min-h-screen p-4 text-white">
-    <div class="mx-auto max-w-xl">
-      <Topbar />
-      <h1 class="mb-4 text-2xl font-semibold">Co wysyłamy do AI</h1>
-      <div class="flex flex-col gap-6">
+  <main class="mx-auto max-w-md px-5 pt-5 pb-32">
+    <Topbar />
+    <p class="mt-8 text-xs font-semibold tracking-widest text-muted-foreground uppercase">Prywatność</p>
+    <h1 class="mt-2 text-3xl font-bold tracking-tight">Co wysyłamy do AI</h1>
+    <Squiggle />
+    <div class="mt-6 flex flex-col gap-4">
+      <section class="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm">
         <ConsentText />
         {unavailable ? (
-          <p class="text-blue-100">Nie udało się sprawdzić zgody. Odśwież stronę za chwilę.</p>
+          <p class="flex items-center gap-2 text-warning">
+            <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
+            Nie udało się sprawdzić zgody. Odśwież stronę za chwilę.
+          </p>
         ) : (
           <ConsentSettings client:load acceptedDay={acceptedDay} />
         )}
-        <section id="usun" aria-labelledby="usun-heading" class="flex flex-col gap-3 border-t border-white/10 pt-6">
-          <h2 id="usun-heading" class="text-xl font-semibold">
-            Usuń wszystkie dane
-          </h2>
-          <DeleteAllData client:load />
-        </section>
-        <a
-          href="/"
-          class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-white/20 px-4 font-medium hover:bg-white/10"
-        >
-          Wróć do zrzutu
-        </a>
-      </div>
+      </section>
+      <section
+        id="usun"
+        aria-labelledby="usun-heading"
+        class="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm"
+      >
+        <h2 id="usun-heading" class="text-xl font-semibold">
+          Usuń wszystkie dane
+        </h2>
+        <DeleteAllData client:load />
+      </section>
+      <a href="/" class:list={`${buttonVariants({ variant: "outline" })} w-full`}>
+        Wróć do zrzutu
+      </a>
     </div>
   </main>
 </Layout>

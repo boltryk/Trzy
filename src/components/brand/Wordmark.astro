@@ -1,0 +1,16 @@
+---
+// Logo Trzy: nazwa i trzy kropki (rose · lavender · mint) — trzy rzeczy na dziś. Kropki są dekoracją (aria-hidden).
+interface Props {
+  class?: string;
+}
+const { class: className = "text-xl" } = Astro.props;
+---
+
+<span class:list={["inline-flex items-center gap-2 font-bold tracking-tight", className]}>
+  Trzy
+  <span aria-hidden="true" class="flex gap-1">
+    <span class="size-2.5 rounded-full bg-brand-rose"></span>
+    <span class="size-2.5 rounded-full bg-brand-lavender"></span>
+    <span class="size-2.5 rounded-full bg-brand-mint"></span>
+  </span>
+</span>

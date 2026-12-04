@@ -1,0 +1,1192 @@
+{
+  "signin-light": {
+    "htmlClass": "",
+    "audit": [
+      {
+        "txt": "Trzy",
+        "v": 7.74,
+        "min": 3
+      },
+      {
+        "txt": "1",
+        "v": 15.06,
+        "min": 4.5
+      },
+      {
+        "txt": "2",
+        "v": 15.06,
+        "min": 4.5
+      },
+      {
+        "txt": "3",
+        "v": 15.06,
+        "min": 4.5
+      },
+      {
+        "txt": "Masz dziś trzy rzeczy.",
+        "v": 16.38,
+        "min": 3
+      },
+      {
+        "txt": "Reszta może poczekać.",
+        "v": 8.95,
+        "min": 3
+      },
+      {
+        "txt": "E-mail",
+        "v": 16.38,
+        "min": 4.5
+      },
+      {
+        "txt": "[placeholder] ty@example.com",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Wyślij mi link",
+        "v": 7.12,
+        "min": 4.5
+      },
+      {
+        "txt": "Nie masz konta? Wpisz e-mail, założymy j",
+        "v": 8.95,
+        "min": 4.5
+      },
+      {
+        "txt": "[obrys] input",
+        "v": 3.79,
+        "min": 3
+      }
+    ]
+  },
+  "signin-dark": {
+    "htmlClass": "dark",
+    "audit": [
+      {
+        "txt": "Trzy",
+        "v": 9.91,
+        "min": 3
+      },
+      {
+        "txt": "1",
+        "v": 12.04,
+        "min": 4.5
+      },
+      {
+        "txt": "2",
+        "v": 12.04,
+        "min": 4.5
+      },
+      {
+        "txt": "3",
+        "v": 12.04,
+        "min": 4.5
+      },
+      {
+        "txt": "Masz dziś trzy rzeczy.",
+        "v": 16.88,
+        "min": 3
+      },
+      {
+        "txt": "Reszta może poczekać.",
+        "v": 11.15,
+        "min": 3
+      },
+      {
+        "txt": "E-mail",
+        "v": 16.88,
+        "min": 4.5
+      },
+      {
+        "txt": "[placeholder] ty@example.com",
+        "v": 10.12,
+        "min": 4.5
+      },
+      {
+        "txt": "Wyślij mi link",
+        "v": 8.55,
+        "min": 4.5
+      },
+      {
+        "txt": "Nie masz konta? Wpisz e-mail, założymy j",
+        "v": 11.15,
+        "min": 4.5
+      },
+      {
+        "txt": "[obrys] input",
+        "v": 6.24,
+        "min": 3
+      }
+    ]
+  },
+  "check-email-light": {
+    "htmlClass": "",
+    "audit": [
+      {
+        "txt": "Trzy",
+        "v": 7.74,
+        "min": 3
+      },
+      {
+        "txt": "1",
+        "v": 15.06,
+        "min": 4.5
+      },
+      {
+        "txt": "2",
+        "v": 15.06,
+        "min": 4.5
+      },
+      {
+        "txt": "3",
+        "v": 15.06,
+        "min": 4.5
+      },
+      {
+        "txt": "Sprawdź skrzynkę",
+        "v": 16.38,
+        "min": 3
+      },
+      {
+        "txt": "Wysłaliśmy link do logowania. Działa prz",
+        "v": 16.38,
+        "min": 4.5
+      },
+      {
+        "txt": "Nie widzisz maila? Zajrzyj do spamu albo",
+        "v": 8.95,
+        "min": 4.5
+      },
+      {
+        "txt": "Poproś o nowy link",
+        "v": 7.02,
+        "min": 4.5
+      }
+    ]
+  },
+  "check-email-dark": {
+    "htmlClass": "dark",
+    "audit": [
+      {
+        "txt": "Trzy",
+        "v": 9.91,
+        "min": 3
+      },
+      {
+        "txt": "1",
+        "v": 12.04,
+        "min": 4.5
+      },
+      {
+        "txt": "2",
+        "v": 12.04,
+        "min": 4.5
+      },
+      {
+        "txt": "3",
+        "v": 12.04,
+        "min": 4.5
+      },
+      {
+        "txt": "Sprawdź skrzynkę",
+        "v": 16.88,
+        "min": 3
+      },
+      {
+        "txt": "Wysłaliśmy link do logowania. Działa prz",
+        "v": 16.88,
+        "min": 4.5
+      },
+      {
+        "txt": "Nie widzisz maila? Zajrzyj do spamu albo",
+        "v": 11.15,
+        "min": 4.5
+      },
+      {
+        "txt": "Poproś o nowy link",
+        "v": 11.09,
+        "min": 4.5
+      }
+    ]
+  },
+  "confirm-light": {
+    "htmlClass": "",
+    "audit": [
+      {
+        "txt": "Trzy",
+        "v": 7.74,
+        "min": 3
+      },
+      {
+        "txt": "1",
+        "v": 15.06,
+        "min": 4.5
+      },
+      {
+        "txt": "2",
+        "v": 15.06,
+        "min": 4.5
+      },
+      {
+        "txt": "3",
+        "v": 15.06,
+        "min": 4.5
+      },
+      {
+        "txt": "Potwierdź, że to Ty",
+        "v": 16.38,
+        "min": 3
+      },
+      {
+        "txt": "Jedno kliknięcie i jesteś w Trzy.",
+        "v": 16.38,
+        "min": 4.5
+      },
+      {
+        "txt": "Tak, wchodzę",
+        "v": 7.12,
+        "min": 4.5
+      }
+    ]
+  },
+  "confirm-dark": {
+    "htmlClass": "dark",
+    "audit": [
+      {
+        "txt": "Trzy",
+        "v": 9.91,
+        "min": 3
+      },
+      {
+        "txt": "1",
+        "v": 12.04,
+        "min": 4.5
+      },
+      {
+        "txt": "2",
+        "v": 12.04,
+        "min": 4.5
+      },
+      {
+        "txt": "3",
+        "v": 12.04,
+        "min": 4.5
+      },
+      {
+        "txt": "Potwierdź, że to Ty",
+        "v": 16.88,
+        "min": 3
+      },
+      {
+        "txt": "Jedno kliknięcie i jesteś w Trzy.",
+        "v": 16.88,
+        "min": 4.5
+      },
+      {
+        "txt": "Tak, wchodzę",
+        "v": 8.55,
+        "min": 4.5
+      }
+    ]
+  },
+  "dump-light": {
+    "htmlClass": "",
+    "audit": [
+      {
+        "txt": "Trzy",
+        "v": 16.38,
+        "min": 3
+      },
+      {
+        "txt": "Zrzut",
+        "v": 7.12,
+        "min": 4.5
+      },
+      {
+        "txt": "Dzisiaj",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Historia",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Nowy zrzut",
+        "v": 8.95,
+        "min": 4.5
+      },
+      {
+        "txt": "Co masz teraz w głowie?",
+        "v": 16.38,
+        "min": 3
+      },
+      {
+        "txt": "Uporządkuj",
+        "v": 7.12,
+        "min": 4.5
+      },
+      {
+        "txt": "Co wysyłamy do AI",
+        "v": 7.02,
+        "min": 4.5
+      },
+      {
+        "txt": "[obrys] textarea",
+        "v": 3.79,
+        "min": 3
+      }
+    ]
+  },
+  "dump-dark": {
+    "htmlClass": "dark",
+    "audit": [
+      {
+        "txt": "Trzy",
+        "v": 16.88,
+        "min": 3
+      },
+      {
+        "txt": "Zrzut",
+        "v": 8.55,
+        "min": 4.5
+      },
+      {
+        "txt": "Dzisiaj",
+        "v": 9.56,
+        "min": 4.5
+      },
+      {
+        "txt": "Historia",
+        "v": 9.56,
+        "min": 4.5
+      },
+      {
+        "txt": "Nowy zrzut",
+        "v": 11.15,
+        "min": 4.5
+      },
+      {
+        "txt": "Co masz teraz w głowie?",
+        "v": 16.88,
+        "min": 3
+      },
+      {
+        "txt": "Uporządkuj",
+        "v": 8.55,
+        "min": 4.5
+      },
+      {
+        "txt": "Co wysyłamy do AI",
+        "v": 11.09,
+        "min": 4.5
+      },
+      {
+        "txt": "[obrys] textarea",
+        "v": 6.24,
+        "min": 3
+      }
+    ]
+  },
+  "today-light": {
+    "htmlClass": "",
+    "audit": [
+      {
+        "txt": "Trzy",
+        "v": 16.38,
+        "min": 3
+      },
+      {
+        "txt": "Zrzut",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Dzisiaj",
+        "v": 7.12,
+        "min": 4.5
+      },
+      {
+        "txt": "Historia",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Piątek · 4 grudnia",
+        "v": 8.95,
+        "min": 4.5
+      },
+      {
+        "txt": "Twoje trzy na dziś",
+        "v": 16.38,
+        "min": 3
+      },
+      {
+        "txt": "1",
+        "v": 8.95,
+        "min": 4.5
+      },
+      {
+        "txt": "Zadzwonić do przychodni",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "Wybierz numer i zapytaj o termin",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Termin: 4 grudnia",
+        "v": 7.85,
+        "min": 4.5
+      },
+      {
+        "txt": "2",
+        "v": 8.95,
+        "min": 4.5
+      },
+      {
+        "txt": "Odpisać Karolinie",
+        "v": 15.08,
+        "min": 4.5
+      },
+      {
+        "txt": "Otwórz Messengera i napisz dwa zdania",
+        "v": 8.24,
+        "min": 4.5
+      },
+      {
+        "txt": "3",
+        "v": 8.95,
+        "min": 4.5
+      },
+      {
+        "txt": "Spakować torbę na trening",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "Wyjmij buty z szafy",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Z terminem na dziś",
+        "v": 16.38,
+        "min": 4.5
+      },
+      {
+        "txt": "•",
+        "v": 8.95,
+        "min": 4.5
+      },
+      {
+        "txt": "Zapłacić czynsz",
+        "v": 14.49,
+        "min": 4.5
+      },
+      {
+        "txt": "Otwórz aplikację banku",
+        "v": 7.92,
+        "min": 4.5
+      },
+      {
+        "txt": "Termin: 3 grudnia",
+        "v": 7.85,
+        "min": 4.5
+      },
+      {
+        "txt": "[obrys] input",
+        "v": 4.01,
+        "min": 3
+      },
+      {
+        "txt": "[obrys] input",
+        "v": 7.82,
+        "min": 3
+      },
+      {
+        "txt": "[obrys] input",
+        "v": 4.01,
+        "min": 3
+      },
+      {
+        "txt": "[obrys] input",
+        "v": 3.35,
+        "min": 3
+      }
+    ]
+  },
+  "today-dark": {
+    "htmlClass": "dark",
+    "audit": [
+      {
+        "txt": "Trzy",
+        "v": 16.88,
+        "min": 3
+      },
+      {
+        "txt": "Zrzut",
+        "v": 9.56,
+        "min": 4.5
+      },
+      {
+        "txt": "Dzisiaj",
+        "v": 8.55,
+        "min": 4.5
+      },
+      {
+        "txt": "Historia",
+        "v": 9.56,
+        "min": 4.5
+      },
+      {
+        "txt": "Piątek · 4 grudnia",
+        "v": 11.15,
+        "min": 4.5
+      },
+      {
+        "txt": "Twoje trzy na dziś",
+        "v": 16.88,
+        "min": 3
+      },
+      {
+        "txt": "1",
+        "v": 11.15,
+        "min": 4.5
+      },
+      {
+        "txt": "Zadzwonić do przychodni",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "Wybierz numer i zapytaj o termin",
+        "v": 10.12,
+        "min": 4.5
+      },
+      {
+        "txt": "Termin: 4 grudnia",
+        "v": 9.91,
+        "min": 4.5
+      },
+      {
+        "txt": "2",
+        "v": 11.15,
+        "min": 4.5
+      },
+      {
+        "txt": "Odpisać Karolinie",
+        "v": 11.36,
+        "min": 4.5
+      },
+      {
+        "txt": "Otwórz Messengera i napisz dwa zdania",
+        "v": 7.5,
+        "min": 4.5
+      },
+      {
+        "txt": "3",
+        "v": 11.15,
+        "min": 4.5
+      },
+      {
+        "txt": "Spakować torbę na trening",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "Wyjmij buty z szafy",
+        "v": 10.12,
+        "min": 4.5
+      },
+      {
+        "txt": "Z terminem na dziś",
+        "v": 16.88,
+        "min": 4.5
+      },
+      {
+        "txt": "•",
+        "v": 11.15,
+        "min": 4.5
+      },
+      {
+        "txt": "Zapłacić czynsz",
+        "v": 12.27,
+        "min": 4.5
+      },
+      {
+        "txt": "Otwórz aplikację banku",
+        "v": 8.1,
+        "min": 4.5
+      },
+      {
+        "txt": "Termin: 3 grudnia",
+        "v": 9.91,
+        "min": 4.5
+      },
+      {
+        "txt": "[obrys] input",
+        "v": 5.67,
+        "min": 3
+      },
+      {
+        "txt": "[obrys] input",
+        "v": 9.73,
+        "min": 3
+      },
+      {
+        "txt": "[obrys] input",
+        "v": 5.67,
+        "min": 3
+      },
+      {
+        "txt": "[obrys] input",
+        "v": 4.54,
+        "min": 3
+      }
+    ]
+  },
+  "today-empty-light": {
+    "htmlClass": "",
+    "audit": [
+      {
+        "txt": "Trzy",
+        "v": 16.38,
+        "min": 3
+      },
+      {
+        "txt": "Zrzut",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Dzisiaj",
+        "v": 7.12,
+        "min": 4.5
+      },
+      {
+        "txt": "Historia",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Piątek · 4 grudnia",
+        "v": 8.95,
+        "min": 4.5
+      },
+      {
+        "txt": "Twoje trzy na dziś",
+        "v": 16.38,
+        "min": 3
+      },
+      {
+        "txt": "Na dziś nie masz jeszcze planu.",
+        "v": 7.74,
+        "min": 4.5
+      },
+      {
+        "txt": "Nowy zrzut",
+        "v": 7.12,
+        "min": 4.5
+      }
+    ]
+  },
+  "today-empty-dark": {
+    "htmlClass": "dark",
+    "audit": [
+      {
+        "txt": "Trzy",
+        "v": 16.88,
+        "min": 3
+      },
+      {
+        "txt": "Zrzut",
+        "v": 9.56,
+        "min": 4.5
+      },
+      {
+        "txt": "Dzisiaj",
+        "v": 8.55,
+        "min": 4.5
+      },
+      {
+        "txt": "Historia",
+        "v": 9.56,
+        "min": 4.5
+      },
+      {
+        "txt": "Piątek · 4 grudnia",
+        "v": 11.15,
+        "min": 4.5
+      },
+      {
+        "txt": "Twoje trzy na dziś",
+        "v": 16.88,
+        "min": 3
+      },
+      {
+        "txt": "Na dziś nie masz jeszcze planu.",
+        "v": 9.91,
+        "min": 4.5
+      },
+      {
+        "txt": "Nowy zrzut",
+        "v": 8.55,
+        "min": 4.5
+      }
+    ]
+  },
+  "historia-light": {
+    "htmlClass": "",
+    "audit": [
+      {
+        "txt": "Trzy",
+        "v": 16.38,
+        "min": 3
+      },
+      {
+        "txt": "Zrzut",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Dzisiaj",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Historia",
+        "v": 7.12,
+        "min": 4.5
+      },
+      {
+        "txt": "Twoje zrzuty",
+        "v": 8.95,
+        "min": 4.5
+      },
+      {
+        "txt": "Historia",
+        "v": 16.38,
+        "min": 3
+      },
+      {
+        "txt": "· edytowano",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "4 grudnia, 09:00",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "trzeba zadzwonić do przychodni, odpisać ",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "Zadzwonić do przychodni",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Odpisać Karolinie",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Kupić prezent dla mamy",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Popraw tekst",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "Usuń zrzut",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "3 grudnia, 20:30",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "zapłacić czynsz, oddać książkę do biblio",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "Zapłacić czynsz",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Usuń wszystkie dane",
+        "v": 7.02,
+        "min": 4.5
+      },
+      {
+        "txt": "[obrys] button",
+        "v": 4.01,
+        "min": 3
+      },
+      {
+        "txt": "[obrys] button",
+        "v": 4.01,
+        "min": 3
+      }
+    ]
+  },
+  "historia-dark": {
+    "htmlClass": "dark",
+    "audit": [
+      {
+        "txt": "Trzy",
+        "v": 16.88,
+        "min": 3
+      },
+      {
+        "txt": "Zrzut",
+        "v": 9.56,
+        "min": 4.5
+      },
+      {
+        "txt": "Dzisiaj",
+        "v": 9.56,
+        "min": 4.5
+      },
+      {
+        "txt": "Historia",
+        "v": 8.55,
+        "min": 4.5
+      },
+      {
+        "txt": "Twoje zrzuty",
+        "v": 11.15,
+        "min": 4.5
+      },
+      {
+        "txt": "Historia",
+        "v": 16.88,
+        "min": 3
+      },
+      {
+        "txt": "· edytowano",
+        "v": 10.12,
+        "min": 4.5
+      },
+      {
+        "txt": "4 grudnia, 09:00",
+        "v": 10.12,
+        "min": 4.5
+      },
+      {
+        "txt": "trzeba zadzwonić do przychodni, odpisać ",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "Zadzwonić do przychodni",
+        "v": 10.12,
+        "min": 4.5
+      },
+      {
+        "txt": "Odpisać Karolinie",
+        "v": 10.12,
+        "min": 4.5
+      },
+      {
+        "txt": "Kupić prezent dla mamy",
+        "v": 10.12,
+        "min": 4.5
+      },
+      {
+        "txt": "Popraw tekst",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "Usuń zrzut",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "3 grudnia, 20:30",
+        "v": 10.12,
+        "min": 4.5
+      },
+      {
+        "txt": "zapłacić czynsz, oddać książkę do biblio",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "Zapłacić czynsz",
+        "v": 10.12,
+        "min": 4.5
+      },
+      {
+        "txt": "Usuń wszystkie dane",
+        "v": 11.09,
+        "min": 4.5
+      },
+      {
+        "txt": "[obrys] button",
+        "v": 5.67,
+        "min": 3
+      },
+      {
+        "txt": "[obrys] button",
+        "v": 5.67,
+        "min": 3
+      }
+    ]
+  },
+  "zgoda-light": {
+    "htmlClass": "",
+    "audit": [
+      {
+        "txt": "Trzy",
+        "v": 16.38,
+        "min": 3
+      },
+      {
+        "txt": "Zrzut",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Dzisiaj",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Historia",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Prywatność",
+        "v": 8.95,
+        "min": 4.5
+      },
+      {
+        "txt": "Co wysyłamy do AI",
+        "v": 16.38,
+        "min": 3
+      },
+      {
+        "txt": "Zanim uporządkujemy Twój tekst",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "Żeby zaproponować plan dnia, wysyłamy do",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "tekst, który wpisujesz w pole,",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "dzisiejszą datę i godzinę (czas polski),",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "tytuły spraw z Twojej listy „Później”.",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "Nie wysyłamy Twojego e-maila ani identyf",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "Model to Claude firmy Anthropic, a pośre",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "W tekście mogą się znaleźć informacje o ",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "Zgodę możesz wycofać w każdej chwili w „",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "Zgoda wyrażona 30 listopada",
+        "v": 7.18,
+        "min": 4.5
+      },
+      {
+        "txt": "Wycofaj zgodę",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "Usuń wszystkie dane",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "Znikną wszystkie Twoje zrzuty i plany, z",
+        "v": 9.48,
+        "min": 4.5
+      },
+      {
+        "txt": "Wróć do zrzutu",
+        "v": 17.36,
+        "min": 4.5
+      },
+      {
+        "txt": "[obrys] button",
+        "v": 3.26,
+        "min": 3
+      },
+      {
+        "txt": "[obrys] button",
+        "v": 4.01,
+        "min": 3
+      },
+      {
+        "txt": "[obrys] a",
+        "v": 3.79,
+        "min": 3
+      }
+    ]
+  },
+  "zgoda-dark": {
+    "htmlClass": "dark",
+    "audit": [
+      {
+        "txt": "Trzy",
+        "v": 16.88,
+        "min": 3
+      },
+      {
+        "txt": "Zrzut",
+        "v": 9.56,
+        "min": 4.5
+      },
+      {
+        "txt": "Dzisiaj",
+        "v": 9.56,
+        "min": 4.5
+      },
+      {
+        "txt": "Historia",
+        "v": 9.56,
+        "min": 4.5
+      },
+      {
+        "txt": "Prywatność",
+        "v": 11.15,
+        "min": 4.5
+      },
+      {
+        "txt": "Co wysyłamy do AI",
+        "v": 16.88,
+        "min": 3
+      },
+      {
+        "txt": "Zanim uporządkujemy Twój tekst",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "Żeby zaproponować plan dnia, wysyłamy do",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "tekst, który wpisujesz w pole,",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "dzisiejszą datę i godzinę (czas polski),",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "tytuły spraw z Twojej listy „Później”.",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "Nie wysyłamy Twojego e-maila ani identyf",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "Model to Claude firmy Anthropic, a pośre",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "W tekście mogą się znaleźć informacje o ",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "Zgodę możesz wycofać w każdej chwili w „",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "Zgoda wyrażona 30 listopada",
+        "v": 9.69,
+        "min": 4.5
+      },
+      {
+        "txt": "Wycofaj zgodę",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "Usuń wszystkie dane",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "Znikną wszystkie Twoje zrzuty i plany, z",
+        "v": 10.12,
+        "min": 4.5
+      },
+      {
+        "txt": "Wróć do zrzutu",
+        "v": 15.32,
+        "min": 4.5
+      },
+      {
+        "txt": "[obrys] button",
+        "v": 4.85,
+        "min": 3
+      },
+      {
+        "txt": "[obrys] button",
+        "v": 5.67,
+        "min": 3
+      },
+      {
+        "txt": "[obrys] a",
+        "v": 6.24,
+        "min": 3
+      }
+    ]
+  }
+}

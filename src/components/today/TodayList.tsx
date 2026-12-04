@@ -1,5 +1,7 @@
+import { CalendarDays, Check, CircleAlert, Undo2 } from "lucide-react";
 import { useReducer, useRef } from "react";
 
+import { Button } from "@/components/ui/button";
 import { barLabel, initialTodayState, todayReducer, type ItemStatus } from "@/lib/today-undo";
 import type { TodayItem } from "@/lib/today-plan";
 
@@ -28,57 +30,73 @@ async function sendJson(url: string, body: unknown): Promise<{ ok: boolean }> {
   }
 }
 
+// Blok agendy: oś z numerem miejsca po lewej, blok z kolorową krawędzią, okrągłe pole wyboru po prawej.
+// Kolory tylko z tokenów ról: aktywna `sky`, zrobiona `mint`, termin z „Później” `peach`; tekst bez przezroczystości.
 function ItemCard({
   item,
   testId,
   status,
   pending,
+  slot,
+  last,
   onToggle,
 }: {
   item: TodayItem;
   testId: "today-item" | "due-item";
   status: ItemStatus;
   pending: boolean;
+  slot: string;
+  last: boolean;
   onToggle: (next: ItemStatus) => void;
 }) {
   const titleId = `item-title-${item.id}`;
   const done = status === "done";
+  const due = testId === "due-item";
+  const surface = done ? "bg-mint-surface" : due ? "bg-peach-surface" : "border border-border bg-card";
+  const bar = done ? "bg-mint-ink" : due ? "bg-peach-ink" : "bg-sky-ink";
+  const strike = done ? "line-through decoration-2 decoration-mint-ink/60" : "";
   return (
-    <li
-      className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 p-4"
-      data-testid={testId}
-      data-item-id={item.id}
-      data-status={status}
-    >
-      {/* Cel dotyku 44 px: etykieta wokół pola, nazwa pola z tytułu karty. */}
-      <label className="-my-2 -ml-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
-        <input
-          type="checkbox"
-          aria-labelledby={titleId}
-          checked={done}
-          disabled={pending}
-          onChange={(e) => {
-            onToggle(e.target.checked ? "done" : "active");
-          }}
-          className="h-5 w-5 cursor-pointer accent-purple-500 disabled:cursor-wait"
-        />
-      </label>
+    <li className="flex gap-3" data-testid={testId} data-item-id={item.id} data-status={status}>
+      {/* Oś dnia: numer miejsca i linia do następnego bloku; czytnik ekranu dostaje kolejność z <ol>. */}
+      <div aria-hidden="true" className="flex w-8 shrink-0 flex-col items-center pt-3">
+        <span className="text-muted-foreground text-xs font-bold">{slot}</span>
+        {last ? null : <span className="bg-border mt-1 w-0.5 flex-1 rounded-full" />}
+      </div>
       <div
-        className={`min-w-0 flex-1 transition-opacity duration-300 motion-reduce:animate-none motion-reduce:transition-none ${
-          done ? "opacity-60" : ""
-        }`}
+        className={`relative mb-3 flex min-w-0 flex-1 items-start gap-3 overflow-hidden rounded-2xl p-4 pl-5 shadow-sm transition-colors duration-300 motion-reduce:transition-none ${surface}`}
       >
-        <p id={titleId} className={`font-medium ${done ? "line-through decoration-blue-100/70" : ""}`}>
-          {item.title}
-        </p>
-        <p className={`mt-1 text-sm text-blue-100 ${done ? "line-through decoration-blue-100/50" : ""}`}>
-          {item.next_action}
-        </p>
-        {item.is_hard && item.due_date ? (
-          <p className="mt-2 inline-block rounded-md bg-white/10 px-2 py-0.5 text-xs text-blue-100">
-            Termin: {formatDue(item.due_date)}
+        <span aria-hidden="true" className={`absolute inset-y-3 left-0 w-1.5 rounded-r-full ${bar}`} />
+        <div className="min-w-0 flex-1">
+          <p id={titleId} className={`font-semibold ${strike}`}>
+            {item.title}
           </p>
-        ) : null}
+          <p className={`text-muted-foreground mt-1 text-sm ${strike}`}>{item.next_action}</p>
+          {item.is_hard && item.due_date ? (
+            <p className="bg-peach-surface text-peach-ink ring-peach-ink/20 mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1">
+              <CalendarDays aria-hidden="true" className="size-3.5" />
+              Termin: {formatDue(item.due_date)}
+            </p>
+          ) : null}
+        </div>
+        {/* Cel dotyku 44 px: etykieta wokół natywnego pola (appearance-none), nazwa pola z tytułu karty;
+            ptaszek to ikona nałożona przez peer-checked, więc klawiatura i semantyka zostają z <input>. */}
+        <label className="relative -my-2 -mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center">
+          <input
+            type="checkbox"
+            aria-labelledby={titleId}
+            checked={done}
+            disabled={pending}
+            onChange={(e) => {
+              onToggle(e.target.checked ? "done" : "active");
+            }}
+            className="peer border-input bg-card checked:border-mint-ink checked:bg-mint-ink focus-visible:outline-ring size-7 cursor-pointer appearance-none rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait"
+          />
+          <Check
+            aria-hidden="true"
+            strokeWidth={3}
+            className="text-mint-surface pointer-events-none absolute hidden size-4 peer-checked:block"
+          />
+        </label>
       </div>
     </li>
   );
@@ -105,11 +123,13 @@ export default function TodayList({ items, dueItems }: { items: TodayItem[]; due
     }
   }
 
-  const card = (item: TodayItem, testId: "today-item" | "due-item") => (
+  const card = (item: TodayItem, testId: "today-item" | "due-item", index: number, count: number) => (
     <ItemCard
       key={item.id}
       item={item}
       testId={testId}
+      slot={testId === "today-item" ? String(index + 1) : "•"}
+      last={index === count - 1}
       status={state.statuses[item.id] ?? item.status}
       pending={state.pending[item.id] === true}
       onToggle={(next) => void change(item.id, next, false)}
@@ -121,35 +141,42 @@ export default function TodayList({ items, dueItems }: { items: TodayItem[]; due
 
   return (
     <>
-      {items.length > 0 ? (
-        <ul className="flex flex-col gap-3">{items.map((item) => card(item, "today-item"))}</ul>
-      ) : null}
+      {items.length > 0 ? <ol>{items.map((item, index) => card(item, "today-item", index, items.length))}</ol> : null}
       {dueItems.length > 0 ? (
-        <section className="mt-8 flex flex-col gap-3" aria-labelledby="due-heading">
-          <h2 id="due-heading" className="text-lg font-semibold">
-            Z terminem na dziś
+        <section className="mt-6" aria-labelledby="due-heading">
+          <h2 id="due-heading" className="flex items-center gap-2 text-base font-semibold">
+            <CalendarDays aria-hidden="true" className="text-peach-ink size-5" />Z terminem na dziś
           </h2>
-          <ul className="flex flex-col gap-3">{dueItems.map((item) => card(item, "due-item"))}</ul>
+          <ol className="mt-3">{dueItems.map((item, index) => card(item, "due-item", index, dueItems.length))}</ol>
         </section>
       ) : null}
-      {/* Pasek ostatniej akcji: region statusu jest zawsze w DOM, żeby czytnik ekranu ogłosił zmianę. */}
+      {/* Pasek ostatniej akcji: region statusu jest zawsze w DOM, żeby czytnik ekranu ogłosił zmianę.
+          Pigułka nad dolną nawigacją (bottom-24) pojawia się tylko z tekstem; pusty region nie zajmuje miejsca. */}
       <div
-        className={`sticky bottom-4 mt-6 flex min-h-11 items-center justify-between gap-3 rounded-xl px-4 ${
-          barText ? "border border-white/10 bg-slate-900/90" : ""
+        className={`sticky bottom-24 z-10 mt-6 flex items-center justify-between gap-3 ${
+          barText ? "border-border bg-popover min-h-11 rounded-full border py-1.5 pr-1.5 pl-5 shadow-lg" : ""
         }`}
       >
-        <p role="status" aria-live="polite" className="text-sm text-blue-100">
+        <p role="status" aria-live="polite" className="flex items-center gap-2 text-sm font-medium">
+          {barText ? (
+            state.message ? (
+              <CircleAlert aria-hidden="true" className="text-warning size-4 shrink-0" />
+            ) : (
+              <Check aria-hidden="true" strokeWidth={3} className="text-success size-4 shrink-0" />
+            )
+          ) : null}
           {barText}
         </p>
         {last ? (
-          <button
+          <Button
             type="button"
+            variant="outline"
             disabled={state.pending[last.itemId] === true}
             onClick={() => void change(last.itemId, last.previousStatus, true)}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/20 px-4 font-medium text-white transition-colors hover:bg-white/10 disabled:opacity-60"
           >
+            <Undo2 aria-hidden="true" />
             Cofnij
-          </button>
+          </Button>
         ) : null}
       </div>
     </>

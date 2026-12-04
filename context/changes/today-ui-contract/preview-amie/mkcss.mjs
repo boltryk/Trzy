@@ -1,0 +1,10 @@
+import fs from 'node:fs'; import {T,oklch} from './palette.mjs';
+const src=fs.readFileSync(process.argv[2],'utf8');
+const names=Object.keys(T.light);
+const block=(sel,m,sch)=>`${sel} {\n  color-scheme: ${sch};\n  --radius: 0.5rem;\n`+names.map(k=>`  --${k}: ${oklch(T[m][k])}; /* ${T[m][k]} */`).join('\n')+'\n}\n';
+let out=src.replace(/:root \{[\s\S]*?\n\}\n\n\.dark \{[\s\S]*?\n\}\n/, block(':root','light','light')+'\n'+block('.dark','dark','dark'));
+const extra=['success','warning','ai','info','link','destructive-foreground','sky-surface','sky-ink','mint-surface','mint-ink','lavender-surface','lavender-ink','peach-surface','peach-ink','rose-surface','rose-ink'].map(k=>`  --color-${k}: var(--${k});`).join('\n');
+out=out.replace('@theme inline {','@theme inline {\n  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;\n'+extra);
+out=out.replace(/@utility bg-cosmic \{[\s\S]*?\}\n/,'');
+out=out.replace('@layer base {','@layer base {\n  body { letter-spacing: -0.003em; }\n  h1, h2 { letter-spacing: -0.02em; }');
+fs.writeFileSync('preview.css',out);

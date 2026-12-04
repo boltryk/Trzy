@@ -33,7 +33,7 @@ export default function SignInForm({ serverError }: Props) {
   }
 
   return (
-    <form method="POST" action="/api/auth/signin" className="space-y-4" onSubmit={handleSubmit} noValidate>
+    <form method="POST" action="/api/auth/signin" className="mt-8 space-y-4" onSubmit={handleSubmit} noValidate>
       <FormField
         id="email"
         type="email"
@@ -45,12 +45,12 @@ export default function SignInForm({ serverError }: Props) {
         }}
         placeholder="ty@example.com"
         error={error}
-        icon={<Mail className="size-4" />}
+        icon={<Mail className="size-5" aria-hidden="true" />}
       />
 
       <ServerError message={serverError} />
 
-      <SubmitButton pendingText="Wysyłam…" icon={<Send className="size-4" />}>
+      <SubmitButton pendingText="Wysyłam…" icon={<Send className="size-5" aria-hidden="true" />}>
         Wyślij mi link
       </SubmitButton>
     </form>

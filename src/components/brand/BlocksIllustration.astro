@@ -1,0 +1,51 @@
+---
+// Ilustracja logowania: trzy pastelowe bloki 1–2–3 jak wydarzenia w kalendarzu (koncepcja A · Agenda).
+// Kolory wyłącznie z tokenów (fill-*/stroke-*), więc działa w obu motywach.
+const blocks = [
+  { x: 24, y: 14, w: 230, r: -4, tone: "sky", n: "1" },
+  { x: 46, y: 72, w: 220, r: 2, tone: "lavender", n: "2" },
+  { x: 18, y: 130, w: 236, r: -2, tone: "mint", n: "3" },
+] as const;
+const surface = { sky: "fill-sky-surface", lavender: "fill-lavender-surface", mint: "fill-mint-surface" };
+const ink = { sky: "fill-sky-ink", lavender: "fill-lavender-ink", mint: "fill-mint-ink" };
+const stroke = { sky: "stroke-sky-ink", lavender: "stroke-lavender-ink", mint: "stroke-mint-ink" };
+---
+
+<svg aria-hidden="true" viewBox="0 0 300 190" class="w-full max-w-xs">
+  {blocks.map((b) => (
+    <g transform={`rotate(${b.r} ${b.x + b.w / 2} ${b.y + 22})`}>
+      <rect
+        x={b.x}
+        y={b.y}
+        width={b.w}
+        height="44"
+        rx="12"
+        class:list={[surface[b.tone], stroke[b.tone]]}
+        stroke-opacity=".25"
+      />
+      <circle cx={b.x + 22} cy={b.y + 22} r="11" class:list={ink[b.tone]} />
+      <text
+        x={b.x + 22}
+        y={b.y + 26.5}
+        text-anchor="middle"
+        class:list={surface[b.tone]}
+        font-size="13"
+        font-weight="700"
+      >
+        {b.n}
+      </text>
+      <rect x={b.x + 42} y={b.y + 16} width={b.w - 70} height="6" rx="3" class:list={ink[b.tone]} opacity=".55" />
+      <rect
+        x={b.x + 42}
+        y={b.y + 27}
+        width={Math.round((b.w - 70) * 0.6)}
+        height="5"
+        rx="2.5"
+        class:list={ink[b.tone]}
+        opacity=".3"
+      />
+    </g>
+  ))}
+  <path d="M268 30c6-4 10 2 6 6s-10 0-6-6z" class="fill-brand-rose"></path>
+  <path d="M276 120l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" class="fill-brand-lavender"></path>
+</svg>

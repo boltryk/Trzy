@@ -1,0 +1,1738 @@
+{
+  "A-login-light": [
+    {
+      "txt": "Trzy",
+      "v": 7.74,
+      "min": 3
+    },
+    {
+      "txt": "1",
+      "v": 15.06,
+      "min": 4.5
+    },
+    {
+      "txt": "2",
+      "v": 15.06,
+      "min": 4.5
+    },
+    {
+      "txt": "3",
+      "v": 15.06,
+      "min": 4.5
+    },
+    {
+      "txt": "Masz dziś trzy rzeczy.",
+      "v": 16.38,
+      "min": 3
+    },
+    {
+      "txt": "Reszta może poczekać.",
+      "v": 8.95,
+      "min": 3
+    },
+    {
+      "txt": "E-mail",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "[placeholder] ty@example.com",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyślij mi link",
+      "v": 7.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Nie masz konta? Wpisz e-mail, założymy j",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "[obrys] input",
+      "v": 3.79,
+      "min": 3
+    }
+  ],
+  "A-login-dark": [
+    {
+      "txt": "Trzy",
+      "v": 9.91,
+      "min": 3
+    },
+    {
+      "txt": "1",
+      "v": 12.04,
+      "min": 4.5
+    },
+    {
+      "txt": "2",
+      "v": 12.04,
+      "min": 4.5
+    },
+    {
+      "txt": "3",
+      "v": 12.04,
+      "min": 4.5
+    },
+    {
+      "txt": "Masz dziś trzy rzeczy.",
+      "v": 16.88,
+      "min": 3
+    },
+    {
+      "txt": "Reszta może poczekać.",
+      "v": 11.15,
+      "min": 3
+    },
+    {
+      "txt": "E-mail",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "[placeholder] ty@example.com",
+      "v": 10.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyślij mi link",
+      "v": 8.55,
+      "min": 4.5
+    },
+    {
+      "txt": "Nie masz konta? Wpisz e-mail, założymy j",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "[obrys] input",
+      "v": 6.24,
+      "min": 3
+    }
+  ],
+  "A-dump-light": [
+    {
+      "txt": "Trzy",
+      "v": 16.38,
+      "min": 3
+    },
+    {
+      "txt": "Nowy zrzut",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Co masz teraz w głowie?",
+      "v": 16.38,
+      "min": 3
+    },
+    {
+      "txt": "„trzeba zadzwonić do przychodni, odpisać",
+      "v": 8.2,
+      "min": 4.5
+    },
+    {
+      "txt": "Popraw tekst",
+      "v": 15,
+      "min": 4.5
+    },
+    {
+      "txt": "Propozycja",
+      "v": 7.18,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 14.11,
+      "min": 3
+    },
+    {
+      "txt": "1",
+      "v": 7.18,
+      "min": 4.5
+    },
+    {
+      "txt": "Zadzwonić do przychodni",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Wybierz numer i zapytaj o termin",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 3 grudnia",
+      "v": 7.85,
+      "min": 4.5
+    },
+    {
+      "txt": "2",
+      "v": 7.18,
+      "min": 4.5
+    },
+    {
+      "txt": "Odpisać Karolinie",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz Messengera i napisz dwa zdania",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "3",
+      "v": 7.18,
+      "min": 4.5
+    },
+    {
+      "txt": "Spakować torbę na trening",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyjmij buty z szafy",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Później",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Co wysyłamy do AI",
+      "v": 7.02,
+      "min": 4.5
+    },
+    {
+      "txt": "Biorę to",
+      "v": 7.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrzut",
+      "v": 7.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Historia",
+      "v": 9.48,
+      "min": 4.5
+    }
+  ],
+  "A-dump-dark": [
+    {
+      "txt": "Trzy",
+      "v": 16.88,
+      "min": 3
+    },
+    {
+      "txt": "Nowy zrzut",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Co masz teraz w głowie?",
+      "v": 16.88,
+      "min": 3
+    },
+    {
+      "txt": "„trzeba zadzwonić do przychodni, odpisać",
+      "v": 8.84,
+      "min": 4.5
+    },
+    {
+      "txt": "Popraw tekst",
+      "v": 13.39,
+      "min": 4.5
+    },
+    {
+      "txt": "Propozycja",
+      "v": 9.69,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 13.11,
+      "min": 3
+    },
+    {
+      "txt": "1",
+      "v": 9.69,
+      "min": 4.5
+    },
+    {
+      "txt": "Zadzwonić do przychodni",
+      "v": 15.32,
+      "min": 4.5
+    },
+    {
+      "txt": "Wybierz numer i zapytaj o termin",
+      "v": 10.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 3 grudnia",
+      "v": 9.91,
+      "min": 4.5
+    },
+    {
+      "txt": "2",
+      "v": 9.69,
+      "min": 4.5
+    },
+    {
+      "txt": "Odpisać Karolinie",
+      "v": 15.32,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz Messengera i napisz dwa zdania",
+      "v": 10.12,
+      "min": 4.5
+    },
+    {
+      "txt": "3",
+      "v": 9.69,
+      "min": 4.5
+    },
+    {
+      "txt": "Spakować torbę na trening",
+      "v": 15.32,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyjmij buty z szafy",
+      "v": 10.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Później",
+      "v": 15.32,
+      "min": 4.5
+    },
+    {
+      "txt": "Co wysyłamy do AI",
+      "v": 11.09,
+      "min": 4.5
+    },
+    {
+      "txt": "Biorę to",
+      "v": 8.55,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrzut",
+      "v": 8.55,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 9.56,
+      "min": 4.5
+    },
+    {
+      "txt": "Historia",
+      "v": 9.56,
+      "min": 4.5
+    }
+  ],
+  "A-today-light": [
+    {
+      "txt": "Trzy",
+      "v": 16.38,
+      "min": 3
+    },
+    {
+      "txt": "Piątek · 4 grudnia",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Twoje trzy na dziś",
+      "v": 16.38,
+      "min": 3
+    },
+    {
+      "txt": "1",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Zadzwonić do przychodni",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Wybierz numer i zapytaj o termin",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 3 grudnia",
+      "v": 7.85,
+      "min": 4.5
+    },
+    {
+      "txt": "2",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Odpisać Karolinie",
+      "v": 15.08,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz Messengera i napisz dwa zdania",
+      "v": 8.24,
+      "min": 4.5
+    },
+    {
+      "txt": "3",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Spakować torbę na trening",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyjmij buty z szafy",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Z terminem na dziś",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "•",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Zapłacić czynsz",
+      "v": 14.49,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz aplikację banku",
+      "v": 7.92,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 2 grudnia",
+      "v": 7.85,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrobione",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Cofnij",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrzut",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 7.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Historia",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 4.01,
+      "min": 3
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 4.01,
+      "min": 3
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 3.35,
+      "min": 3
+    },
+    {
+      "txt": "[obrys] button",
+      "v": 4.01,
+      "min": 3
+    }
+  ],
+  "A-today-dark": [
+    {
+      "txt": "Trzy",
+      "v": 16.88,
+      "min": 3
+    },
+    {
+      "txt": "Piątek · 4 grudnia",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Twoje trzy na dziś",
+      "v": 16.88,
+      "min": 3
+    },
+    {
+      "txt": "1",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Zadzwonić do przychodni",
+      "v": 15.32,
+      "min": 4.5
+    },
+    {
+      "txt": "Wybierz numer i zapytaj o termin",
+      "v": 10.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 3 grudnia",
+      "v": 9.91,
+      "min": 4.5
+    },
+    {
+      "txt": "2",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Odpisać Karolinie",
+      "v": 11.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz Messengera i napisz dwa zdania",
+      "v": 7.5,
+      "min": 4.5
+    },
+    {
+      "txt": "3",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Spakować torbę na trening",
+      "v": 15.32,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyjmij buty z szafy",
+      "v": 10.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Z terminem na dziś",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "•",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Zapłacić czynsz",
+      "v": 12.27,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz aplikację banku",
+      "v": 8.1,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 2 grudnia",
+      "v": 9.91,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrobione",
+      "v": 14.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Cofnij",
+      "v": 15.32,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrzut",
+      "v": 9.56,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 8.55,
+      "min": 4.5
+    },
+    {
+      "txt": "Historia",
+      "v": 9.56,
+      "min": 4.5
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 5.67,
+      "min": 3
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 5.67,
+      "min": 3
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 4.54,
+      "min": 3
+    },
+    {
+      "txt": "[obrys] button",
+      "v": 5.35,
+      "min": 3
+    }
+  ],
+  "B-login-light": [
+    {
+      "txt": "trzy",
+      "v": 16.38,
+      "min": 3
+    },
+    {
+      "txt": "Masz dziś trzy rzeczy.",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "Reszta może poczekać.",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "E-mail",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "[placeholder] ty@example.com",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyślij mi link",
+      "v": 7.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Nie masz konta? Wpisz e-mail, założymy j",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "[obrys] input",
+      "v": 3.79,
+      "min": 3
+    }
+  ],
+  "B-login-dark": [
+    {
+      "txt": "trzy",
+      "v": 16.88,
+      "min": 3
+    },
+    {
+      "txt": "Masz dziś trzy rzeczy.",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "Reszta może poczekać.",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "E-mail",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "[placeholder] ty@example.com",
+      "v": 10.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyślij mi link",
+      "v": 8.55,
+      "min": 4.5
+    },
+    {
+      "txt": "Nie masz konta? Wpisz e-mail, założymy j",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "[obrys] input",
+      "v": 6.24,
+      "min": 3
+    }
+  ],
+  "B-dump-light": [
+    {
+      "txt": "Trzy",
+      "v": 16.38,
+      "min": 3
+    },
+    {
+      "txt": "Wyloguj",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrzut",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 8.2,
+      "min": 4.5
+    },
+    {
+      "txt": "Historia",
+      "v": 8.2,
+      "min": 4.5
+    },
+    {
+      "txt": "Co masz teraz w głowie?",
+      "v": 16.38,
+      "min": 3
+    },
+    {
+      "txt": "Twój zrzut",
+      "v": 7.85,
+      "min": 4.5
+    },
+    {
+      "txt": "trzeba zadzwonić do przychodni, odpisać ",
+      "v": 7.85,
+      "min": 4.5
+    },
+    {
+      "txt": "Popraw tekst",
+      "v": 7.85,
+      "min": 4.5
+    },
+    {
+      "txt": "Trzy na dziś",
+      "v": 7.18,
+      "min": 4.5
+    },
+    {
+      "txt": "1",
+      "v": 8.83,
+      "min": 3
+    },
+    {
+      "txt": "Zadzwonić do przychodni",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Wybierz numer i zapytaj o termin",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 3 grudnia",
+      "v": 7.85,
+      "min": 4.5
+    },
+    {
+      "txt": "2",
+      "v": 8.83,
+      "min": 3
+    },
+    {
+      "txt": "Odpisać Karolinie",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz Messengera i napisz dwa zdania",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "3",
+      "v": 8.83,
+      "min": 3
+    },
+    {
+      "txt": "Spakować torbę na trening",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyjmij buty z szafy",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Później",
+      "v": 15,
+      "min": 4.5
+    },
+    {
+      "txt": "Biorę to",
+      "v": 7.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Co wysyłamy do AI",
+      "v": 7.02,
+      "min": 4.5
+    }
+  ],
+  "B-dump-dark": [
+    {
+      "txt": "Trzy",
+      "v": 16.88,
+      "min": 3
+    },
+    {
+      "txt": "Wyloguj",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrzut",
+      "v": 15.32,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 8.84,
+      "min": 4.5
+    },
+    {
+      "txt": "Historia",
+      "v": 8.84,
+      "min": 4.5
+    },
+    {
+      "txt": "Co masz teraz w głowie?",
+      "v": 16.88,
+      "min": 3
+    },
+    {
+      "txt": "Twój zrzut",
+      "v": 9.91,
+      "min": 4.5
+    },
+    {
+      "txt": "trzeba zadzwonić do przychodni, odpisać ",
+      "v": 9.91,
+      "min": 4.5
+    },
+    {
+      "txt": "Popraw tekst",
+      "v": 9.91,
+      "min": 4.5
+    },
+    {
+      "txt": "Trzy na dziś",
+      "v": 9.69,
+      "min": 4.5
+    },
+    {
+      "txt": "1",
+      "v": 11.33,
+      "min": 3
+    },
+    {
+      "txt": "Zadzwonić do przychodni",
+      "v": 15.32,
+      "min": 4.5
+    },
+    {
+      "txt": "Wybierz numer i zapytaj o termin",
+      "v": 10.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 3 grudnia",
+      "v": 9.91,
+      "min": 4.5
+    },
+    {
+      "txt": "2",
+      "v": 11.33,
+      "min": 3
+    },
+    {
+      "txt": "Odpisać Karolinie",
+      "v": 15.32,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz Messengera i napisz dwa zdania",
+      "v": 10.12,
+      "min": 4.5
+    },
+    {
+      "txt": "3",
+      "v": 11.33,
+      "min": 3
+    },
+    {
+      "txt": "Spakować torbę na trening",
+      "v": 15.32,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyjmij buty z szafy",
+      "v": 10.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Później",
+      "v": 13.39,
+      "min": 4.5
+    },
+    {
+      "txt": "Biorę to",
+      "v": 8.55,
+      "min": 4.5
+    },
+    {
+      "txt": "Co wysyłamy do AI",
+      "v": 11.09,
+      "min": 4.5
+    }
+  ],
+  "B-today-light": [
+    {
+      "txt": "Trzy",
+      "v": 16.38,
+      "min": 3
+    },
+    {
+      "txt": "Wyloguj",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrzut",
+      "v": 8.2,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Historia",
+      "v": 8.2,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 16.38,
+      "min": 3
+    },
+    {
+      "txt": "Trzy rzeczy. Reszta może poczekać.",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "1",
+      "v": 8.92,
+      "min": 3
+    },
+    {
+      "txt": "Zadzwonić do przychodni",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Wybierz numer i zapytaj o termin",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 3 grudnia",
+      "v": 7.85,
+      "min": 4.5
+    },
+    {
+      "txt": "2",
+      "v": 7.82,
+      "min": 3
+    },
+    {
+      "txt": "Odpisać Karolinie",
+      "v": 15.08,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz Messengera i napisz dwa zdania",
+      "v": 8.24,
+      "min": 4.5
+    },
+    {
+      "txt": "3",
+      "v": 9.46,
+      "min": 3
+    },
+    {
+      "txt": "Spakować torbę na trening",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyjmij buty z szafy",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Z terminem na dziś",
+      "v": 7.85,
+      "min": 4.5
+    },
+    {
+      "txt": "Zapłacić czynsz",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz aplikację banku",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 2 grudnia",
+      "v": 7.85,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrobione",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "Cofnij",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 4.01,
+      "min": 3
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 4.01,
+      "min": 3
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 4.01,
+      "min": 3
+    }
+  ],
+  "B-today-dark": [
+    {
+      "txt": "Trzy",
+      "v": 16.88,
+      "min": 3
+    },
+    {
+      "txt": "Wyloguj",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrzut",
+      "v": 8.84,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 15.32,
+      "min": 4.5
+    },
+    {
+      "txt": "Historia",
+      "v": 8.84,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 16.88,
+      "min": 3
+    },
+    {
+      "txt": "Trzy rzeczy. Reszta może poczekać.",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "1",
+      "v": 12.61,
+      "min": 3
+    },
+    {
+      "txt": "Zadzwonić do przychodni",
+      "v": 15.32,
+      "min": 4.5
+    },
+    {
+      "txt": "Wybierz numer i zapytaj o termin",
+      "v": 10.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 3 grudnia",
+      "v": 9.91,
+      "min": 4.5
+    },
+    {
+      "txt": "2",
+      "v": 9.73,
+      "min": 3
+    },
+    {
+      "txt": "Odpisać Karolinie",
+      "v": 11.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz Messengera i napisz dwa zdania",
+      "v": 7.5,
+      "min": 4.5
+    },
+    {
+      "txt": "3",
+      "v": 11.6,
+      "min": 3
+    },
+    {
+      "txt": "Spakować torbę na trening",
+      "v": 15.32,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyjmij buty z szafy",
+      "v": 10.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Z terminem na dziś",
+      "v": 9.91,
+      "min": 4.5
+    },
+    {
+      "txt": "Zapłacić czynsz",
+      "v": 15.32,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz aplikację banku",
+      "v": 10.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 2 grudnia",
+      "v": 9.91,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrobione",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "Cofnij",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 5.67,
+      "min": 3
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 5.67,
+      "min": 3
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 5.67,
+      "min": 3
+    }
+  ],
+  "C-login-light": [
+    {
+      "txt": "Trzy",
+      "v": 7.18,
+      "min": 3
+    },
+    {
+      "txt": "Wejdź do Trzy",
+      "v": 16.38,
+      "min": 3
+    },
+    {
+      "txt": "Masz dziś trzy rzeczy. Reszta może pocze",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "E-mail",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "[placeholder] ty@example.com",
+      "v": 9.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyślij mi link",
+      "v": 7.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Nie masz konta? Wpisz e-mail, założymy j",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "[obrys] input",
+      "v": 3.79,
+      "min": 3
+    }
+  ],
+  "C-login-dark": [
+    {
+      "txt": "Trzy",
+      "v": 9.69,
+      "min": 3
+    },
+    {
+      "txt": "Wejdź do Trzy",
+      "v": 16.88,
+      "min": 3
+    },
+    {
+      "txt": "Masz dziś trzy rzeczy. Reszta może pocze",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "E-mail",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "[placeholder] ty@example.com",
+      "v": 10.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyślij mi link",
+      "v": 8.55,
+      "min": 4.5
+    },
+    {
+      "txt": "Nie masz konta? Wpisz e-mail, założymy j",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "[obrys] input",
+      "v": 6.24,
+      "min": 3
+    }
+  ],
+  "C-dump-light": [
+    {
+      "txt": "Trzy",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrzut",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Historia",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Co masz teraz w głowie?",
+      "v": 16.38,
+      "min": 3
+    },
+    {
+      "txt": "trzeba zadzwonić do przychodni, odpisać ",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Popraw tekst",
+      "v": 7.02,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 16.38,
+      "min": 3
+    },
+    {
+      "txt": "1.",
+      "v": 8.33,
+      "min": 4.5
+    },
+    {
+      "txt": "Zadzwonić do przychodni",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "Wybierz numer i zapytaj o termin",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 3 grudnia",
+      "v": 7.85,
+      "min": 4.5
+    },
+    {
+      "txt": "2.",
+      "v": 8.33,
+      "min": 4.5
+    },
+    {
+      "txt": "Odpisać Karolinie",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz Messengera i napisz dwa zdania",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "3.",
+      "v": 8.33,
+      "min": 4.5
+    },
+    {
+      "txt": "Spakować torbę na trening",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyjmij buty z szafy",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Później",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "Biorę to",
+      "v": 7.12,
+      "min": 4.5
+    },
+    {
+      "txt": "Co wysyłamy do AI",
+      "v": 7.02,
+      "min": 4.5
+    }
+  ],
+  "C-dump-dark": [
+    {
+      "txt": "Trzy",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrzut",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Historia",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Co masz teraz w głowie?",
+      "v": 16.88,
+      "min": 3
+    },
+    {
+      "txt": "trzeba zadzwonić do przychodni, odpisać ",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Popraw tekst",
+      "v": 11.09,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 16.88,
+      "min": 3
+    },
+    {
+      "txt": "1.",
+      "v": 12.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Zadzwonić do przychodni",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "Wybierz numer i zapytaj o termin",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 3 grudnia",
+      "v": 9.91,
+      "min": 4.5
+    },
+    {
+      "txt": "2.",
+      "v": 12.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Odpisać Karolinie",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz Messengera i napisz dwa zdania",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "3.",
+      "v": 12.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Spakować torbę na trening",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyjmij buty z szafy",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Później",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "Biorę to",
+      "v": 8.55,
+      "min": 4.5
+    },
+    {
+      "txt": "Co wysyłamy do AI",
+      "v": 11.09,
+      "min": 4.5
+    }
+  ],
+  "C-today-light": [
+    {
+      "txt": "Trzy",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrzut",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "Historia",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Piątek, 4 grudnia",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Trzy rzeczy",
+      "v": 16.38,
+      "min": 3
+    },
+    {
+      "txt": "Teraz",
+      "v": 7.18,
+      "min": 4.5
+    },
+    {
+      "txt": "Zadzwonić do przychodni",
+      "v": 16.38,
+      "min": 3
+    },
+    {
+      "txt": "Wybierz numer i zapytaj o termin",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 3 grudnia",
+      "v": 7.85,
+      "min": 4.5
+    },
+    {
+      "txt": "Odpisać Karolinie",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz Messengera i napisz dwa zdania",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Spakować torbę na trening",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyjmij buty z szafy",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Z terminem na dziś",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Zapłacić czynsz",
+      "v": 16.38,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz aplikację banku",
+      "v": 8.95,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 2 grudnia",
+      "v": 7.85,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrobione",
+      "v": 17.36,
+      "min": 4.5
+    },
+    {
+      "txt": "Cofnij",
+      "v": 7.44,
+      "min": 4.5
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 3.79,
+      "min": 3
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 3.79,
+      "min": 3
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 3.79,
+      "min": 3
+    }
+  ],
+  "C-today-dark": [
+    {
+      "txt": "Trzy",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrzut",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Dzisiaj",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "Historia",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Piątek, 4 grudnia",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Trzy rzeczy",
+      "v": 16.88,
+      "min": 3
+    },
+    {
+      "txt": "Teraz",
+      "v": 9.69,
+      "min": 4.5
+    },
+    {
+      "txt": "Zadzwonić do przychodni",
+      "v": 16.88,
+      "min": 3
+    },
+    {
+      "txt": "Wybierz numer i zapytaj o termin",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 3 grudnia",
+      "v": 9.91,
+      "min": 4.5
+    },
+    {
+      "txt": "Odpisać Karolinie",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz Messengera i napisz dwa zdania",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Spakować torbę na trening",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "Wyjmij buty z szafy",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Z terminem na dziś",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Zapłacić czynsz",
+      "v": 16.88,
+      "min": 4.5
+    },
+    {
+      "txt": "Otwórz aplikację banku",
+      "v": 11.15,
+      "min": 4.5
+    },
+    {
+      "txt": "Termin: 2 grudnia",
+      "v": 9.91,
+      "min": 4.5
+    },
+    {
+      "txt": "Zrobione",
+      "v": 14.48,
+      "min": 4.5
+    },
+    {
+      "txt": "Cofnij",
+      "v": 9.51,
+      "min": 4.5
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 6.24,
+      "min": 3
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 6.24,
+      "min": 3
+    },
+    {
+      "txt": "[obrys] span",
+      "v": 6.24,
+      "min": 3
+    }
+  ]
+}

@@ -1,10 +1,10 @@
-# Handoff: stan projektu Trzy (2026-12-02, ok. 22:40)
+# Handoff: stan projektu Trzy (2026-12-03, ok. 22:30)
 
-Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/gracious-dirac-wui0wz` (S-04; PR do `main`). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
+Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/intelligent-albattani-pg0s6r` (planowanie m2l5 i S-05; bez PR, tylko dokumenty w `context/changes/`). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
 ## Termin
 
-Certyfikacja 6.12.2026 (decyzja D13), zostało 6 dni (stan na 30.11, ok. 21:00). Wymagania obowiązkowe: kontrola dostępu, CRUD sensowny dla domeny, logika biznesowa, dokumenty kontekstowe, co najmniej jeden test z perspektywy użytkownika; mile widziany publiczny URL.
+Certyfikacja 6.12.2026 (decyzja D13), upload projektu w sobotę 5.12 (stan na 3.12, ok. 22:30: zostały 2 dni robocze). Wymagania obowiązkowe: kontrola dostępu, CRUD sensowny dla domeny, logika biznesowa, dokumenty kontekstowe, co najmniej jeden test z perspektywy użytkownika; mile widziany publiczny URL.
 
 | Wymaganie                      | Stan                                                                                                                                                                    |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -37,7 +37,11 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 **Stan FR (3.12):** 11/15 koniecznych FR na produkcji (001–006, 009, 010, 011, 014, 015). Zostają S-05 (FR-012), S-02 (FR-007, FR-008), S-06 (FR-013). Przed pierwszym testerem: `token_hash` w logach (widoczny w `wrangler tail` przy `/auth/confirm?token_hash=…`, potwierdzone ponownie 3.12), F2, polityka prywatności, limit maili Supabase (`over_email_send_rate_limit`, 429 przy kilku linkach w minutę, 3.12).
 
-**Następny krok (4.12):** merge PR z poprawkami F2/F3 i archiwum S-04 (przegląd: 5 linii w `TodayList.tsx`), potem S-05 (nowy dzień o 4:00, FR-012) przez `/10x-new-plan`: decyzja o `done_at`, F2 z S-01 (twardy termin po drugim „Biorę to”), F1 i F5 z przeglądu S-04. Do 6.12 zostały 2 dni; wymagania certyfikacji są spełnione.
+**m2l5 `today-ui-contract` — plan przepisany na kierunek Joyful (3.12, ok. 23:15, status `planned`, czeka na ponowny `/10x-plan-review`).** Autor zmienił referencję z Sunsamy (Calm Focus) na **Amie** („Joyful Productivity / Playful Minimalism”). Środowisko sesji „Trzy” (nowe, osobiste) wpuszcza `www.shadcn.io`, `amie.so`, `www.mobileappdesign.io`, `uiland.design` (obrazy na `images.uiland.design` i `nicelydone.club` zablokowane/403). Wartości z design systemu Amie (shadcn.io) i CSS amie.so, ocieplone i dostrojone: wszystkie teksty ≥ 7:1 w obu motywach, 0 FAIL (`tokens-joyful.md`, `preview-amie/`, zrzuty `screens/amie/`). Decyzje: kolory kart ze stanów (zrobione mint, termin peach z ikoną, pusto sky, AI lavender), rose tylko dekoracja i usuwanie (reguła 2), pigułki 44 px, `--radius: 0.5rem`, Inter przez `@fontsource-variable/inter`, logo „Trzy” z trzema kropkami, nawigacja z pigułek. Plan: 5 faz — **PR A** (1 tokeny/font/kształt, 2 `/dzisiaj` w języku Amie, ciemny na stałe) → **S-05** → **PR B** (3 stany + kitchen-sink, 4 migracja 6 stron + motyw według ustawień telefonu, 5 `lint:ui` + `AGENTS.md`). Przegląd poprzedniej wersji (`reviews/plan-review.md`, F1–F6) przeniesiony.
+
+**S-05 `new-day-reset` — planowanie wstrzymane po pytaniu 1/7** (`context/changes/new-day-reset/change.md`, sekcja „Stan planowania”). Złożoność MEDIUM, 7 pytań; reset leniwy przy otwarciu, bez crona. Decyzja 1: „rozpoczęte” = niezrobione z ostatniego planu poprzedniego dnia; na pustym `/dzisiaj` karta „Z wczoraj możesz kontynuować”, wybór do 3, „Weź na dziś” (`pick_count` +1). Zostały: reguła 7 przy resecie (sekcja „Z terminem na dziś” już istnieje), F2 z S-01, `done_at`, B2, F1 (brak infrastruktury testów SQL), test granicy dnia; do tego D1 z research UI (stan pusty sprzeczny z terminami). Karta S-05 ma powstać na kontrakcie Calm Focus.
+
+**Następny krok (piątek 4.12), w nowej sesji:** (0) ✅ `/10x-plan-review` nowej wersji: REVISE → SOUND, F1–F5 naniesione (4.12, `d91e602`; m.in. wyspa `.light` w tokenach dla kitchen-sinka); (1) `/10x-implement today-ui-contract` — fazy 1–2, pauzy na zrzuty, potem **PR A** (przegląd w porcjach, merge autora ok. południa) i test na telefonie (1.6, 2.6); (2) S-05; (3) fazy 3–5 jako **PR B** na nowej gałęzi od `main`, jeśli zostanie czas; (2) S-05: `/10x-plan new-day-reset` od pytania 2/7, `/10x-plan-review`, implementacja. Gdy zabraknie czasu: fazy 3–4 UI po certyfikacji, S-05 (FR-012, must-have) ma pierwszeństwo. Upload projektu w sobotę 5.12, certyfikacja 6.12.
 
 **Koszt sesji (1.12):** jedna długa sesja (28.11–30.11) zużywała dużo limitu na każdą turę, bo każda odpowiedź czyta cały kontekst (historia, skille kursu, logi CI, powiadomienia PR). Zasada: jedna sesja na wycinek lub dzień, start od tego handoffu; obserwowanie PR tylko gdy potrzebne.
 
@@ -47,6 +51,7 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 - Moduł 1 (m1l1–m1l5) zamknięty. Z m1l4 zrobiony przegląd `/10x-rule-review` dla `AGENTS.md` (poprawki w #14).
 - m2l1 zrobione: `context/foundation/roadmap.md` (PR #20).
+- m2l5 (`/10x-ui`) w toku: audyt, research, plan i przegląd planu dla `/dzisiaj` (3.12); implementacja 4.12.
 - m2l2 i m2l3 przećwiczone dwa razy: na F-01 (archiwum `2026-11-28-test-harness-with-mock-ai/`) i na S-01 (5 faz, przegląd po fazach 1–4, archiwum `2026-11-28-first-sorted-day/`).
 - Materiały kursu nie są w repo (D14). W nowym kontenerze, z `NODE_USE_ENV_PROXY=1`:
   1. `mkdir -p .claude` (bez tego `get` nie ma gdzie pisać),
@@ -56,6 +61,7 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 ## Otwarte PR i gałęzie
 
+- Gałąź `claude/intelligent-albattani-pg0s6r` (3.12): `context/changes/today-ui-contract/` i `new-day-reset/`, ten handoff; bez PR (kod jeszcze nie ruszony). Zmergowane 3.12: #42 (poprawki F2/F3 i archiwum S-04).
 - Gałąź `claude/upbeat-knuth-aozkzg`: archiwum ciasteczka sesji i ten handoff (PR do `main`). Zmergowane 1.12: #34 (testy S-03, handoff), #35 (jedna główna akcja na ekranie zrzutu), #36 (archiwum S-03), #37 (ciasteczko sesji). Zmergowane 30.11: #32 (łatka linku zgody), #33 (S-03). Zmergowane 29.11: #26–#31.
 - Ostatnie zmergowane: #23–#24 F-01, #25 S-01 (bez przeglądu w porcjach → lekcja nr 6), #26–#28 (z przeglądem).
 - Lekcja z #21: PR, który ma czekać, ma to w pierwszej linii opisu.
@@ -70,12 +76,14 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 ## Środowisko sesji chmurowej
 
 - Sesja może startować z innym repozytorium (np. `boltryk/10x`). Trzy trzeba wtedy dołączyć z prawem zapisu (`add_repo`, `access: push`) i klonować do `/home/user/trzy`.
+- Od 3.12 sesja Trzy działa w osobistym środowisku „Trzy” (hosty Default + strony referencji Amie; bez sekretu Cloudflare — był w „Default”, token i tak wygasł).
 - Środowisko „Default”: dozwolone hosty `10x-toolkit-api.przeprogramowani.workers.dev` i `trzy.lukasz-boltryk.workers.dev`; sekret sieciowy dla `api.cloudflare.com` (wrangler z `CLOUDFLARE_API_TOKEN=proxy-injected` i `CLOUDFLARE_ACCOUNT_ID`).
 - Node w CLI 10x i wrangler potrzebuje `NODE_USE_ENV_PROXY=1`, żeby przejść przez proxy.
 - PR, CI i komentarze przez narzędzia GitHub MCP (`gh` działa tylko do wyszukiwania). Sesja nie może ponawiać jobów CI ani czytać sekretów Actions.
 - Klon `--depth 1` śledzi tylko `main`: po pushu nowej gałęzi zrób `git fetch origin +refs/heads/<gałąź>:refs/remotes/origin/<gałąź>`, inaczej hook sesji zgłasza „niewypchnięty commit”.
 - W `change.md` tytuł bez „: ” w środku (dwukropek ze spacją łamie YAML frontmatter); użyj myślnika.
 - W świeżym kontenerze: `npm ci`, potem `npx astro sync` przed `npm run lint` (bez wygenerowanych typów `astro:*` lint pada na `middleware.ts`; CI robi to samo). Kontener ma Node 22, nie 26 z `.nvmrc` — wiążące jest CI.
+- Zrzuty ekranu bez Supabase: render wyspy przez React SSR (esbuild z `NODE_PATH=node_modules`) + CSS z `npm run build` albo kompilacja Tailwinda przez `@tailwindcss/node` + `@tailwindcss/oxide` (skrypty w `context/changes/today-ui-contract/screens/` i `preview/`); `page.setContent` nie wczyta plików `file://` — zapisz HTML do pliku i otwórz przez `goto`.
 - Docker nie działa, ale jest PostgreSQL 16 (`/usr/lib/postgresql/16/bin`). Migrację da się sprawdzić z atrapą `auth.users`/`auth.uid()` i rolami `anon`/`authenticated`; katalog danych trzymać poza scratchpadem (np. `/var/lib/pgtest`, właściciel `postgres`), bo uprawnienia scratchpadu się resetują i serwer pada.
 - `10x-cli auth` w tle czeka na kliknięcie linku przez autora i kończy się sam (`authenticated: true`).
 - Windows u autora: PowerShell blokuje `npx`/`npm` (Execution Policy) — podawaj `npx.cmd` / `npm.cmd`.
@@ -89,7 +97,7 @@ Obowiązują zasady z sekcji „Współpraca z autorem: tryb nauki” w `CLAUDE.
 
 ## Ryzyka do pamiętania
 
-- Termin: zostało 6 dni; wymagania obowiązkowe certyfikacji spełnione. Przed pierwszym testerem: S-09 ✅; zostają decyzja o `token_hash` w logach, F2 i polityka prywatności.
+- Termin: upload 5.12, certyfikacja 6.12; wymagania obowiązkowe certyfikacji spełnione. Przed pierwszym testerem: S-09 ✅; zostają decyzja o `token_hash` w logach, F2 i polityka prywatności.
 - **F2 z przeglądu fazy 4 S-01 (przed pierwszym testerem):** po drugim „Biorę to” tego samego dnia twardy termin z wcześniejszego planu znika z widoku — nie ma go w „Dzisiaj” ani w „Później” (reguła 7). Rozstrzygnąć w S-02 albo w wycinku z resetem dnia. Szczegóły: `context/archive/2026-11-28-first-sorted-day/follow-ups/review-fixes.md`.
 - `token_hash` w logach Cloudflare: platforma loguje adres żądania, a jednorazowy kod jest w `?` linku z maila (ważny ok. godzinę przed użyciem). Rozstrzygnąć przed pierwszym testerem: wyłączyć logi żądań (`observability.logs.invocation_logs`, do sprawdzenia w dokumentacji), przenieść kod do `#` albo świadomie zaakceptować. Dziennik: `deploy-plan.md`, 2026-11-28.
 - RODO: brak polityki prywatności — przed pierwszym testerem. Polityka dostawcy AI ustalona w planie S-01: `data_collection: "deny"`, `zdr: true`, `require_parameters: true`.

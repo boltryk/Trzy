@@ -1,5 +1,7 @@
+import { CircleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { clearAllDrafts } from "@/lib/draft";
 
 // „Usuń wszystkie dane” (S-08): dwa kroki jak przy usuwaniu zrzutu w historii. Usunięcie tylko przez
@@ -9,10 +11,10 @@ type Mode = "view" | "confirm";
 
 const FALLBACK_ERROR = "Coś poszło nie tak. Spróbuj jeszcze raz.";
 
-const button =
-  "inline-flex min-h-11 items-center justify-center rounded-lg px-4 font-medium transition-colors disabled:opacity-60";
-const primary = `${button} bg-purple-500 text-white hover:bg-purple-400`;
-const secondary = `${button} border border-white/20 text-white hover:bg-white/10`;
+// Koncepcja A · Agenda: rose wyłącznie w potwierdzeniu tej operacji usuwającej (reguła 2).
+// Wariant destructive dostaje tekst i fokus z tokenów (bez białego i bez przezroczystości).
+const destructive =
+  "text-destructive-foreground dark:bg-destructive focus-visible:ring-ring dark:focus-visible:ring-ring";
 
 async function sendJson(
   method: "DELETE",
@@ -72,45 +74,54 @@ export default function DeleteAllData() {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-blue-100">
+      <p className="text-muted-foreground">
         Znikną wszystkie Twoje zrzuty i plany, zgoda na AI i konto, a także szkice zapisane w tej przeglądarce.
       </p>
 
       {mode === "view" ? (
-        <button
+        <Button
           ref={startButton}
           type="button"
+          variant="outline"
           onClick={() => {
             setMessage("");
             setMode("confirm");
           }}
-          className={`${secondary} w-full`}
+          className="w-full"
         >
           Usuń wszystkie dane
-        </button>
+        </Button>
       ) : (
-        <div className="flex flex-col gap-2">
+        <div className="bg-rose-surface text-rose-ink flex flex-col gap-2 rounded-2xl p-4">
           <p ref={question} tabIndex={-1} className="font-medium focus:outline-none">
             Usunąć wszystkie dane i konto? Tego nie da się cofnąć.
           </p>
-          <button type="button" disabled={busy} onClick={() => void remove()} className={primary}>
-            {busy ? "Usuwam…" : "Tak, usuń wszystko"}
-          </button>
-          <button
+          <Button
             type="button"
+            variant="destructive"
+            disabled={busy}
+            onClick={() => void remove()}
+            className={destructive}
+          >
+            {busy ? "Usuwam…" : "Tak, usuń wszystko"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
             disabled={busy}
             onClick={() => {
               setMessage("");
               setMode("view");
             }}
-            className={secondary}
+            className="text-foreground"
           >
             Zostaw
-          </button>
+          </Button>
         </div>
       )}
 
-      <p role="status" aria-live="polite" className="text-sm text-blue-100">
+      <p role="status" aria-live="polite" className="text-warning flex items-center gap-2 text-sm">
+        {message ? <CircleAlert aria-hidden="true" className="size-4 shrink-0" /> : null}
         {message}
       </p>
     </div>

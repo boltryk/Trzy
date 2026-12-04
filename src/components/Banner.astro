@@ -1,4 +1,8 @@
 ---
+// Pasek komunikatu nad stroną. Kolory wyłącznie z tokenów pasteli (oba motywy), bez czerwieni (reguła 2):
+// info na niebie, ostrzeżenie i błąd na brzoskwini; błąd dodatkowo z ikoną i pogrubieniem.
+import { CircleAlert } from "lucide-react";
+
 type Variant = "info" | "warning" | "error";
 
 interface Props {
@@ -6,37 +10,32 @@ interface Props {
 }
 
 const { variant = "info" } = Astro.props;
+const tone = {
+  info: "bg-sky-surface text-sky-ink",
+  warning: "bg-peach-surface text-peach-ink",
+  error: "bg-peach-surface text-peach-ink font-medium",
+}[variant];
 ---
 
-<div class:list={["banner", `banner--${variant}`]} role={variant === "error" ? "alert" : "status"}>
-  <slot />
+<div
+  class:list={[
+    "banner flex items-center justify-center gap-2 border-b border-border px-4 py-3 text-center text-sm",
+    tone,
+  ]}
+  role={variant === "error" ? "alert" : "status"}
+>
+  {variant === "error" ? <CircleAlert aria-hidden="true" className="size-4 shrink-0" /> : null}
+  <span>
+    <slot />
+  </span>
 </div>
 
 <style>
-  .banner {
-    padding: 0.75rem 1rem;
-    font-size: 0.875rem;
-    text-align: center;
-    border-bottom: 1px solid;
-  }
+  /* Linki w pasku dziedziczą kolor tekstu (ink na pastelu), wyróżnione podkreśleniem. */
   .banner :global(a) {
     color: inherit;
     text-decoration: underline;
+    text-underline-offset: 4px;
     font-weight: 600;
-  }
-  .banner--info {
-    background: #dbeafe;
-    color: #1e3a8a;
-    border-color: #3b82f6;
-  }
-  .banner--warning {
-    background: #fef3c7;
-    color: #78350f;
-    border-color: #f59e0b;
-  }
-  .banner--error {
-    background: #fee2e2;
-    color: #7f1d1d;
-    border-color: #dc2626;
   }
 </style>

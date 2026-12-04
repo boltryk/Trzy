@@ -1,5 +1,7 @@
+import { CircleAlert, PencilLine, Trash2 } from "lucide-react";
 import { useState } from "react";
 
+import { Button, buttonVariants } from "@/components/ui/button";
 import { deleteQuestion, formatCreated } from "@/lib/dumps-format";
 
 // Historia zrzutów (S-07): poprawianie tekstu i świadome usuwanie, każda akcja w swojej karcie.
@@ -18,10 +20,11 @@ type Mode = "view" | "editing" | "confirmDelete";
 const FALLBACK_ERROR = "Coś poszło nie tak. Spróbuj jeszcze raz.";
 const MAX_CHARS = 5000;
 
-const button =
-  "inline-flex min-h-11 items-center justify-center rounded-lg px-4 font-medium transition-colors disabled:opacity-60";
-const primary = `${button} bg-purple-500 text-white hover:bg-purple-400`;
-const secondary = `${button} border border-white/20 text-white hover:bg-white/10`;
+// Koncepcja A · Agenda: kolory tylko z tokenów (oba motywy). Rose wyłącznie w potwierdzeniu usuwania (reguła 2).
+// Wariant destructive dostaje tekst i fokus z tokenów (bez białego i bez przezroczystości).
+const destructive =
+  "text-destructive-foreground dark:bg-destructive focus-visible:ring-ring dark:focus-visible:ring-ring";
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 async function sendJson(
   method: "PATCH" | "DELETE",
@@ -83,8 +86,12 @@ function DumpCard({ dump, onDeleted }: { dump: HistoryDump; onDeleted: (id: stri
   }
 
   return (
-    <li className="rounded-xl border border-white/10 bg-white/5 p-4" data-testid="dump-item" data-dump-id={dump.id}>
-      <p className="text-sm text-blue-100/80">
+    <li
+      className="border-border bg-card text-card-foreground rounded-2xl border p-4 shadow-sm"
+      data-testid="dump-item"
+      data-dump-id={dump.id}
+    >
+      <p className="text-muted-foreground text-sm">
         <time dateTime={dump.created_at}>{formatCreated(new Date(dump.created_at))}</time>
         {edited ? " · edytowano" : null}
       </p>
@@ -99,29 +106,24 @@ function DumpCard({ dump, onDeleted }: { dump: HistoryDump; onDeleted: (id: stri
             onChange={(e) => {
               setDraft(e.target.value);
             }}
-            className="w-full rounded-xl border border-white/20 bg-white/10 p-3 text-base text-white focus:ring-2 focus:ring-purple-400 focus:outline-none"
+            className={`border-input bg-background text-foreground w-full rounded-2xl border p-3 text-base ${focus}`}
           />
           <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              disabled={busy || draft.trim().length === 0}
-              onClick={() => void save()}
-              className={primary}
-            >
+            <Button type="button" disabled={busy || draft.trim().length === 0} onClick={() => void save()}>
               {busy ? "Zapisuję…" : "Zapisz"}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="outline"
               disabled={busy}
               onClick={() => {
                 setDraft(content);
                 setMessage("");
                 setMode("view");
               }}
-              className={secondary}
             >
               Anuluj
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
@@ -129,7 +131,7 @@ function DumpCard({ dump, onDeleted }: { dump: HistoryDump; onDeleted: (id: stri
       )}
 
       {dump.itemTitles.length > 0 ? (
-        <ul className="mt-3 flex list-disc flex-col gap-1 pl-5 text-sm text-blue-100">
+        <ul className="text-muted-foreground mt-3 flex list-disc flex-col gap-1 pl-5 text-sm">
           {dump.itemTitles.map((title, index) => (
             <li key={`${String(index)}-${title}`}>{title}</li>
           ))}
@@ -137,52 +139,62 @@ function DumpCard({ dump, onDeleted }: { dump: HistoryDump; onDeleted: (id: stri
       ) : null}
 
       {mode === "view" ? (
-        <div className="mt-4 flex flex-col gap-2">
-          <button
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button
             type="button"
+            variant="outline"
             onClick={() => {
               setDraft(content);
               setMessage("");
               setMode("editing");
             }}
-            className={secondary}
           >
+            <PencilLine aria-hidden="true" />
             Popraw tekst
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="ghost"
             onClick={() => {
               setMessage("");
               setMode("confirmDelete");
             }}
-            className={secondary}
           >
+            <Trash2 aria-hidden="true" />
             Usuń zrzut
-          </button>
+          </Button>
         </div>
       ) : null}
 
       {mode === "confirmDelete" ? (
-        <div className="mt-4 flex flex-col gap-2">
+        <div className="bg-rose-surface text-rose-ink mt-4 flex flex-col gap-2 rounded-2xl p-4">
           <p className="font-medium">{deleteQuestion(dump.itemTitles.length)}</p>
-          <button type="button" disabled={busy} onClick={() => void remove()} className={primary}>
-            {busy ? "Usuwam…" : "Tak, usuń"}
-          </button>
-          <button
+          <Button
             type="button"
+            variant="destructive"
+            disabled={busy}
+            onClick={() => void remove()}
+            className={destructive}
+          >
+            {busy ? "Usuwam…" : "Tak, usuń"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
             disabled={busy}
             onClick={() => {
               setMessage("");
               setMode("view");
             }}
-            className={secondary}
+            className="text-foreground"
           >
             Zostaw
-          </button>
+          </Button>
         </div>
       ) : null}
 
-      <p role="status" aria-live="polite" className="mt-2 text-sm text-blue-100">
+      <p role="status" aria-live="polite" className="text-warning mt-2 flex items-center gap-2 text-sm">
+        {message ? <CircleAlert aria-hidden="true" className="size-4 shrink-0" /> : null}
         {message}
       </p>
     </li>
@@ -196,12 +208,9 @@ export default function DumpHistory({ dumps, onlyPage }: { dumps: HistoryDump[];
 
   if (list.length === 0 && !onlyPage) {
     return (
-      <div className="flex flex-col gap-4">
-        <p className="text-blue-100/80">Na tej stronie nie ma już zrzutów.</p>
-        <a
-          href="/historia"
-          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/20 px-4 font-medium hover:bg-white/10"
-        >
+      <div className="bg-sky-surface text-sky-ink flex flex-col gap-4 rounded-2xl p-6">
+        <p>Na tej stronie nie ma już zrzutów.</p>
+        <a href="/historia" className={`${buttonVariants({ variant: "outline" })} text-foreground`}>
           Wróć do najnowszych
         </a>
       </div>
@@ -210,12 +219,9 @@ export default function DumpHistory({ dumps, onlyPage }: { dumps: HistoryDump[];
 
   if (list.length === 0) {
     return (
-      <div className="flex flex-col gap-4">
-        <p className="text-blue-100/80">Nie masz jeszcze zapisanych zrzutów.</p>
-        <a
-          href="/"
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-purple-500 px-4 font-medium hover:bg-purple-400"
-        >
+      <div className="bg-sky-surface text-sky-ink flex flex-col gap-4 rounded-2xl p-6">
+        <p>Nie masz jeszcze zapisanych zrzutów.</p>
+        <a href="/" className={buttonVariants({ variant: "default" })}>
           Nowy zrzut
         </a>
       </div>

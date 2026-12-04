@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import { CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+// Pole-pigułka (koncepcja A · Agenda): ikona po lewej, fokus pełnym kolorem ring, bez przezroczystości.
 const inputBase =
-  "w-full rounded-lg bg-white/10 border px-3 py-2 pl-10 text-white placeholder-white/40 focus:outline-none focus:ring-2 transition-colors";
+  "min-h-12 w-full rounded-full border bg-card pr-4 pl-12 text-base text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 interface FormFieldProps {
   id: string;
@@ -34,11 +35,13 @@ export function FormField({
 }: FormFieldProps) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm text-blue-100/80">
+      <label htmlFor={id} className="text-foreground block text-sm font-medium">
         {label}
       </label>
-      <div className="relative">
-        <span className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/40">{icon}</span>
+      <div className="relative mt-2">
+        <span className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 flex -translate-y-1/2">
+          {icon}
+        </span>
         <input
           id={id}
           name={name ?? id}
@@ -48,16 +51,14 @@ export function FormField({
             onChange(e.target.value);
           }}
           placeholder={placeholder}
-          className={cn(
-            inputBase,
-            error ? "border-red-400/60 focus:ring-red-400" : "border-white/20 focus:ring-purple-400",
-          )}
+          // Błąd bez czerwieni (reguła 2): obramowanie w kolorze ostrzeżenia.
+          className={cn(inputBase, error ? "border-warning" : "border-input")}
         />
         {endContent}
       </div>
       {error ? (
-        <p className="mt-1 flex items-center gap-1 text-xs text-red-300">
-          <CircleAlert className="size-3" />
+        <p className="text-warning mt-2 flex items-center gap-1.5 text-sm">
+          <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
           {error}
         </p>
       ) : (
