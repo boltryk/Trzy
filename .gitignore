@@ -1,6 +1,7 @@
 # Skille kursu 10xDevs (materiały płatne, D14)
 .claude/skills/
 .claude/prompts/
+.claude/config-templates/
 .claude/.10x-cli-manifest.json
 CLAUDE.local.md
 
