@@ -373,7 +373,7 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 #### Manual
 
 - [x] 1.5 Autor akceptuje zrzuty stron publicznych — 274e357
-- [x] 1.6 Po merge'u PR A na telefonie: `/`, `/historia`, `/zgoda` mają płaskie tło i czytelny tekst; kontrolki w ciemnym schemacie
+- [ ] 1.6 Po merge'u PR A na telefonie: `/`, `/historia`, `/zgoda` mają płaskie tło i czytelny tekst; kontrolki w ciemnym schemacie
 
 ### Phase 2: Koncepcja A · Agenda na ekranach Logowanie, Nowy zrzut i Dzisiaj
 
@@ -407,10 +407,10 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 
 #### Automated
 
-- [x] 4.1 Smoke: w buildzie produkcyjnym `GET /dev/dzisiaj-stany` zwraca 404, po kroku-strażniku z 200
-- [x] 4.2 Skan literałów na stronie kitchen-sink zwraca 0
-- [x] 4.3 Raport kontrastu stanów bez FAIL w obu motywach
-- [x] 4.4 `npm run lint`, `npx astro check`, `npm test` przechodzą
+- [x] 4.1 Smoke: w buildzie produkcyjnym `GET /dev/dzisiaj-stany` zwraca 404, po kroku-strażniku z 200 — b0f709e
+- [x] 4.2 Skan literałów na stronie kitchen-sink zwraca 0 — b0f709e
+- [x] 4.3 Raport kontrastu stanów bez FAIL w obu motywach — b0f709e
+- [x] 4.4 `npm run lint`, `npx astro check`, `npm test` przechodzą — b0f709e
 
 #### Manual
 
@@ -423,7 +423,7 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 
 #### Automated
 
-- [ ] 5.1 `npm run lint:ui` przechodzi na czystym kodzie
+- [x] 5.1 `npm run lint:ui` przechodzi na czystym kodzie
 - [ ] 5.2 Dowód blokady: celowy literał daje czerwony `ci` na `lint:ui`, revert przywraca zielony
 - [ ] 5.3 `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą; CI zielone na PR B
 

@@ -9,7 +9,6 @@ import { SAVE_ERROR } from "@/lib/today-undo";
 
 // Strona tylko dla dewelopera: w buildzie produkcyjnym 404, żeby atrapa nie wyciekła na produkcję.
 // Działa, bo strona renderuje się na żądanie (output: "server"); smoke sprawdza 404 na buildzie produkcyjnym.
-// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- typy import.meta.env w .astro nie docierają do lintera; astro check je zna
 if (import.meta.env.PROD) return new Response(null, { status: 404 });
 
 // Macierz 7 stanów „Dzisiaj” (/10x-ui) w obu motywach naraz, na atrapie danych: bez Supabase, sesji i bazy.

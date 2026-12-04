@@ -18,6 +18,8 @@ jobs:
       - run: npm ci
       - run: npx astro sync
       - run: npm run lint
+      # Literały kolorów i wartości arbitralne w UI (tokeny są w src/styles/global.css).
+      - run: npm run lint:ui
       - run: npx astro check
       # Testy jednostkowe bez prawdziwego LLM (MockProvider); czerwony test blokuje deploy przez needs.
       - run: npm test
