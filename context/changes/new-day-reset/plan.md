@@ -414,8 +414,8 @@ Istniejące kroki C („history shows exactly 1 dump”, usunięcie danych) bez 
 
 #### Automated
 
-- [ ] 2.1 Testy Vitest widoku dnia w today-plan.test.ts przechodzą
-- [ ] 2.2 lint, lint:ui, astro check, test i build przechodzą
+- [x] 2.1 Testy Vitest widoku dnia w today-plan.test.ts przechodzą
+- [x] 2.2 lint, lint:ui, astro check, test i build przechodzą
 - [ ] 2.3 Smoke w CI przechodzi bez zmian
 
 #### Manual
