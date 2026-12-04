@@ -26,5 +26,13 @@ export function supabaseItemStore(db: SupabaseClient, userId: string): ItemStore
       const row = (data ?? [])[0] as { id: string; status: ItemStatus } | undefined;
       return row ?? null;
     },
+
+    // Funkcja SQL (security invoker, RLS) sprawdza limit 3, własność i kandydatów w jednej transakcji.
+    async takeForToday(ids: string[], day: string) {
+      const result = await db.rpc("take_for_today", { p_item_ids: ids, p_day_key: day });
+      if (result.error) fail(result.error);
+      const moved: unknown = result.data;
+      return typeof moved === "number" ? moved : 0;
+    },
   };
 }

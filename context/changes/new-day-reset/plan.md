@@ -400,10 +400,10 @@ Istniejące kroki C („history shows exactly 1 dump”, usunięcie danych) bez 
 
 #### Automated
 
-- [ ] 1.1 Testy pgTAP items_done_at.test.sql przechodzą w kroku supabase test db w CI
-- [x] 1.2 ItemStatus zdefiniowany raz w src/lib/item-status.ts bez importu zod
-- [x] 1.3 lint, lint:ui, astro check, test i build przechodzą
-- [ ] 1.4 CI na gałęzi zielone (ci i smoke z krokiem pgTAP)
+- [x] 1.1 Testy pgTAP items_done_at.test.sql przechodzą w kroku supabase test db w CI — 920f9ee (break-check: b573460 czerwony, dc7c44d zielony)
+- [x] 1.2 ItemStatus zdefiniowany raz w src/lib/item-status.ts bez importu zod — 920f9ee
+- [x] 1.3 lint, lint:ui, astro check, test i build przechodzą — 920f9ee
+- [x] 1.4 CI na gałęzi zielone (ci i smoke z krokiem pgTAP) — 920f9ee, dc7c44d
 
 #### Manual
 
@@ -414,9 +414,9 @@ Istniejące kroki C („history shows exactly 1 dump”, usunięcie danych) bez 
 
 #### Automated
 
-- [x] 2.1 Testy Vitest widoku dnia w today-plan.test.ts przechodzą
-- [x] 2.2 lint, lint:ui, astro check, test i build przechodzą
-- [ ] 2.3 Smoke w CI przechodzi bez zmian
+- [x] 2.1 Testy Vitest widoku dnia w today-plan.test.ts przechodzą — e27c33b
+- [x] 2.2 lint, lint:ui, astro check, test i build przechodzą — e27c33b
+- [x] 2.3 Smoke w CI przechodzi bez zmian — dc7c44d
 
 #### Manual
 
@@ -428,9 +428,9 @@ Istniejące kroki C („history shows exactly 1 dump”, usunięcie danych) bez 
 #### Automated
 
 - [ ] 3.1 Testy pgTAP take_for_today.test.sql przechodzą w CI
-- [ ] 3.2 Testy Vitest takeForToday i today-continue przechodzą
+- [x] 3.2 Testy Vitest takeForToday i today-continue przechodzą
 - [ ] 3.3 Smoke z krokami kontynuacji i izolacją B przechodzi w CI
-- [ ] 3.4 lint, lint:ui, astro check, test i build przechodzą
+- [x] 3.4 lint, lint:ui, astro check, test i build przechodzą
 - [ ] 3.5 CI na gałęzi zielone
 
 #### Manual

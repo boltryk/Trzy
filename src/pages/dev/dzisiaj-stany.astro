@@ -1,6 +1,7 @@
 ---
 import { CircleAlert } from "lucide-react";
 
+import ContinueCard, { ContinueCardView } from "@/components/today/ContinueCard";
 import TodayList, { ActionBar, ItemCard } from "@/components/today/TodayList";
 import { buttonVariants } from "@/components/ui/button";
 import Layout from "@/layouts/Layout.astro";
@@ -43,6 +44,8 @@ const columns = [
   ],
   dueItems: [item(theme, 4, { id: `${theme}-due`, is_hard: true, due_date: "2026-12-03" })],
   pendingItem: item(theme, 1, { id: `${theme}-pending`, status: "done" }),
+  // Kandydaci do kontynuacji (punkt 8): osobne id, żeby nie powtarzać id z listy w punkcie 1.
+  candidates: [1, 2, 3].map((n) => item(theme, n, { id: `${theme}-cont-${String(n)}` })),
 }));
 
 const noop = () => undefined;
@@ -120,6 +123,67 @@ const heading = "text-sm font-semibold tracking-widest text-muted-foreground upp
             Nie dotyczy: plan czyta serwer przed wysłaniem strony, a wyspa TodayList przychodzi już wyrenderowana (SSR),
             więc nie ma stanu ładowania listy.
           </p>
+
+          <h3 class:list={[heading, "mt-8"]}>8. Kontynuacja z wczoraj</h3>
+          <p class="mt-2 text-sm">
+            Domyślny (wyspa): nic nie jest zaznaczone. Tab i Spacja zaznaczają pozycje; przy trzech pozostałe pola są
+            nieaktywne. „Weź na dziś” woła prawdziwe POST /api/items/take; bez sesji serwer odpowie 401, więc komunikat
+            pod przyciskiem to zamierzony stan błędu.
+          </p>
+          <div class="mt-3">
+            <ContinueCard client:load candidates={column.candidates} />
+          </div>
+          <p class="mt-4 text-sm">Wybór (2 zaznaczone):</p>
+          <div class="mt-3">
+            <ContinueCardView
+              candidates={column.candidates}
+              selected={column.candidates.slice(0, 2).map((c) => c.id)}
+              pending={false}
+              error=""
+            />
+          </div>
+          <p class="mt-4 text-sm">Limit (3 zaznaczone, przycisk aktywny):</p>
+          <div class="mt-3">
+            <ContinueCardView
+              candidates={column.candidates}
+              selected={column.candidates.map((c) => c.id)}
+              pending={false}
+              error=""
+            />
+          </div>
+          <p class="mt-4 text-sm">
+            W trakcie (pola i przycisk nieaktywne, <code>aria-busy</code>):
+          </p>
+          <div class="mt-3">
+            <ContinueCardView
+              candidates={column.candidates}
+              selected={column.candidates.slice(0, 1).map((c) => c.id)}
+              pending
+              error=""
+            />
+          </div>
+          <p class="mt-4 text-sm">Błąd:</p>
+          <div class="mt-3">
+            <ContinueCardView
+              candidates={column.candidates}
+              selected={column.candidates.slice(0, 1).map((c) => c.id)}
+              pending={false}
+              error={SAVE_ERROR}
+            />
+          </div>
+          <p class="mt-4 text-sm">Pusty plan: karta, a pod nią sekcja terminów (D1):</p>
+          <div class="mt-3">
+            <ContinueCardView candidates={column.candidates.slice(0, 2)} selected={[]} pending={false} error="" />
+          </div>
+          <div class="mt-6">
+            <TodayList
+              client:load
+              items={[]}
+              dueItems={[
+                item(column.theme, 4, { id: `${column.theme}-cont-due`, is_hard: true, due_date: "2026-12-03" }),
+              ]}
+            />
+          </div>
         </section>
       ))}
     </div>
