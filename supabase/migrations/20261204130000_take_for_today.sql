@@ -79,7 +79,7 @@ begin
   order by it.planned_at desc, it.created_at desc, it.dump_id
   limit 1;
 
-  if false and found and exists ( -- BREAK-CHECK
+  if found and exists (
     select 1
     from public.items as it
     where it.user_id = v_user_id

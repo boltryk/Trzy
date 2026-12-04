@@ -427,10 +427,10 @@ Istniejące kroki C („history shows exactly 1 dump”, usunięcie danych) bez 
 
 #### Automated
 
-- [ ] 3.1 Testy pgTAP take_for_today.test.sql przechodzą w CI
-- [x] 3.2 Testy Vitest takeForToday i today-continue przechodzą
-- [ ] 3.3 Smoke z krokami kontynuacji i izolacją B przechodzi w CI
-- [x] 3.4 lint, lint:ui, astro check, test i build przechodzą
+- [x] 3.1 Testy pgTAP take_for_today.test.sql przechodzą w CI — 6bf4f3b (break-check: b05596d czerwony, test 12 „55000”)
+- [x] 3.2 Testy Vitest takeForToday i today-continue przechodzą — 6bf4f3b
+- [x] 3.3 Smoke z krokami kontynuacji i izolacją B przechodzi w CI — 6bf4f3b
+- [x] 3.4 lint, lint:ui, astro check, test i build przechodzą — 6bf4f3b
 - [ ] 3.5 CI na gałęzi zielone
 
 #### Manual
