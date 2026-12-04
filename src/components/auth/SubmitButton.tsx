@@ -8,18 +8,19 @@ interface SubmitButtonProps {
   children: ReactNode;
 }
 
+// Kolory z domyślnego wariantu Button (pigułka primary); tu tylko rozmiar i szerokość.
 export function SubmitButton({ pendingText, icon, children }: SubmitButtonProps) {
   const { pending } = useFormStatus();
 
   return (
-    <Button
-      type="submit"
-      disabled={pending}
-      className="w-full rounded-lg bg-purple-600 px-4 py-2 font-medium text-white transition-colors hover:bg-purple-500"
-    >
+    <Button type="submit" disabled={pending} className="min-h-12 w-full text-base">
       {pending ? (
         <span className="flex items-center gap-2">
-          <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+          {/* Kręciołek w kolorze tekstu przycisku; przerwa w obręczy zamiast przezroczystości. */}
+          <span
+            aria-hidden="true"
+            className="border-primary-foreground size-5 animate-spin rounded-full border-2 border-t-transparent"
+          />
           {pendingText}
         </span>
       ) : (

@@ -1,6 +1,9 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import SignInForm from "@/components/auth/SignInForm";
+import Wordmark from "@/components/brand/Wordmark.astro";
+import Squiggle from "@/components/brand/Squiggle.astro";
+import BlocksIllustration from "@/components/brand/BlocksIllustration.astro";
 
 const error = Astro.url.searchParams.get("error");
 // Po „Usuń wszystkie dane” (S-08): parametr tylko włącza stały napis, nic z adresu nie trafia na ekran.
@@ -8,20 +11,30 @@ const deleted = Astro.url.searchParams.get("deleted") === "1";
 ---
 
 <Layout title="Wejdź do Trzy">
-  <div class="flex min-h-screen items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-white/10 p-8 text-white backdrop-blur-xl">
-      <h1 class="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-center text-2xl font-bold text-transparent">
-        Wejdź do Trzy
+  <main class="mx-auto flex min-h-screen max-w-md flex-col">
+    <!-- Koncepcja A · Agenda: pastelowa sekcja z logo i trzema blokami dnia. -->
+    <section class="rounded-b-4xl bg-sky-surface px-6 pt-6 pb-8">
+      <Wordmark class="text-2xl text-sky-ink" />
+      <div class="mt-6 flex justify-center">
+        <BlocksIllustration />
+      </div>
+    </section>
+    <section class="flex flex-1 flex-col px-6 pt-8 pb-10">
+      <h1 class="text-3xl leading-tight font-bold tracking-tight">
+        Masz dziś trzy rzeczy.
+        <br />
+        <span class="text-muted-foreground">Reszta może poczekać.</span>
       </h1>
+      <Squiggle class="mt-2 h-3 w-32 text-rose-ink" />
       {deleted ? (
-        <p role="status" class="mb-4 text-center text-blue-100">
+        <p role="status" class="mt-6 rounded-2xl bg-mint-surface px-4 py-3 text-sm text-mint-ink">
           Twoje dane zostały usunięte.
         </p>
       ) : null}
       <SignInForm serverError={error} client:load />
-      <p class="mt-4 text-center text-sm text-blue-100/60">
+      <p class="mt-6 text-sm text-muted-foreground">
         Nie masz konta? Wpisz e-mail, założymy je przy pierwszym logowaniu.
       </p>
-    </div>
-  </div>
+    </section>
+  </main>
 </Layout>

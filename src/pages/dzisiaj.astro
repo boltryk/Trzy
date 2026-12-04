@@ -1,6 +1,8 @@
 ---
+import Squiggle from "@/components/brand/Squiggle.astro";
 import Topbar from "@/components/Topbar.astro";
 import TodayList from "@/components/today/TodayList";
+import { buttonVariants } from "@/components/ui/button";
 import Layout from "@/layouts/Layout.astro";
 import { dayKey } from "@/lib/day";
 import { createClient } from "@/lib/supabase";
@@ -8,16 +10,18 @@ import { loadDueFromLater, loadToday, TodayReadError, type TodayItem } from "@/l
 
 // Trasa chroniona w middleware, więc user jest ustawiony. Odczyt przez RLS, bez liczników (reguła 2).
 // Odczyt, brak planu i błąd wczytania zostają tu; listy z odhaczaniem renderuje wyspa TodayList (S-04).
+// Kompozycja A · Agenda: etykieta z datą, nagłówek z falką, oś 1–2–3 w wyspie, dolny pasek z Topbar (stąd pb-32).
 const user = Astro.locals.user;
 const db = createClient(Astro.request.headers, Astro.cookies);
 let items: TodayItem[] = [];
 // Twarde terminy na dziś (lub minione) z zapisanego „Później” — osobna sekcja pod planem (reguła 7)
 let dueItems: TodayItem[] = [];
 let unavailable = !db || !user;
+// Jeden klucz dnia (granica 4:00 Europe/Warsaw) dla odczytu i etykiety z datą.
+const day = dayKey(new Date());
 
 if (db && user) {
   try {
-    const day = dayKey(new Date());
     items = await loadToday(db, user.id, day);
     dueItems = await loadDueFromLater(db, user.id, day, items);
   } catch (error) {
@@ -27,29 +31,39 @@ if (db && user) {
     console.error("today.read.failed", { code: error.code });
   }
 }
+
+// Etykieta „Piątek · 4 grudnia”: klucz dnia w południe UTC, więc strefa nie przesunie daty.
+const dateParts = new Intl.DateTimeFormat("pl-PL", {
+  timeZone: "Europe/Warsaw",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+}).formatToParts(new Date(`${day}T12:00:00Z`));
+const part = (type: Intl.DateTimeFormatPartTypes) => dateParts.find((p) => p.type === type)?.value ?? "";
+const weekday = part("weekday");
+const dateLabel = `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} · ${part("day")} ${part("month")}`;
 ---
 
 <Layout title="Dzisiaj · Trzy">
-  <main class="min-h-screen p-4">
-    <div class="mx-auto max-w-xl">
-      <Topbar />
-      <h1 class="mb-4 text-2xl font-semibold">Dzisiaj</h1>
-      {unavailable ? (
-        <p class="text-blue-100">Nie udało się wczytać planu. Odśwież stronę za chwilę.</p>
-      ) : items.length === 0 ? (
-        <div class="flex flex-col gap-4">
-          <p class="text-blue-100/80">Na dziś nie masz jeszcze planu.</p>
-          <a
-            href="/"
-            class="inline-flex min-h-11 items-center justify-center rounded-lg bg-purple-500 px-4 font-medium hover:bg-purple-400"
-          >
-            Nowy zrzut
-          </a>
-        </div>
-      ) : null}
-      {!unavailable && (items.length > 0 || dueItems.length > 0) ? (
+  <main class="mx-auto min-h-screen max-w-md px-5 pt-5 pb-32">
+    <Topbar />
+    <p class="mt-8 text-xs font-semibold tracking-widest text-muted-foreground uppercase">{dateLabel}</p>
+    <h1 class="mt-2 text-3xl font-bold tracking-tight">Twoje trzy na dziś</h1>
+    <Squiggle />
+    {unavailable ? (
+      <p class="mt-6 text-muted-foreground">Nie udało się wczytać planu. Odśwież stronę za chwilę.</p>
+    ) : items.length === 0 ? (
+      <div class="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-sky-surface p-6">
+        <p class="font-semibold text-sky-ink">Na dziś nie masz jeszcze planu.</p>
+        <a href="/" class:list={buttonVariants()}>
+          Nowy zrzut
+        </a>
+      </div>
+    ) : null}
+    {!unavailable && (items.length > 0 || dueItems.length > 0) ? (
+      <div class="mt-6">
         <TodayList client:load items={items} dueItems={dueItems} />
-      ) : null}
-    </div>
+      </div>
+    ) : null}
   </main>
 </Layout>
