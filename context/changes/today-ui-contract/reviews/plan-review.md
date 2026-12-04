@@ -1,14 +1,13 @@
 <!-- PLAN-REVIEW-REPORT -->
 
-# Plan Review: Kontrakt UI Calm Focus dla widoku Dzisiaj
-
-> **Dotyczy poprzedniej wersji planu (Calm Focus, `b41036a`).** Plan przepisany 3.12 na kierunek Joyful (Amie); poprawki F1–F6 przeniesione do nowej wersji. Nowa wersja czeka na ponowny `/10x-plan-review`.
+# Plan Review: Kontrakt UI TRZY · Joyful Productivity
 
 - **Plan**: context/changes/today-ui-contract/plan.md
 - **Mode**: Deep
-- **Date**: 2026-12-03
-- **Verdict**: REVISE → SOUND (po triage: 6/6 FIXED)
-- **Findings**: 0 critical · 4 warnings · 2 observations
+- **Date**: 2026-12-04
+- **Verdict**: REVISE → SOUND (po triage: 5/5 FIXED)
+- **Findings**: 0 critical · 2 warnings · 3 observations
+- **Poprzedni przegląd** (wersja Calm Focus, F1–F6, wszystkie FIXED i przeniesione): w historii gita, commit `b41036a`.
 
 ## Verdicts
 
@@ -22,70 +21,65 @@
 
 ## Grounding
 
-8/8 paths ✓, symbols 3/4 (`AlertCircle` ✗ → `CircleAlert`), brief↔plan ✓. Weryfikacja kodu: jeden podagent (HEAD 881dab8) — `Button` używany tylko w `SubmitButton.tsx:15-19` bez `size`; brak testów jednostkowych na klasach; smoke bez asercji na kolorach, „Cofnij”, „Odśwież”, `aria-current`; strony logowania mają `text-white` na wewnętrznej karcie.
+18/18 paths ✓, `"signin page renders"` w `smoke.mjs:374` ✓, Progress ↔ kryteria 1:1 we wszystkich 5 fazach ✓, brief↔plan ✓. Weryfikacja kodu (jeden podagent, HEAD d8acd34): brak CSP (skrypt inline OK), `@fontsource-variable/inter@5.3.0` ma rodzinę `"Inter Variable"` i polskie znaki w `latin-ext` + `latin`, jedynym konsumentem `button.tsx` jest `SubmitButton.tsx` (jego klasy wygrywają przez `tailwind-merge`), pokrycie migracji 18 plików / 103 linie zgodne z planem, smoke nie łamie się od `<svg>` w karcie.
 
 ## Findings
 
-### F1 — „404 na produkcji” bez strażnika i bez sprawdzenia na Workerze
+### F1 — Jasna kolumna wewnątrz `html.dark` wyrenderuje się ciemno
 
 - **Severity**: ⚠️ WARNING
 - **Impact**: 🔎 MEDIUM — real tradeoff; pause to reason through it
 - **Dimension**: Blind Spots
-- **Location**: Faza 3, kryterium 3.1
-- **Detail**: Test negatywny z odłożonym wyborem metody. Lekcja nr 7 (strażnik w tym samym przebiegu) i nr 4 (prawdziwe zapytanie na wdrożeniu). Job smoke działa na buildzie produkcyjnym (`ci.yml:50-55`) i ma kroki 200/302 (`smoke.mjs:370-373`).
-- **Fix**: krok smoke „dev states page is hidden in production → 404” po istniejącym kroku z 200 (strażnik); ręcznie 200 w `npm run dev`; po wdrożeniu `curl` na produkcję → 404.
-  - Strength: automat w każdym PR, ten sam mechanizm co reszta smoke.
-  - Tradeoff: +1 krok smoke i +1 krok ręczny po wdrożeniu.
-  - Confidence: HIGH — smoke już tak sprawdza trasy.
-  - Blind spot: None significant.
-- **Decision**: FIXED (krok smoke po `"signin page renders"`, kroki ręczne 3.7 i 3.8)
+- **Location**: Faza 1 (tokeny), kryteria 2.3, 3.5–3.6, 4.3 (zrzuty obu motywów, kitchen-sink)
+- **Detail**: Tokeny jasne są tylko w `:root` (`global.css:6`), a zmienne CSS dziedziczą się w dół: `<div>` bez `.dark` wewnątrz `html.dark` dostaje ciemne wartości. Wariant `@custom-variant dark (&:is(.dark *))` (`global.css:4`) też łapie każdy element w jasnej kolumnie. Kitchen-sink „oba motywy obok siebie” i zrzut „jasny przez klasę na kontenerze” pokażą dwa razy ciemno.
+- **Fix A ⭐ Recommended**: wyspa `.light` w tokenach — `:root, .light { …jasne, color-scheme: light }`, wariant `@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)))`, a wyspa sama ustawia `bg-background text-foreground`.
+  - Strength: jedna strona pokazuje oba motywy; to samo przyda się przy ręcznym przełączniku (backlog).
+  - Tradeoff: bardziej złożony selektor wariantu (jeden poziom zagnieżdżenia).
+  - Confidence: HIGH — `@theme inline` czyta `var(--x)` na elemencie, więc lokalny override działa.
+  - Blind spot: `.dark` wewnątrz `.light` niewspierane (plan tego nie potrzebuje).
+- **Fix B**: bez zmian w CSS — kitchen-sink z parametrem `?motyw=jasny|ciemny` ustawiającym klasę na `<html>` (dwa zrzuty zamiast kolumn).
+  - Strength: zero ingerencji w tokeny.
+  - Tradeoff: `Layout.astro` musi przyjąć motyw z propsa; oba motywy nie są widoczne naraz.
+  - Confidence: HIGH.
+  - Blind spot: przegląd ręczny wymaga przełączania adresu.
+- **Decision**: FIXED (Fix A)
 
-### F2 — Ikona AlertCircle nie istnieje w zainstalowanym lucide-react
-
-- **Severity**: ⚠️ WARNING
-- **Impact**: 🏃 LOW — quick decision; fix is obvious and narrowly scoped
-- **Dimension**: Plan Completeness
-- **Location**: Faza 3, „Stany w wyspie”; brief
-- **Detail**: W lucide-react 1.x ikona nazywa się `CircleAlert` (`node_modules/lucide-react/dist/lucide-react.d.ts:5034`).
-- **Fix**: `AlertCircle` → `CircleAlert` w planie (w briefie nazwa ikony nie występuje).
-- **Decision**: FIXED
-
-### F3 — Kroki ręczne „po merge'u” zablokują pauzę po fazach 1 i 2
-
-- **Severity**: ⚠️ WARNING
-- **Impact**: 🏃 LOW — quick decision; fix is obvious and narrowly scoped
-- **Dimension**: Plan Completeness
-- **Location**: Progress 1.6, 2.6
-- **Detail**: `/10x-implement` pauzuje po fazie na kroki ręczne; 1.6 i 2.6 są wykonalne dopiero po merge'u PR (po fazie 4). Precedens: F4 z przeglądu planu S-04.
-- **Fix**: oznaczyć 1.6 i 2.6 jako „po merge'u, po fazie 4” w Implementation Note faz 1–2.
-- **Decision**: FIXED (także 3.8)
-
-### F4 — Ograniczenia smoke dla karty pozycji nie są w kontrakcie fazy 2
+### F2 — Faza 2 zmienia pasek na 4 stronach, kryteria sprawdzają tylko `/dzisiaj`
 
 - **Severity**: ⚠️ WARNING
 - **Impact**: 🏃 LOW — quick decision; fix is obvious and narrowly scoped
 - **Dimension**: Blind Spots
-- **Location**: Faza 2, „Wyspa”
-- **Detail**: Smoke wymaga elementu `<li>` z `data-testid`/`data-item-id`/`data-status` w znaczniku otwierającym, bez zagnieżdżonego `<li>` (`smoke.mjs:111, 328-331`), i tytułu dokładnie raz w treści karty (`smoke.mjs:120`).
-- **Fix**: dopisać do kontraktu: `<li>` zostaje, ikony `aria-hidden` bez tekstu, tytuł raz w karcie, „Odśwież” poza kartami.
+- **Location**: Faza 2, kryterium 2.6
+- **Detail**: `Topbar.astro` jest na `dzisiaj.astro:35`, `historia.astro:45`, `zgoda.astro:41`, `index.astro:30`. Nowe logo i nawigacja z pigułek pojawią się w PR A na `/`, `/historia`, `/zgoda`, a 2.6 sprawdza tylko `/dzisiaj`.
+- **Fix**: dopisać do Overview fazy 2 i do kroku 2.6: pasek (logo, nawigacja, bieżąca strona) sprawdzony na `/`, `/historia`, `/zgoda` (na `/zgoda` żaden link nie jest bieżący).
 - **Decision**: FIXED
 
-### F5 — Reguła „bieżącej strony” w pasku niedookreślona
+### F3 — Waga fontu niedoszacowana
 
 - **Severity**: 👁 OBSERVATION
 - **Impact**: 🏃 LOW — quick decision; fix is obvious and narrowly scoped
 - **Dimension**: Plan Completeness
-- **Location**: Faza 2, „Pasek nawigacji”
-- **Detail**: `trailingSlash` nieustawione, więc `/dzisiaj/` też serwuje stronę; „/” nie może pasować do każdej ścieżki.
-- **Fix**: obciąć końcowy „/” z `pathname`; „/” tylko dokładnie, pozostałe `href === path`.
+- **Location**: Performance Considerations; kryterium 1.1
+- **Detail**: Domyślny import ma 7 podzbiorów (ok. 218 KB w `dist`); przeglądarka pobiera dla polskiego tekstu `latin` + `latin-ext` ≈ 133 KB, nie „50–100 KB”. Serwowanie woff2 przez adapter Cloudflare niezweryfikowane buildem.
+- **Fix**: poprawić liczby w Performance; w 1.1 dopisać sprawdzenie `inter-*.woff2` w `dist` po `npm run build`.
 - **Decision**: FIXED
 
-### F6 — Zwrot Response z frontmattera strony to nowy wzorzec w repo
+### F4 — Okrągłe pole wyboru: brakujące szczegóły kontraktu
 
 - **Severity**: 👁 OBSERVATION
 - **Impact**: 🏃 LOW — quick decision; fix is obvious and narrowly scoped
-- **Dimension**: Architectural Fitness
-- **Location**: Faza 3, kitchen-sink
-- **Detail**: Działa przy `output: "server"` (`astro.config.mjs:11`), ale nie ma precedensu w `src/pages`; kliknięcia w kitchen-sinku wołają prawdziwe `PATCH /api/items` (401/404) i pokażą stan błędu.
-- **Fix**: komentarz w stronie: dlaczego `Response` 404 i że błąd po kliknięciu jest zamierzony (stan „error”).
+- **Dimension**: Plan Completeness
+- **Location**: Faza 2, „Wyspa”
+- **Detail**: `peer-checked:` wymaga ikony po `input` w tej samej etykiecie (możliwe, `TodayList.tsx:54-65`); etykieta jest flexem, więc ikona potrzebuje `relative` na etykiecie i `absolute pointer-events-none`; po `appearance-none` stan `pending` musi mieć `peer-disabled:` (dziś tylko `disabled:cursor-wait`).
+- **Fix**: dopisać `relative` / `absolute pointer-events-none` / `peer-disabled:` do kontraktu wyspy.
+- **Decision**: FIXED
+
+### F5 — Skrypt motywu musi stać przed arkuszami stylów
+
+- **Severity**: 👁 OBSERVATION
+- **Impact**: 🏃 LOW — quick decision; fix is obvious and narrowly scoped
+- **Dimension**: Plan Completeness
+- **Location**: Faza 4, „Motyw według ustawień telefonu”
+- **Detail**: Brak CSP (OK), ale klasa `.dark` ustawiona po załadowaniu arkuszy daje mrugnięcie. `Layout.astro:20` ma `<slot name="head" />`, używany przez `auth/confirm.astro:20-21`.
+- **Fix**: w kontrakcie: skrypt jako pierwszy element `<head>` po `meta charset/viewport`, przed `<slot name="head" />` i arkuszami; uwaga, że przyszłe CSP wymaga nonce/hash.
 - **Decision**: FIXED

@@ -62,7 +62,7 @@ Paleta Joyful trafia do tokenów, Inter do aplikacji, ciemny motyw włącza się
 
 **Intent**: Wartości z `tokens-joyful.md` w `:root` (jasny) i `.dark` (ciemny), nowe tokeny pasteli i semantyczne, font, promień, bez gradientu, globalny fokus w pełnym kolorze.
 
-**Contract**: `:root`/`.dark` — istniejące nazwy zachowane (w tym `chart-*`, `sidebar-*`: `sidebar` = `card`, `sidebar-primary` = `primary` itd.), wartości `oklch(...)` z hexem w komentarzu i linią źródła nad blokiem (`/* TRZY Joyful: context/changes/today-ui-contract/tokens-joyful.md */`), `color-scheme: light` / `dark`, `--radius: 0.5rem`; nowe w obu blokach: `--link`, `--success`, `--warning`, `--ai`, `--info`, `--destructive-foreground`, `--{sky,mint,lavender,peach,rose}-surface`, `--{…}-ink`, dekoracyjne kropki logo `--brand-rose` (`#FF84C3`), `--brand-lavender` (`#C695FF`), `--brand-mint` (`#67DF90`) — te same w obu motywach, bez progu kontrastu, i `--color-*` dla nich w `@theme inline`; w `@theme inline` `--font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif`. Usunięte `@utility bg-cosmic`. `@layer base`: `outline-ring` (bez `/50`), `body` `font-sans antialiased`, nagłówki `tracking-tight`. Przeliczenie: `preview-amie/mkcss.mjs`.
+**Contract**: jasne wartości w `:root, .light { … }` (selektor `.light` pozwala na jasną wyspę wewnątrz `html.dark`, np. w kitchen-sinku), ciemne w `.dark { … }`; wariant `@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));` zamiast `(&:is(.dark *))` (`global.css:4`), żeby `dark:` nie działał w jasnej wyspie (jeden poziom zagnieżdżenia; `.dark` w `.light` niewspierane); wyspa sama ustawia `bg-background text-foreground`. Istniejące nazwy zachowane (w tym `chart-*`, `sidebar-*`: `sidebar` = `card`, `sidebar-primary` = `primary` itd.), wartości `oklch(...)` z hexem w komentarzu i linią źródła nad blokiem (`/* TRZY Joyful: context/changes/today-ui-contract/tokens-joyful.md */`), `color-scheme: light` / `dark`, `--radius: 0.5rem`; nowe w obu blokach: `--link`, `--success`, `--warning`, `--ai`, `--info`, `--destructive-foreground`, `--{sky,mint,lavender,peach,rose}-surface`, `--{…}-ink`, dekoracyjne kropki logo `--brand-rose` (`#FF84C3`), `--brand-lavender` (`#C695FF`), `--brand-mint` (`#67DF90`) — te same w obu motywach, bez progu kontrastu, i `--color-*` dla nich w `@theme inline`; w `@theme inline` `--font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif`. Usunięte `@utility bg-cosmic`. `@layer base`: `outline-ring` (bez `/50`), `body` `font-sans antialiased`, nagłówki `tracking-tight`. Przeliczenie: `preview-amie/mkcss.mjs`.
 
 #### 2. Font
 
@@ -100,7 +100,7 @@ Paleta Joyful trafia do tokenów, Inter do aplikacji, ciemny motyw włącza się
 
 #### Automated Verification:
 
-- `npm run lint`, `npx astro check`, `npm test` i `npm run build` przechodzą
+- `npm run lint`, `npx astro check`, `npm test` i `npm run build` przechodzą; w `dist` są pliki `inter-*.woff2` (font serwowany z naszego Workera)
 - `bg-cosmic` nie występuje w `src/` (grep zwraca 0)
 - Raport kontrastu (`preview-amie/contrast.mjs`) bez FAIL w obu motywach dla wartości wpisanych do `global.css`
 - Zrzuty 3 stron publicznych z `npm run dev` (ciemny): ciepłe grafitowe tło, czytelny tekst, font Inter, brak białych pasów
@@ -118,7 +118,7 @@ Paleta Joyful trafia do tokenów, Inter do aplikacji, ciemny motyw włącza się
 
 ### Overview
 
-Widok `/dzisiaj` przechodzi na tokeny i dostaje język wizualny Joyful: logo, nawigację z pigułek, karty w wariancie A, stan pusty i pasek akcji jako pigułkę.
+Widok `/dzisiaj` przechodzi na tokeny i dostaje język wizualny Joyful: logo, nawigację z pigułek, karty w wariancie A, stan pusty i pasek akcji jako pigułkę. `Topbar.astro` jest wspólny (`dzisiaj.astro:35`, `historia.astro:45`, `zgoda.astro:41`, `index.astro:30`), więc nowe logo i nawigacja pojawiają się w PR A na 4 stronach.
 
 ### Changes Required:
 
@@ -144,7 +144,7 @@ Widok `/dzisiaj` przechodzi na tokeny i dostaje język wizualny Joyful: logo, na
 
 **Intent**: Karty w wariancie A (kolor ze stanu), okrągłe pole wyboru, chip terminu z ikoną, pasek akcji jako pigułka.
 
-**Contract**: karta aktywna `rounded-xl border border-border bg-card p-4 shadow-sm text-card-foreground`; zrobiona `bg-mint-surface` (bez obramowania), tytuł i `next_action` przekreślone (`decoration-mint-ink/60`), **bez `opacity-*` na tekście**; karty sekcji „Z terminem na dziś” `bg-peach-surface`; pole wyboru: natywny `<input type="checkbox">` z `appearance-none size-6 rounded-full border-2 border-input bg-card checked:border-mint-ink checked:bg-mint-ink` + ikona `Check` (`aria-hidden`, `text-mint-surface`) przez `peer-checked:`, w etykiecie 44 px; chip terminu: pigułka `bg-peach-surface text-peach-ink ring-1 ring-peach-ink/20` + `CalendarDays` (`aria-hidden`) + istniejące „Termin: …”; pasek: `rounded-full border border-border bg-popover shadow-lg`, „Cofnij” = `Button` `variant="outline"`. Ograniczenia smoke: `<li>` z `data-testid`/`data-item-id`/`data-status` w znaczniku otwierającym, bez zagnieżdżonego `<li>`, tytuł raz w karcie (ikony bez tekstu), `aria-labelledby` i `role="status"` bez zmian; logika `today-undo.ts` bez zmian.
+**Contract**: karta aktywna `rounded-xl border border-border bg-card p-4 shadow-sm text-card-foreground`; zrobiona `bg-mint-surface` (bez obramowania), tytuł i `next_action` przekreślone (`decoration-mint-ink/60`), **bez `opacity-*` na tekście**; karty sekcji „Z terminem na dziś” `bg-peach-surface`; pole wyboru: natywny `<input type="checkbox">` z `appearance-none size-6 rounded-full border-2 border-input bg-card checked:border-mint-ink checked:bg-mint-ink` + ikona `Check` (`aria-hidden`, `text-mint-surface`) jako rodzeństwo **po** `input` (`peer`), widoczna przez `peer-checked:`, w etykiecie 44 px z `relative` (ikona `absolute pointer-events-none`, wyśrodkowana); stan w trakcie przez `disabled` + `peer-disabled:cursor-wait` i `disabled:cursor-wait`; chip terminu: pigułka `bg-peach-surface text-peach-ink ring-1 ring-peach-ink/20` + `CalendarDays` (`aria-hidden`) + istniejące „Termin: …”; pasek: `rounded-full border border-border bg-popover shadow-lg`, „Cofnij” = `Button` `variant="outline"`. Ograniczenia smoke: `<li>` z `data-testid`/`data-item-id`/`data-status` w znaczniku otwierającym, bez zagnieżdżonego `<li>`, tytuł raz w karcie (ikony bez tekstu), `aria-labelledby` i `role="status"` bez zmian; logika `today-undo.ts` bez zmian.
 
 ### Success Criteria:
 
@@ -152,13 +152,13 @@ Widok `/dzisiaj` przechodzi na tokeny i dostaje język wizualny Joyful: logo, na
 
 - Skan literałów na `dzisiaj.astro`, `TodayList.tsx`, `Topbar.astro`, `Layout.astro` zwraca 0 (było 16)
 - `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą; smoke w CI zielony
-- Zrzuty `/dzisiaj` na atrapie danych (ciemny i jasny przez klasę na kontenerze, 390 i 1280 px) zgodne z `screens/amie/compare-*.png` (różnice opisane)
+- Zrzuty `/dzisiaj` na atrapie danych (ciemny i jasny — klasa `.light` na kontenerze, 390 i 1280 px; zrzut jasny ma być naprawdę jasny) zgodne z `screens/amie/compare-*.png` (różnice opisane)
 - Raport kontrastu rzeczywistych kombinacji widoku (tekst na `mint-surface`/`peach-surface`/`sky-surface`, fokus na kartach, `input` na kartach) bez FAIL w obu motywach
 
 #### Manual Verification:
 
 - Autor ocenia zrzuty „po” obok prototypu
-- Po merge'u PR A na telefonie: odhaczenie i „Cofnij” działają jak w S-04, „Dzisiaj” w nawigacji oznaczone, nagłówek mieści się w jednym rzędzie
+- Po merge'u PR A na telefonie: odhaczenie i „Cofnij” działają jak w S-04, „Dzisiaj” w nawigacji oznaczone, nagłówek mieści się w jednym rzędzie; pasek (logo, nawigacja, bieżąca strona) poprawny także na `/` i `/historia`, a na `/zgoda` żaden link nie jest bieżący
 
 **Implementation Note**: Po fazie 2: PR A z opisem, przegląd w porcjach, merge robi autor; potem 1.6 i 2.6 na telefonie. Następnie S-05. Faza 3 startuje na nowej gałęzi od `main`.
 
@@ -186,7 +186,7 @@ Każda kontrolka `/dzisiaj` ma komplet stanów z macierzy `/10x-ui`; strona dewe
 
 **Intent**: Macierz 7 stanów w obu motywach, tylko w trybie deweloperskim, bez Supabase.
 
-**Contract**: na początku frontmattera `if (import.meta.env.PROD) return new Response(null, { status: 404 });` z komentarzem (pierwszy taki wzorzec w `src/pages`, działa przy `output: "server"`, `astro.config.mjs:11`); dwie kolumny (`<div class="dark">` i jasna) z `TodayList` na atrapie danych i stanami: default, hover (opis), focus-visible (instrukcja „Tab”), disabled/pending, error (pasek z błędem), empty (karta sky), loading (N/A z powodem: SSR wyspy). Komentarz: kliknięcie woła prawdziwe `PATCH /api/items` (401/404), więc pokazany błąd zapisu jest zamierzonym stanem „error”.
+**Contract**: na początku frontmattera `if (import.meta.env.PROD) return new Response(null, { status: 404 });` z komentarzem (pierwszy taki wzorzec w `src/pages`, działa przy `output: "server"`, `astro.config.mjs:11`); dwie kolumny (`<div class="dark bg-background text-foreground">` i `<div class="light bg-background text-foreground">`, kontrakt z fazy 1) z `TodayList` na atrapie danych i stanami: default, hover (opis), focus-visible (instrukcja „Tab”), disabled/pending, error (pasek z błędem), empty (karta sky), loading (N/A z powodem: SSR wyspy). Komentarz: kliknięcie woła prawdziwe `PATCH /api/items` (401/404), więc pokazany błąd zapisu jest zamierzonym stanem „error”.
 
 #### 3. Smoke
 
@@ -254,7 +254,7 @@ Pozostałe strony i komponenty przechodzą na tokeny i język Joyful; aplikacja 
 
 **Intent**: Jasny albo ciemny motyw zgodnie z `prefers-color-scheme`, bez mrugnięcia.
 
-**Contract**: statyczne `class="dark"` zastąpione inline `<script is:inline>` w `<head>` ustawiającym `document.documentElement.classList.toggle("dark", matchMedia("(prefers-color-scheme: dark)").matches)` i nasłuchującym zmiany; `<meta name="color-scheme" content="light dark">`; bez `localStorage`.
+**Contract**: statyczne `class="dark"` zastąpione inline `<script is:inline>` jako pierwszy element `<head>` po `meta charset`/`viewport`, przed `<slot name="head" />` (`Layout.astro:20`) i arkuszami stylów (inaczej mrugnięcie); ustawiającym `document.documentElement.classList.toggle("dark", matchMedia("(prefers-color-scheme: dark)").matches)` i nasłuchującym zmiany; `<meta name="color-scheme" content="light dark">`; bez `localStorage`. Komentarz: projekt nie ma CSP; jeśli dojdzie, skrypt wymaga nonce albo hasha.
 
 ### Success Criteria:
 
@@ -341,7 +341,7 @@ Kolejny agent nie wróci po cichu do literałów, a reguła mówi mu, gdzie są 
 
 ## Performance Considerations
 
-Inter Variable (latin + latin-ext) to ok. 50–100 KB przy pierwszym wejściu, potem z cache; `font-display: swap`. Inline skrypt motywu ma kilka linii.
+Domyślny import `@fontsource-variable/inter` ma 7 podzbiorów (ok. 218 KB w `dist`), ale przeglądarka pobiera tylko potrzebne według `unicode-range`: dla polskiego tekstu `latin` + `latin-ext` ≈ 133 KB przy pierwszym wejściu, potem z cache; `font-display: swap`. Inline skrypt motywu ma kilka linii.
 
 ## Migration Notes
 
@@ -363,7 +363,7 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 
 #### Automated
 
-- [ ] 1.1 `npm run lint`, `npx astro check`, `npm test` i `npm run build` przechodzą
+- [ ] 1.1 `npm run lint`, `npx astro check`, `npm test` i `npm run build` przechodzą; w `dist` są pliki `inter-*.woff2`
 - [ ] 1.2 `bg-cosmic` nie występuje w `src/` (grep zwraca 0)
 - [ ] 1.3 Raport kontrastu bez FAIL w obu motywach dla wartości wpisanych do `global.css`
 - [ ] 1.4 Zrzuty 3 stron publicznych z `npm run dev`: ciepłe grafitowe tło, czytelny tekst, Inter, brak białych pasów
@@ -385,7 +385,7 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 #### Manual
 
 - [ ] 2.5 Autor ocenia zrzuty „po” obok prototypu
-- [ ] 2.6 Po merge'u PR A na telefonie: odhaczenie i „Cofnij” działają, „Dzisiaj” oznaczone, nagłówek w jednym rzędzie
+- [ ] 2.6 Po merge'u PR A na telefonie: odhaczenie i „Cofnij” działają, „Dzisiaj” oznaczone, nagłówek w jednym rzędzie; pasek poprawny na `/`, `/historia`, `/zgoda`
 
 ### Phase 3: Stany i kitchen-sink
 
