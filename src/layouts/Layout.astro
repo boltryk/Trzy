@@ -12,10 +12,12 @@ const { title = "Trzy" } = Astro.props;
 // Motyw według ustawień telefonu (prefers-color-scheme): klasę .dark ustawia skrypt inline na początku <head>,
 // przed arkuszami stylów, więc strona nie mruga. Projekt nie ma CSP; jeśli dojdzie, skrypt wymaga nonce albo hasha.
 // Ręczny przełącznik Light/Dark/System jest w backlogu.
+// scroll-pb-40: przewijanie do elementu z fokusem zostawia go nad pływającym paskiem nawigacji i przyklejonym
+// paskiem akcji (WCAG 2.2, 2.4.11 — fokus nie może być zasłonięty).
 ---
 
 <!doctype html>
-<html lang="pl">
+<html lang="pl" class="scroll-pb-40">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
