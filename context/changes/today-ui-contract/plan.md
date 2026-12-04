@@ -373,7 +373,7 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 #### Manual
 
 - [x] 1.5 Autor akceptuje zrzuty stron publicznych — 274e357
-- [ ] 1.6 Po merge'u PR A na telefonie: `/`, `/historia`, `/zgoda` mają płaskie tło i czytelny tekst; kontrolki w ciemnym schemacie
+- [x] 1.6 Po merge'u PR A na telefonie: `/`, `/historia`, `/zgoda` mają płaskie tło i czytelny tekst; kontrolki w ciemnym schemacie
 
 ### Phase 2: Koncepcja A · Agenda na ekranach Logowanie, Nowy zrzut i Dzisiaj
 
@@ -407,10 +407,10 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 
 #### Automated
 
-- [ ] 4.1 Smoke: w buildzie produkcyjnym `GET /dev/dzisiaj-stany` zwraca 404, po kroku-strażniku z 200
-- [ ] 4.2 Skan literałów na stronie kitchen-sink zwraca 0
-- [ ] 4.3 Raport kontrastu stanów bez FAIL w obu motywach
-- [ ] 4.4 `npm run lint`, `npx astro check`, `npm test` przechodzą
+- [x] 4.1 Smoke: w buildzie produkcyjnym `GET /dev/dzisiaj-stany` zwraca 404, po kroku-strażniku z 200
+- [x] 4.2 Skan literałów na stronie kitchen-sink zwraca 0
+- [x] 4.3 Raport kontrastu stanów bez FAIL w obu motywach
+- [x] 4.4 `npm run lint`, `npx astro check`, `npm test` przechodzą
 
 #### Manual
 

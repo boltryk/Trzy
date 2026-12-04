@@ -372,6 +372,7 @@ const steps = [
   ["consent page redirects anonymous user", () => request("/zgoda"), { status: 302, location: "/auth/signin" }],
   ["history redirects anonymous user", () => request("/historia"), { status: 302, location: "/auth/signin" }],
   ["signin page renders", () => request("/auth/signin"), { status: 200 }],
+  ["dev states page is hidden in production", () => request("/dev/dzisiaj-stany"), { status: 404 }],
   [
     "signin rejects invalid email",
     () => request("/api/auth/signin", { method: "POST", form: { email: "nie-mail" } }),
