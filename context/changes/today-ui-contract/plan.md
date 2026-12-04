@@ -254,7 +254,7 @@ Pozostałe strony i komponenty przechodzą na tokeny i język Joyful; aplikacja 
 
 **Intent**: Jasny albo ciemny motyw zgodnie z `prefers-color-scheme`, bez mrugnięcia.
 
-**Contract**: statyczne `class="dark"` zastąpione inline `<script is:inline>` jako pierwszy element `<head>` po `meta charset`/`viewport`, przed `<slot name="head" />` (`Layout.astro:20`) i arkuszami stylów (inaczej mrugnięcie); ustawiającym `document.documentElement.classList.toggle("dark", matchMedia("(prefers-color-scheme: dark)").matches)` i nasłuchującym zmiany; `<meta name="color-scheme" content="light dark">`; bez `localStorage`. Komentarz: projekt nie ma CSP; jeśli dojdzie, skrypt wymaga nonce albo hasha.
+**Contract**: statyczne `class="dark"` zastąpione inline `<script is:inline>` jako pierwszy element `<head>` po `meta charset`/`viewport`, przed `<slot name="head" />` (`Layout.astro:20`) i arkuszami stylów (inaczej mrugnięcie). Skrypt ustawia `document.documentElement.classList.toggle("dark", matchMedia("(prefers-color-scheme: dark)").matches)` i nasłuchuje zmiany; `<meta name="color-scheme" content="light dark">`; bez `localStorage`. Komentarz: projekt nie ma CSP; jeśli dojdzie, skrypt wymaga nonce albo hasha.
 
 ### Success Criteria:
 
