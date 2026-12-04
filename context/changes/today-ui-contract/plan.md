@@ -372,7 +372,7 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 
 #### Manual
 
-- [x] 1.5 Autor akceptuje zrzuty stron publicznych
+- [x] 1.5 Autor akceptuje zrzuty stron publicznych — 274e357
 - [ ] 1.6 Po merge'u PR A na telefonie: `/`, `/historia`, `/zgoda` mają płaskie tło i czytelny tekst; kontrolki w ciemnym schemacie
 
 ### Phase 2: Koncepcja A · Agenda na ekranach Logowanie, Nowy zrzut i Dzisiaj
@@ -393,10 +393,10 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 
 #### Automated
 
-- [x] 3.1 Skan literałów na całym UI zwraca 0 (było 103)
+- [x] 3.1 Skan literałów na całym UI zwraca 0 (było 103) — 3f716e6
 - [ ] 3.2 `npm run lint`, `npx astro check`, `npm test`, `npm run build` przechodzą; smoke w CI zielony
-- [x] 3.3 Zrzuty stron publicznych w obu motywach bez mrugnięcia
-- [x] 3.4 Pomiar kontrastu wyrenderowanych stron w obu motywach bez FAIL
+- [x] 3.3 Zrzuty stron publicznych w obu motywach bez mrugnięcia — 3f716e6
+- [x] 3.4 Pomiar kontrastu wyrenderowanych stron w obu motywach bez FAIL — 3f716e6
 
 #### Manual
 
