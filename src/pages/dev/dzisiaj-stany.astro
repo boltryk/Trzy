@@ -1,0 +1,127 @@
+---
+import { CircleAlert } from "lucide-react";
+
+import TodayList, { ActionBar, ItemCard } from "@/components/today/TodayList";
+import { buttonVariants } from "@/components/ui/button";
+import Layout from "@/layouts/Layout.astro";
+import type { TodayItem } from "@/lib/today-plan";
+import { SAVE_ERROR } from "@/lib/today-undo";
+
+// Strona tylko dla dewelopera: w buildzie produkcyjnym 404, żeby atrapa nie wyciekła na produkcję.
+// Działa, bo strona renderuje się na żądanie (output: "server"); smoke sprawdza 404 na buildzie produkcyjnym.
+if (import.meta.env.PROD) return new Response(null, { status: 404 });
+
+// Macierz 7 stanów „Dzisiaj” (/10x-ui) w obu motywach naraz, na atrapie danych: bez Supabase, sesji i bazy.
+// Trasa /dev/... nie jest w PROTECTED_ROUTES (src/middleware.ts), więc otwiera się bez logowania.
+// Kliknięcie pola w liście woła prawdziwe PATCH /api/items/[id]; bez sesji i bez tych id serwer odpowie 401/404,
+// więc pasek z błędem zapisu po kliknięciu to zamierzony stan „error”, a nie usterka tej strony.
+
+const item = (theme: string, n: number, extra: Partial<TodayItem> = {}): TodayItem => ({
+  id: `${theme}-${String(n)}`,
+  dump_id: `${theme}-dump`,
+  title: ["Zadzwonić do przychodni", "Odpisać Karolinie", "Wynieść szkło"][n - 1] ?? "Zapłacić za prąd",
+  next_action:
+    ["Numer jest w kontaktach", "Jedno zdanie wystarczy", "Torba stoi przy drzwiach"][n - 1] ?? "Przelew w aplikacji",
+  is_hard: false,
+  due_date: null,
+  position: n,
+  created_at: "2026-12-04T08:00:00Z",
+  status: "active",
+  ...extra,
+});
+
+const columns = [
+  { theme: "dark", label: "Ciemny motyw" },
+  { theme: "light", label: "Jasny motyw" },
+].map(({ theme, label }) => ({
+  theme,
+  label,
+  items: [
+    item(theme, 1, { is_hard: true, due_date: "2026-12-04" }),
+    item(theme, 2, { status: "done" }),
+    item(theme, 3),
+  ],
+  dueItems: [item(theme, 4, { id: `${theme}-due`, is_hard: true, due_date: "2026-12-03" })],
+  pendingItem: item(theme, 1, { id: `${theme}-pending`, status: "done" }),
+}));
+
+const noop = () => undefined;
+const heading = "text-sm font-semibold tracking-widest text-muted-foreground uppercase";
+---
+
+<Layout title="Stany · Dzisiaj · Trzy">
+  <main class="mx-auto min-h-screen max-w-5xl px-5 pt-5 pb-safe-32">
+    <h1 class="text-3xl font-bold tracking-tight">Stany widoku „Dzisiaj”</h1>
+    <p class="mt-2 text-muted-foreground">Strona deweloperska: atrapa danych, oba motywy obok siebie.</p>
+    <div class="mt-6 grid gap-6 md:grid-cols-2">
+      {columns.map((column) => (
+        <section class:list={[column.theme, "rounded-2xl bg-background p-5 text-foreground"]} aria-label={column.label}>
+          <h2 class="text-xl font-bold tracking-tight">{column.label}</h2>
+
+          <h3 class:list={[heading, "mt-6"]}>1. Domyślny</h3>
+          <div class="mt-3">
+            <TodayList client:load items={column.items} dueItems={column.dueItems} />
+          </div>
+
+          <h3 class:list={[heading, "mt-8"]}>2. Najechanie (hover)</h3>
+          <p class="mt-2 text-sm">
+            Najedź na „Cofnij”: tło zmienia się na <code>bg-accent</code>. Nad polem wyboru kursor zmienia się na
+            rączkę; karta nie zmienia koloru, bo cała akcja jest w polu.
+          </p>
+          <ActionBar text="Zrobione" error={false} undo={{ disabled: false }} />
+
+          <h3 class:list={[heading, "mt-8"]}>3. Fokus z klawiatury</h3>
+          <p class="mt-2 text-sm">
+            Naciśnij Tab: fokus przechodzi po polach wyboru listy z punktu 1 i po przyciskach. Widać pełny obrys w
+            kolorze <code>ring</code> z odstępem od pola.
+          </p>
+
+          <h3 class:list={[heading, "mt-8"]}>4. W trakcie zapisu (nieaktywne)</h3>
+          <p class="mt-2 text-sm">
+            Karta ma <code>aria-busy</code> i przerywany obrys; pole i „Cofnij” są nieaktywne do odpowiedzi serwera.
+          </p>
+          <ol class="mt-3">
+            <ItemCard
+              item={column.pendingItem}
+              testId="today-item"
+              status="done"
+              pending
+              slot="1"
+              last
+              onToggle={noop}
+            />
+          </ol>
+          <ActionBar text="Zrobione" error={false} undo={{ disabled: true }} />
+
+          <h3 class:list={[heading, "mt-8"]}>5. Błąd</h3>
+          <p class="mt-2 text-sm">Błąd zapisu: ikona przed tekstem, bez czerwieni.</p>
+          <ActionBar text={SAVE_ERROR} error undo={null} />
+          <p class="mt-4 text-sm">Błąd wczytania planu (strona serwera):</p>
+          <div class="mt-3 flex flex-col items-start gap-4 rounded-2xl bg-peach-surface p-6">
+            <p class="flex items-center gap-2 font-semibold text-peach-ink">
+              <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
+              Nie udało się wczytać planu. Odśwież stronę za chwilę.
+            </p>
+            <a href="/dev/dzisiaj-stany" class:list={buttonVariants({ variant: "outline" })}>
+              Odśwież
+            </a>
+          </div>
+
+          <h3 class:list={[heading, "mt-8"]}>6. Pusty</h3>
+          <div class="mt-3 flex flex-col items-start gap-4 rounded-2xl bg-sky-surface p-6">
+            <p class="font-semibold text-sky-ink">Na dziś nie masz jeszcze planu.</p>
+            <a href="/dev/dzisiaj-stany" class:list={buttonVariants()}>
+              Wpisz, co masz w głowie
+            </a>
+          </div>
+
+          <h3 class:list={[heading, "mt-8"]}>7. Wczytywanie</h3>
+          <p class="mt-2 text-sm">
+            Nie dotyczy: plan czyta serwer przed wysłaniem strony, a wyspa TodayList przychodzi już wyrenderowana (SSR),
+            więc nie ma stanu ładowania listy.
+          </p>
+        </section>
+      ))}
+    </div>
+  </main>
+</Layout>

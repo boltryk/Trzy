@@ -1,8 +1,8 @@
 import { CalendarDays, Check, CircleAlert, Undo2 } from "lucide-react";
-import { useReducer, useRef } from "react";
+import { useId, useReducer, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
-import { barLabel, initialTodayState, todayReducer, type ItemStatus } from "@/lib/today-undo";
+import { barLabel, initialTodayState, SAVE_ERROR, todayReducer, type ItemStatus } from "@/lib/today-undo";
 import type { TodayItem } from "@/lib/today-plan";
 
 // Lista „Dzisiaj” z odhaczaniem (S-04): pole przy każdej pozycji planu i terminu, pasek „Cofnij” dla ostatniej akcji.
@@ -32,7 +32,8 @@ async function sendJson(url: string, body: unknown): Promise<{ ok: boolean }> {
 
 // Blok agendy: oś z numerem miejsca po lewej, blok z kolorową krawędzią, okrągłe pole wyboru po prawej.
 // Kolory tylko z tokenów ról: aktywna `sky`, zrobiona `mint`, termin z „Później” `peach`; tekst bez przezroczystości.
-function ItemCard({
+// Eksport tylko dla strony stanów (src/pages/dev/dzisiaj-stany.astro), która renderuje kartę statycznie w stanie „w trakcie”.
+export function ItemCard({
   item,
   testId,
   status,
@@ -52,7 +53,10 @@ function ItemCard({
   const titleId = `item-title-${item.id}`;
   const done = status === "done";
   const due = testId === "due-item";
-  const surface = done ? "bg-mint-surface" : due ? "bg-peach-surface" : "border border-border bg-card";
+  const surface = done ? "bg-mint-surface" : due ? "bg-peach-surface" : "bg-card";
+  // Obramowanie zawsze 1 px (przezroczyste na kolorowym tle), więc stan „w trakcie” nie przesuwa układu.
+  // W trakcie: przerywany obrys `border-input` (widać go też bez rozróżniania kolorów), tekst bez przygaszania.
+  const outline = pending ? "border-dashed border-input" : done || due ? "border-transparent" : "border-border";
   const bar = done ? "bg-mint-ink" : due ? "bg-peach-ink" : "bg-sky-ink";
   const strike = done ? "line-through decoration-2 decoration-mint-ink/60" : "";
   return (
@@ -63,7 +67,8 @@ function ItemCard({
         {last ? null : <span className="bg-border mt-1 w-0.5 flex-1 rounded-full" />}
       </div>
       <div
-        className={`relative mb-3 flex min-w-0 flex-1 items-start gap-3 overflow-hidden rounded-2xl p-4 pl-5 shadow-sm transition-colors duration-300 motion-reduce:transition-none ${surface}`}
+        aria-busy={pending ? "true" : undefined}
+        className={`relative mb-3 flex min-w-0 flex-1 items-start gap-3 overflow-hidden rounded-2xl border p-4 pl-5 shadow-sm transition-colors duration-300 motion-reduce:transition-none ${surface} ${outline}`}
       >
         <span aria-hidden="true" className={`absolute inset-y-3 left-0 w-1.5 rounded-r-full ${bar}`} />
         <div className="min-w-0 flex-1">
@@ -108,6 +113,8 @@ export default function TodayList({ items, dueItems }: { items: TodayItem[]; due
   // Pozycje z żądaniem w locie, ustawiane synchronicznie: `state.pending` jest migawką z renderu,
   // więc dwa dotknięcia przed ponownym renderem przeszłyby sprawdzenie i wysłały dwa PATCH (F2 z impl-review).
   const inFlight = useRef(new Set<string>());
+  // Unikalne id nagłówka terminów: strona stanów renderuje dwie listy naraz (motyw jasny i ciemny).
+  const dueHeadingId = useId();
 
   // `previousStatus` czytamy przed wysłaniem; pole i „Cofnij” są nieaktywne, dopóki żądanie nie wróci (F3).
   async function change(itemId: string, status: ItemStatus, undo: boolean) {
@@ -143,42 +150,64 @@ export default function TodayList({ items, dueItems }: { items: TodayItem[]; due
     <>
       {items.length > 0 ? <ol>{items.map((item, index) => card(item, "today-item", index, items.length))}</ol> : null}
       {dueItems.length > 0 ? (
-        <section className="mt-6" aria-labelledby="due-heading">
-          <h2 id="due-heading" className="flex items-center gap-2 text-base font-semibold">
+        <section className="mt-6" aria-labelledby={dueHeadingId}>
+          <h2 id={dueHeadingId} className="flex items-center gap-2 text-base font-semibold">
             <CalendarDays aria-hidden="true" className="text-peach-ink size-5" />Z terminem na dziś
           </h2>
           <ol className="mt-3">{dueItems.map((item, index) => card(item, "due-item", index, dueItems.length))}</ol>
         </section>
       ) : null}
-      {/* Pasek ostatniej akcji: region statusu jest zawsze w DOM, żeby czytnik ekranu ogłosił zmianę.
-          Pigułka nad dolną nawigacją (bottom-safe-24) pojawia się tylko z tekstem; pusty region nie zajmuje miejsca. */}
-      <div
-        className={`bottom-safe-24 sticky z-10 mt-6 flex items-center justify-between gap-3 ${
-          barText ? "border-border bg-popover min-h-11 rounded-full border py-1.5 pr-1.5 pl-5 shadow-lg" : ""
-        }`}
-      >
-        <p role="status" aria-live="polite" className="flex items-center gap-2 text-sm font-medium">
-          {barText ? (
-            state.message ? (
-              <CircleAlert aria-hidden="true" className="text-warning size-4 shrink-0" />
-            ) : (
-              <Check aria-hidden="true" strokeWidth={3} className="text-success size-4 shrink-0" />
-            )
-          ) : null}
-          {barText}
-        </p>
-        {last ? (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={state.pending[last.itemId] === true}
-            onClick={() => void change(last.itemId, last.previousStatus, true)}
-          >
-            <Undo2 aria-hidden="true" />
-            Cofnij
-          </Button>
-        ) : null}
-      </div>
+      <ActionBar
+        text={barText}
+        error={state.message === SAVE_ERROR}
+        undo={
+          last
+            ? {
+                disabled: state.pending[last.itemId] === true,
+                onClick: () => void change(last.itemId, last.previousStatus, true),
+              }
+            : null
+        }
+      />
     </>
+  );
+}
+
+// Pasek ostatniej akcji: region statusu jest zawsze w DOM, żeby czytnik ekranu ogłosił zmianę.
+// Pigułka nad dolną nawigacją (bottom-safe-24) pojawia się tylko z tekstem; pusty region nie zajmuje miejsca.
+// Błąd zapisu odróżnia ikona CircleAlert (nie sam kolor); tekst zostaje w `text-foreground`, bez czerwieni (reguła 2).
+// Eksport tylko dla strony stanów (src/pages/dev/dzisiaj-stany.astro), która pokazuje pasek z błędem statycznie.
+export function ActionBar({
+  text,
+  error,
+  undo,
+}: {
+  text: string;
+  error: boolean;
+  undo: { disabled: boolean; onClick?: () => void } | null;
+}) {
+  return (
+    <div
+      className={`bottom-safe-24 sticky z-10 mt-6 flex items-center justify-between gap-3 ${
+        text ? "border-border bg-popover min-h-11 rounded-full border py-1.5 pr-1.5 pl-5 shadow-lg" : ""
+      }`}
+    >
+      <p role="status" aria-live="polite" className="text-foreground flex items-center gap-2 text-sm font-medium">
+        {text ? (
+          error ? (
+            <CircleAlert aria-hidden="true" className="text-warning size-4 shrink-0" />
+          ) : (
+            <Check aria-hidden="true" strokeWidth={3} className="text-success size-4 shrink-0" />
+          )
+        ) : null}
+        {text}
+      </p>
+      {undo ? (
+        <Button type="button" variant="outline" disabled={undo.disabled} onClick={undo.onClick}>
+          <Undo2 aria-hidden="true" />
+          Cofnij
+        </Button>
+      ) : null}
+    </div>
   );
 }

@@ -36,6 +36,14 @@ Node 26 (`.nvmrc`). `npm run dev` (serwer na :4321), `npm run lint`, `npx astro 
 - Odhaczanie pozycji: `PATCH /api/items/[id]` z `{ status: "active" | "done" }` (`src/lib/items.ts`, `items-store.ts`); przełącza tylko między `active` i `done` (filtr w `UPDATE`), `dismissed`/`archived` nietknięte. Stan cofania na `/dzisiaj`: `src/lib/today-undo.ts`. Zrobione pozycje planu zostają w „Dzisiaj” i liczą się do limitu 3.
 - Usunięcie zrzutu usuwa jego pozycje (kaskada `items → dumps`); edycja zmienia tylko tekst i ustawia `updated_at` triggerem.
 - Szkic zrzutu: `localStorage` pod kluczem `trzy:draft:v1:<user_id>` (`src/lib/draft.ts`), dane niezaufane; czyszczony po „Biorę to”, „Wyloguj” i „Wyczyść szkic”.
+- UI (zmiana `today-ui-contract`):
+  - Tokeny Joyful (jasne i ciemne) w `src/styles/global.css`, źródło: `context/changes/today-ui-contract/tokens-joyful.md`. Bez literalnych kolorów (hex, `rgb/hsl/oklch(`), klas palety Tailwinda (`text-blue-500`) i wartości arbitralnych (`w-[13px]`); pilnuje tego `npm run lint:ui` w CI.
+  - Komponenty w `src/components/ui/`: sprawdź, zanim utworzysz nowy; brakujący dodaj przez `npx shadcn add <name>`. Przyciski to pigułki 44 px (domyślny `Button`, bez nadpisywania koloru i wysokości).
+  - Kolor karty tylko ze stanu (zrobione: mint, termin: peach, pusto/kontynuacja: sky, AI: lavender) albo jako dekoracja; rose tylko dla usuwania (reguła 2). Status rozpoznawalny bez koloru (ikona lub tekst). Przezroczystość nie na tekście ani na fokusie.
+  - Font Inter z `@fontsource-variable/inter` (import w `Layout.astro`), bez Google Fonts.
+  - Motyw: domyślnie według urządzenia; dwa przyciski w `Topbar` (Motyw jasny / Motyw ciemny) zapisują wybór w `localStorage` pod `trzy:theme` (`src/lib/theme.ts`, `src/lib/theme-toggle.ts`); skrypt inline w `<head>` `Layout.astro` przed arkuszami stylów (bez mignięcia).
+  - Wszystko przyklejone do dołu ekranu (`fixed`/`sticky`) korzysta z utility wcięć iPhone’a z `global.css`: `bottom-safe-*`, `pb-safe-*`, `scroll-pb-safe-*`.
+  - Kitchen-sink stanów: `/dev/dzisiaj-stany` (na produkcji 404); nowy stan widoku dopisz tam.
 
 ## Model danych i stack
 
