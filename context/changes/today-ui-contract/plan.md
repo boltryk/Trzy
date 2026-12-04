@@ -363,10 +363,10 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 
 #### Automated
 
-- [ ] 1.1 `npm run lint`, `npx astro check`, `npm test` i `npm run build` przechodzą; w `dist` są pliki `inter-*.woff2`
-- [ ] 1.2 `bg-cosmic` nie występuje w `src/` (grep zwraca 0)
-- [ ] 1.3 Raport kontrastu bez FAIL w obu motywach dla wartości wpisanych do `global.css`
-- [ ] 1.4 Zrzuty 3 stron publicznych z `npm run dev`: ciepłe grafitowe tło, czytelny tekst, Inter, brak białych pasów
+- [x] 1.1 `npm run lint`, `npx astro check`, `npm test` i `npm run build` przechodzą; w `dist` są pliki `inter-*.woff2`
+- [x] 1.2 `bg-cosmic` nie występuje w `src/` (grep zwraca 0)
+- [x] 1.3 Raport kontrastu bez FAIL w obu motywach dla wartości wpisanych do `global.css`
+- [x] 1.4 Zrzuty 3 stron publicznych z `npm run dev`: ciepłe grafitowe tło, czytelny tekst, Inter, brak białych pasów
 
 #### Manual
 

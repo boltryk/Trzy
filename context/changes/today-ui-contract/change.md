@@ -1,7 +1,7 @@
 ---
 change_id: today-ui-contract
 title: Kontrakt UI TRZY Joyful Productivity (m2l5, /10x-ui, wzór Amie)
-status: plan_reviewed
+status: implementing
 created: 2026-12-03
 updated: 2026-12-04
 archived_at: null
