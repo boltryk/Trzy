@@ -3,23 +3,23 @@
 // u góry logo i „Wyloguj”, na dole pływający pasek-pigułka z trzema zakładkami (wygodny kciukiem na telefonie).
 // Strona z paskiem potrzebuje dolnego odstępu (pb-32), żeby treść nie chowała się pod nim.
 // „Wyloguj” czyści też szkice zrzutu w tej przeglądarce (S-03): na współdzielonym telefonie nic nie zostaje.
-import { History, LogOut, Moon, PencilLine, Smartphone, Sun } from "lucide-react";
+import { History, LogOut, Moon, PencilLine, Sun } from "lucide-react";
 
 import Wordmark from "@/components/brand/Wordmark.astro";
 
 // Bieżąca strona: bez końcowego „/” (trailingSlash nieustawione), „/” tylko dokładnie (F5 z przeglądu planu).
 const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const tabs = [
-  { href: "/", label: "Zrzut", Icon: PencilLine },
+  { href: "/", label: "Wpisz", Icon: PencilLine },
   { href: "/dzisiaj", label: "Dzisiaj", Icon: Sun },
   { href: "/historia", label: "Historia", Icon: History },
 ];
 // Przełącznik motywu: nazwa każdego przycisku mówi, co robi (lekcja „nazywaj element jego akcją”);
-// wybrany ma aria-pressed="true", a wygląd bierze się z tego atrybutu (wariant aria-pressed:). Stan ustawia skrypt niżej.
+// wciśnięty jest motyw widoczny teraz (aria-pressed="true", wygląd z wariantu aria-pressed:). Dopóki nikt nie kliknie,
+// motyw idzie za ustawieniem urządzenia; pierwsze kliknięcie zapisuje wybór (src/lib/theme-toggle.ts).
 const themes = [
   { value: "light", label: "Motyw jasny", Icon: Sun },
   { value: "dark", label: "Motyw ciemny", Icon: Moon },
-  { value: "system", label: "Motyw jak w telefonie", Icon: Smartphone },
 ];
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 ---

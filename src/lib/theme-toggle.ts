@@ -1,7 +1,8 @@
 import { parseTheme, resolveTheme, THEME_KEY, type ThemePref } from "./theme";
 
-// Przełącznik motywu w Topbar: zapis wyboru w localStorage i od razu klasa .dark na <html>.
-// Zmianę ustawienia telefonu w trakcie obsługuje skrypt inline w Layout.astro (czyta ten sam klucz).
+// Przełącznik motywu w Topbar (dwa przyciski: jasny, ciemny). Dopóki nic nie zapisano, motyw idzie za ustawieniem
+// urządzenia (także gdy zmieni się w trakcie); pierwsze kliknięcie zapisuje wybór w localStorage na stałe.
+// Wciśnięty jest przycisk motywu widocznego teraz. Skrypt inline w Layout.astro stosuje te same reguły przed malowaniem.
 // Brak dostępu do localStorage (tryb prywatny, zablokowane dane) → wybór działa do przeładowania strony.
 export function initThemeToggle(doc: Document, win: Window): void {
   const media = win.matchMedia("(prefers-color-scheme: dark)");
@@ -14,10 +15,15 @@ export function initThemeToggle(doc: Document, win: Window): void {
     }
   };
   const showTheme = (pref: ThemePref) => {
-    doc.documentElement.classList.toggle("dark", resolveTheme(pref, media.matches) === "dark");
-    for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.themeChoice === pref));
+    const shown = resolveTheme(pref, media.matches);
+    doc.documentElement.classList.toggle("dark", shown === "dark");
+    for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.themeChoice === shown));
   };
   showTheme(readTheme());
+  // Bez zapisanego wyboru zmiana trybu urządzenia przestawia też wciśnięty przycisk.
+  media.addEventListener("change", () => {
+    showTheme(readTheme());
+  });
   for (const button of buttons) {
     button.addEventListener("click", () => {
       const pref = parseTheme(button.dataset.themeChoice);

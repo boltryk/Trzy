@@ -11,7 +11,8 @@ interface Props {
 const { title = "Trzy" } = Astro.props;
 // Motyw według ustawień telefonu (prefers-color-scheme): klasę .dark ustawia skrypt inline na początku <head>,
 // przed arkuszami stylów, więc strona nie mruga. Projekt nie ma CSP; jeśli dojdzie, skrypt wymaga nonce albo hasha.
-// Wybór Jasny / Ciemny / Jak w telefonie zapisuje przełącznik w Topbar (localStorage „trzy:theme”).
+// Przełącznik Jasny / Ciemny w Topbar zapisuje wybór po pierwszym kliknięciu (localStorage „trzy:theme”);
+// do tego czasu motyw idzie za ustawieniem urządzenia.
 // scroll-pb-40: przewijanie do elementu z fokusem zostawia go nad pływającym paskiem nawigacji i przyklejonym
 // paskiem akcji (WCAG 2.2, 2.4.11 — fokus nie może być zasłonięty).
 ---
