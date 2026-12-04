@@ -1,26 +1,60 @@
 ---
-// Pasek nawigacji stron dla zalogowanych (/, /dzisiaj, /historia i /zgoda chroni middleware).
-// Mniejszy odstęp poziomy (px-2), żeby cztery pozycje mieściły się na ekranie 390 px.
+// Nawigacja dla zalogowanych (/, /dzisiaj, /historia i /zgoda chroni middleware) — koncepcja A · Agenda:
+// u góry logo i „Wyloguj”, na dole pływający pasek-pigułka z trzema zakładkami (wygodny kciukiem na telefonie).
+// Strona z paskiem potrzebuje dolnego odstępu (pb-32), żeby treść nie chowała się pod nim.
 // „Wyloguj” czyści też szkice zrzutu w tej przeglądarce (S-03): na współdzielonym telefonie nic nie zostaje.
+import { History, LogOut, PencilLine, Sun } from "lucide-react";
+
+import Wordmark from "@/components/brand/Wordmark.astro";
+
+// Bieżąca strona: bez końcowego „/” (trailingSlash nieustawione), „/” tylko dokładnie (F5 z przeglądu planu).
+const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const tabs = [
+  { href: "/", label: "Zrzut", Icon: PencilLine },
+  { href: "/dzisiaj", label: "Dzisiaj", Icon: Sun },
+  { href: "/historia", label: "Historia", Icon: History },
+];
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 ---
 
-<nav class="mb-6 flex items-center justify-between gap-1 text-sm">
-  <div class="flex gap-1">
-    <a href="/" class="inline-flex min-h-11 items-center rounded-lg px-2 hover:bg-white/10">
-      Nowy zrzut
-    </a>
-    <a href="/dzisiaj" class="inline-flex min-h-11 items-center rounded-lg px-2 hover:bg-white/10">
-      Dzisiaj
-    </a>
-    <a href="/historia" class="inline-flex min-h-11 items-center rounded-lg px-2 hover:bg-white/10">
-      Historia
-    </a>
-  </div>
+<header class="flex items-center justify-between">
+  <a href="/dzisiaj" class:list={`flex min-h-11 items-center rounded-full pr-2 ${focus}`}>
+    <Wordmark />
+  </a>
   <form method="POST" action="/api/auth/signout" data-signout>
-    <button type="submit" class="inline-flex min-h-11 items-center rounded-lg px-2 hover:bg-white/10">
-      Wyloguj
+    <button
+      type="submit"
+      aria-label="Wyloguj"
+      class:list={`flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground ${focus}`}
+    >
+      <LogOut aria-hidden="true" className="size-5" />
     </button>
   </form>
+</header>
+
+<nav
+  aria-label="Główna nawigacja"
+  class="fixed inset-x-4 bottom-4 z-20 mx-auto flex max-w-md gap-1 rounded-full border border-border bg-popover p-1.5 shadow-lg"
+>
+  {tabs.map(({ href, label, Icon }) => {
+    const current = href === path;
+    return (
+      <a
+        href={href}
+        aria-current={current ? "page" : undefined}
+        class:list={[
+          "flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-xs font-medium",
+          current
+            ? "bg-primary text-primary-foreground shadow-sm"
+            : "text-muted-foreground hover:bg-muted hover:text-foreground",
+          focus,
+        ]}
+      >
+        <Icon aria-hidden="true" className="size-5" />
+        {label}
+      </a>
+    );
+  })}
 </nav>
 
 <script>

@@ -9,14 +9,25 @@ interface Props {
 }
 
 const { title = "Trzy" } = Astro.props;
-// Ciemny motyw na stałe (`class="dark"` niżej); faza 4 zastąpi to motywem według ustawień telefonu (prefers-color-scheme).
+// Motyw według ustawień telefonu (prefers-color-scheme): klasę .dark ustawia skrypt inline na początku <head>,
+// przed arkuszami stylów, więc strona nie mruga. Projekt nie ma CSP; jeśli dojdzie, skrypt wymaga nonce albo hasha.
+// Ręczny przełącznik Light/Dark/System jest w backlogu.
 ---
 
 <!doctype html>
-<html lang="pl" class="dark">
+<html lang="pl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
+    <script is:inline>
+      (() => {
+        const media = window.matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => document.documentElement.classList.toggle("dark", media.matches);
+        apply();
+        media.addEventListener("change", apply);
+      })();
+    </script>
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <title>{title}</title>
     <slot name="head" />
