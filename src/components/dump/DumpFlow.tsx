@@ -52,7 +52,7 @@ function draftStorage(): DraftStorage | null {
 
 // Koncepcja A · Agenda: tylko klasy tokenów. Główna akcja stanu (dump-view.ts) to pełna pigułka przyklejona
 // nad dolnym paskiem nawigacji; akcje drugorzędne to pigułki z obrysem albo bez tła.
-const stickyAction = "sticky bottom-24 z-10";
+const stickyAction = "sticky bottom-safe-24 z-10";
 const primaryPill = "min-h-12 w-full text-base shadow-lg";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
