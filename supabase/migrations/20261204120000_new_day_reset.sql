@@ -21,7 +21,7 @@ as $$
 begin
   if new.status = 'done' then
     if tg_op = 'UPDATE' and old.status = 'done' then
-      new.done_at := now(); -- BREAK-CHECK
+      new.done_at := old.done_at;
     else
       new.done_at := now();
     end if;
