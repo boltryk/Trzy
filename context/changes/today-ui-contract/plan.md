@@ -357,6 +357,23 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 - Przegląd poprzedniej wersji planu: `reviews/plan-review.md` (F1–F6 przeniesione do tej wersji)
 - S-05: `context/changes/new-day-reset/change.md`
 
+## Stan po wdrożeniu (2026-12-05, przy archiwizacji)
+
+Plan jest zapisem decyzji sprzed wdrożenia. Rzeczywistość różni się w punktach poniżej (ustalenie F7 z `reviews/impl-review.md`); źródłem prawdy o kodzie jest `AGENTS.md` (blok UI).
+
+| Plan mówi                                                                         | Jest                                                                                                                                                    |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PR A = fazy 1–2 z ciemnym motywem na stałe, PR B = fazy 3–5                       | PR #43 = fazy 1–3 (z jasnym motywem), PR #47 = fazy 4–5                                                                                                 |
+| Motyw według ustawień telefonu, bez `localStorage`; ręczny przełącznik w backlogu | PR #44/#45: dwa przyciski „Motyw jasny / ciemny”, domyślnie urządzenie, wybór w `localStorage` `trzy:theme`; w backlogu zostaje opcja „Jak w telefonie” |
+| Zakładka „Zrzut”, etykieta i pigułka „Nowy zrzut”                                 | „Wpisz”, „Wpisz, co masz w głowie” (PR #45)                                                                                                             |
+| `pb-32`, `bottom-4`, `bottom-24`, `scroll-pb-40`                                  | `pb-safe-32`, `bottom-safe-4`, `bottom-safe-24`, `scroll-pb-safe-40`, `top-safe-*` (PR #46, #50)                                                        |
+| Karty 12 px (`rounded-xl`)                                                        | karty `rounded-2xl` (16 px); faza 2 planu już to dopuszczała                                                                                            |
+| Rose tylko dla „Usuń wszystkie dane”                                              | rose jako dekoracja (falka, logo) i przy każdym usuwaniu (AGENTS.md po F8)                                                                              |
+| `disabled:opacity-50` z shadcn                                                    | stany nieaktywne na tokenach (PR #50, F5)                                                                                                               |
+| —                                                                                 | „Przejdź do treści”, fokus w historii i zgodzie, formularz z `aria-invalid` (PR #50)                                                                    |
+
+Numery linii w „Current State Analysis” są historyczne. W `plan-brief.md` fazy 3 i 4 są zamienione względem planu; obowiązuje plan. `tokens-joyful.md` ma status „propozycja” i opis nawigacji sprzed wdrożenia; wartości tokenów są aktualne (90/90 zgodne z `global.css`).
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
@@ -417,7 +434,7 @@ Brak danych i migracji bazy. Wycofanie: revert commitów fazy (PR A albo PR B os
 - [ ] 4.5 Autor przechodzi klawiaturą po `/dev/dzisiaj-stany` w obu motywach
 - [ ] 4.6 Zrzuty kitchen-sink (komputer + telefon) zaakceptowane
 - [ ] 4.7 W `npm run dev` `/dev/dzisiaj-stany` zwraca 200 i pokazuje macierz
-- [ ] 4.8 Po wdrożeniu `curl` na produkcyjne `/dev/dzisiaj-stany` → 404
+- [x] 4.8 Po wdrożeniu `curl` na produkcyjne `/dev/dzisiaj-stany` → 404 — 24ceca2 (curl na produkcję: /dev/dzisiaj-stany 404, strażnik /auth/signin 200; 4.12 i 5.12)
 
 ### Phase 5: Zabezpieczenie
 

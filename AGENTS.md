@@ -40,7 +40,7 @@ Node 26 (`.nvmrc`). `npm run dev` (serwer na :4321), `npm run lint`, `npx astro 
 - Usunięcie zrzutu usuwa jego pozycje (kaskada `items → dumps`); edycja zmienia tylko tekst i ustawia `updated_at` triggerem.
 - Szkic zrzutu: `localStorage` pod kluczem `trzy:draft:v1:<user_id>` (`src/lib/draft.ts`), dane niezaufane; czyszczony po „Biorę to”, „Wyloguj” i „Wyczyść szkic”.
 - UI (zmiana `today-ui-contract`):
-  - Tokeny Joyful (jasne i ciemne) w `src/styles/global.css`, źródło: `context/changes/today-ui-contract/tokens-joyful.md`. Bez literalnych kolorów (hex, `rgb/hsl/oklch(`), klas palety Tailwinda (`text-blue-500`) i wartości arbitralnych (`w-[13px]`); pilnuje tego `npm run lint:ui` w CI.
+  - Tokeny Joyful (jasne i ciemne) w `src/styles/global.css`, źródło: `context/archive/2026-12-03-today-ui-contract/tokens-joyful.md`. Bez literalnych kolorów (hex, `rgb/hsl/oklch(`), klas palety Tailwinda (`text-blue-500`) i wartości arbitralnych (`w-[13px]`); pilnuje tego `npm run lint:ui` w CI.
   - Komponenty w `src/components/ui/`: sprawdź, zanim utworzysz nowy; brakujący dodaj przez `npx shadcn add <name>`. Przyciski to pigułki 44 px (domyślny `Button`, bez nadpisywania koloru i wysokości).
   - Kolor karty tylko ze stanu (zrobione: mint, termin: peach, pusto/kontynuacja: sky, AI: lavender) albo jako dekoracja; rose tylko jako dekoracja (falka, logo) i przy usuwaniu (reguła 2). Status rozpoznawalny bez koloru (ikona lub tekst). Przezroczystość nie na tekście ani na fokusie.
   - Font Inter z `@fontsource-variable/inter` (import w `Layout.astro`), bez Google Fonts.
