@@ -2,30 +2,31 @@
 
 **„Masz dziś trzy rzeczy. Reszta może poczekać.”**
 
-Asystent dnia dla osób, którym trudno zacząć (często z ADHD). Wpisujesz wszystko, co masz w głowie, w jedno pole. AI proponuje najwyżej trzy rzeczy na dziś, każdą z pierwszym małym krokiem; resztę odkłada do „Później”. **Ty zatwierdzasz** — bez zatwierdzenia nic nie jest zapisane. Aplikacja nie diagnozuje i nie leczy.
+Asystent dnia dla osób, którym trudno zacząć (często z ADHD). Wpisujesz wszystko, co masz w głowie, w jedno pole. AI proponuje plan dnia — najwyżej trzy rzeczy, każdą z pierwszym małym krokiem; resztę odkłada do „Później”. Twarde terminy na dziś spoza planu są pokazywane w osobnej sekcji „Z terminem na dziś”, żeby nie zniknęły. **Ty zatwierdzasz** — bez zatwierdzenia nic nie jest zapisane. Aplikacja nie diagnozuje i nie leczy.
 
 - **Aplikacja:** https://trzy.lukasz-boltryk.workers.dev (logowanie linkiem z maila)
 - **Projekt zaliczeniowy:** 10xDevs 4.0, blok **10xBuilder**
-- **Stack:** Astro 7 (SSR) + React 19 + Tailwind 4 na Cloudflare Workers, Supabase (Postgres, RLS, magic link), OpenRouter (model z ZDR)
+- **CI/CD:** [GitHub Actions — workflow `ci`](https://github.com/boltryk/Trzy/actions/workflows/ci.yml)
+- **Stack:** Astro 7 (SSR) + React 19 + Tailwind 4 na Cloudflare Workers, Supabase (Postgres, RLS, magic link), OpenRouter (zero retencji danych wymuszane parametrami żądania)
 
 ---
 
 ## Dla oceniającego: 5 kryteriów 10xBuilder → gdzie to jest
 
-| Kryterium                             | Co zrobione                                                                                                                                                                                                                                                                | Kod                                                                                                                                                                          | Testy i dowody                                                                                                                                                    |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1. Kontrola dostępu**               | Logowanie wyłącznie magic linkiem (bez haseł). Chronione trasy w middleware. Row Level Security `user_id = auth.uid()` na każdej tabeli. Ciasteczko sesji `httpOnly` + `secure`.                                                                                           | `src/middleware.ts`, `src/pages/api/auth/`, `src/lib/supabase.ts`, `supabase/migrations/` (polityki `*_own`)                                                                 | `scripts/smoke.mjs`: logowanie, flagi ciasteczka, **izolacja drugiego użytkownika** (B dostaje 404 na dane A — ze strażnikiem pozytywnym), przekierowania anonima |
-| **2. CRUD sensowny dla domeny**       | **Zrzut:** tworzenie i propozycja (`/`), odczyt (`/historia`), edycja tekstu, usunięcie z pozycjami. **Pozycje:** zapis planu („Biorę to”), odhaczanie i „Cofnij”, „Weź na dziś” z wczoraj. **Konto:** usunięcie wszystkich danych jednym przyciskiem.                     | `src/pages/api/` (`plan`, `dumps`, `items/[id]`, `items/take`, `account`), `src/lib/*-store.ts`                                                                              | smoke: zrzut → propozycja → plan → `/dzisiaj`, edycja i usuwanie w historii, odhaczenie, kontynuacja, usunięcie konta; `src/lib/*.test.ts`                        |
-| **3. Logika biznesowa**               | Walidator propozycji AI (schemat → reguły → UI), limit 3 w kodzie, `source_text` musi wystąpić w zrzucie, twarde terminy, granica dnia 4:00 Europe/Warsaw, „Później” liczone przy odczycie, kontynuacja z blokadą w transakcji, tryb bez AI, limit 20 propozycji dziennie. | `src/lib/proposal.ts`, `src/lib/plan-service.ts`, `src/lib/day.ts`, `src/lib/today-plan.ts`, `src/lib/fragments.ts`, `supabase/migrations/20261204130000_take_for_today.sql` | `proposal.test.ts`, `plan-service.test.ts`, `day.test.ts` (zmiana czasu, sylwester), `today-plan.test.ts`; testy SQL w `supabase/tests/`                          |
-| **4. Dokumenty kontekstowe**          | PRD, stack, infrastruktura, roadmapa, lekcje, decyzje, zasady dla agentów; każda zmiana z planem, przeglądami i archiwum.                                                                                                                                                  | —                                                                                                                                                                            | `context/foundation/` (`prd.md`, `tech-stack.md`, `infrastructure.md`, `roadmap.md`, `lessons.md`), `AGENTS.md`, `CLAUDE.md`, `context/archive/`                  |
-| **5. Test z perspektywy użytkownika** | Smoke na zbudowanej aplikacji i prawdziwym (lokalnym) Supabase: pełne ścieżki użytkownika, jako dwóch i trzech różnych użytkowników.                                                                                                                                       | `scripts/smoke.mjs` (82 kroki)                                                                                                                                               | CI job `smoke` przy każdym PR; do tego 289 testów jednostkowych (Vitest) i 30 testów bazy (pgTAP)                                                                 |
-| ⭐ **Publiczny URL** (opcjonalnie)    | Automatyczne wdrożenie po merge'u do `main`, tylko przy zielonym CI.                                                                                                                                                                                                       | `.github/workflows/ci.yml` (job `deploy`)                                                                                                                                    | https://trzy.lukasz-boltryk.workers.dev                                                                                                                           |
+| Kryterium                             | Co zrobione                                                                                                                                                                                                                                                                | Kod                                                                                                                                                                                                                                                                             | Testy i dowody                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Kontrola dostępu**               | Logowanie wyłącznie magic linkiem (bez haseł). Chronione trasy w middleware. Row Level Security `user_id = auth.uid()` na każdej tabeli. Ciasteczko sesji `httpOnly` + `secure`.                                                                                           | [`src/middleware.ts`](src/middleware.ts), [`src/pages/api/auth/`](src/pages/api/auth/), [`src/lib/supabase.ts`](src/lib/supabase.ts), [`supabase/migrations/`](supabase/migrations/) (polityki `*_own`)                                                                         | [`scripts/smoke.mjs`](scripts/smoke.mjs): logowanie, flagi ciasteczka, **izolacja drugiego użytkownika** (B dostaje 404 na dane A — ze strażnikiem pozytywnym), przekierowania anonima                                                                                                                                                            |
+| **2. CRUD sensowny dla domeny**       | **Zrzut:** tworzenie i propozycja (`/`), odczyt (`/historia`), edycja tekstu, usunięcie z pozycjami. **Pozycje:** zapis planu („Biorę to”), odhaczanie i „Cofnij”, „Weź na dziś” z wczoraj. **Konto:** usunięcie wszystkich danych jednym przyciskiem.                     | [`src/pages/api/`](src/pages/api/) (`plan`, `dumps`, `items/[id]`, `items/take`, `account`), [`src/lib/`](src/lib/) (`*-store.ts`)                                                                                                                                              | smoke: zrzut → propozycja → plan → `/dzisiaj`, edycja i usuwanie w historii, odhaczenie, kontynuacja, usunięcie konta; `src/lib/*.test.ts`                                                                                                                                                                                                        |
+| **3. Logika biznesowa**               | Walidator propozycji AI (schemat → reguły → UI), limit 3 w kodzie, `source_text` musi wystąpić w zrzucie, twarde terminy, granica dnia 4:00 Europe/Warsaw, „Później” liczone przy odczycie, kontynuacja z blokadą w transakcji, tryb bez AI, limit 20 propozycji dziennie. | [`proposal.ts`](src/lib/proposal.ts), [`plan-service.ts`](src/lib/plan-service.ts), [`day.ts`](src/lib/day.ts), [`today-plan.ts`](src/lib/today-plan.ts), [`fragments.ts`](src/lib/fragments.ts), [`take_for_today.sql`](supabase/migrations/20261204130000_take_for_today.sql) | [`proposal.test.ts`](src/lib/proposal.test.ts), [`plan-service.test.ts`](src/lib/plan-service.test.ts), [`day.test.ts`](src/lib/day.test.ts) (zmiana czasu, sylwester), [`today-plan.test.ts`](src/lib/today-plan.test.ts); testy SQL w [`supabase/tests/`](supabase/tests/)                                                                      |
+| **4. Dokumenty kontekstowe**          | PRD, stack, infrastruktura, roadmapa, lekcje, decyzje, zasady dla agentów; każda zmiana z planem, przeglądami i archiwum.                                                                                                                                                  | —                                                                                                                                                                                                                                                                               | [`prd.md`](context/foundation/prd.md), [`tech-stack.md`](context/foundation/tech-stack.md), [`infrastructure.md`](context/foundation/infrastructure.md), [`roadmap.md`](context/foundation/roadmap.md), [`lessons.md`](context/foundation/lessons.md), [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md), [`context/archive/`](context/archive/) |
+| **5. Test z perspektywy użytkownika** | Smoke na zbudowanej aplikacji i prawdziwym (lokalnym) Supabase: pełne ścieżki użytkownika, jako dwóch i trzech różnych użytkowników.                                                                                                                                       | [`scripts/smoke.mjs`](scripts/smoke.mjs) (82 kroki)                                                                                                                                                                                                                             | [CI job `smoke`](https://github.com/boltryk/Trzy/actions/workflows/ci.yml) przy każdym PR; do tego 289 testów jednostkowych (Vitest) i 30 testów bazy (pgTAP)                                                                                                                                                                                     |
+| ⭐ **Publiczny URL** (opcjonalnie)    | Automatyczne wdrożenie po merge'u do `main`, tylko przy zielonym CI.                                                                                                                                                                                                       | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (job `deploy`)                                                                                                                                                                                                           | https://trzy.lukasz-boltryk.workers.dev                                                                                                                                                                                                                                                                                                           |
 
 ### Jak sprawdzić w 5 minut (na produkcji)
 
 1. Wejdź na https://trzy.lukasz-boltryk.workers.dev, podaj e-mail, kliknij link z maila i „Tak, wchodzę”.
-2. Na ekranie **Wpisz** zgódź się na przetwarzanie przez AI (pokazujemy, co jest wysyłane) i wklej np.: _„jutro do 12 wysłać raport, odpisać Michałowi, zadzwonić do mechanika, kupić prezent dla mamy, posprzątać biurko”_.
-3. „Uporządkuj” → najwyżej 3 rzeczy na dziś z pierwszym krokiem, reszta w „Później” → „Biorę to”.
+2. Na ekranie **Wpisz** zgódź się na przetwarzanie przez AI (pokazujemy, co jest wysyłane) i wklej **fikcyjne dane** (nie wpisuj prawdziwych spraw osobistych), np.: _„jutro do 12 wysłać raport, odpisać Michałowi, zadzwonić do mechanika, kupić prezent dla mamy, posprzątać biurko”_.
+3. „Uporządkuj” → plan dnia: najwyżej 3 rzeczy z pierwszym krokiem, reszta w „Później” → „Biorę to”.
 4. **Dzisiaj**: odhacz pozycję, „Cofnij”. **Historia**: popraw tekst zrzutu, usuń zrzut. **Zgoda**: wycofanie zgody, „Usuń wszystkie dane”.
 
 > Logowanie wysyła prawdziwy e-mail. Supabase ogranicza liczbę maili na minutę — przy komunikacie o limicie poczekaj chwilę.
@@ -36,7 +37,7 @@ Asystent dnia dla osób, którym trudno zacząć (często z ADHD). Wpisujesz wsz
 
 Pełna lista z uzasadnieniem: [`AGENTS.md`](AGENTS.md#reguły-których-nie-wolno-łamać).
 
-1. **Najwyżej 3 pozycje w „Dzisiaj”** — walidator obcina propozycję; twarde terminy na dziś mają pierwszeństwo. Ten sam limit pilnuje funkcja SQL przy „Weź na dziś”.
+1. **Najwyżej 3 pozycje w planie dnia („Dzisiaj”)** — walidator obcina propozycję; twarde terminy na dziś mają pierwszeństwo. Ten sam limit pilnuje funkcja SQL przy „Weź na dziś”. Dodatkowe twarde terminy (np. ze starszego planu) nie powiększają planu — są w osobnej sekcji „Z terminem na dziś” (reguła 7).
 2. **Brak winy** — żadnych liczników zaległości, czerwieni, streaków. Niezrobione wracają do „Później” po 4:00.
 3. **AI proponuje, człowiek zatwierdza** — jedyne zapisy to akcje użytkownika.
 4. **Odpowiedź modelu to dane niezaufane** — schemat, potem reguły; pozycja bez `source_text` w zrzucie jest odrzucana.
@@ -48,17 +49,18 @@ Pełna lista z uzasadnieniem: [`AGENTS.md`](AGENTS.md#reguły-których-nie-wolno
 
 ```mermaid
 flowchart LR
-  U[Przeglądarka<br/>Astro SSR + wyspy React] -->|HTML, POST/PATCH JSON| W[Cloudflare Worker<br/>Astro 7]
+  U[Przeglądarka<br/>renderuje HTML, uruchamia wyspy React] -->|żądania stron, POST/PATCH JSON| W[Cloudflare Worker<br/>Astro 7 SSR + API]
+  W -->|HTML + wyspy| U
   W -->|RLS, sesja użytkownika| DB[(Supabase Postgres<br/>dumps · items · ai_runs · ai_consents)]
-  W -->|zrzut + data/godzina + tytuły „Później”| AI[OpenRouter<br/>ZDR, JSON schema]
+  W -->|zrzut + data/godzina + tytuły „Później”| AI["OpenRouter<br/>zdr, data_collection: deny, JSON schema"]
   AI -->|propozycja = dane niezaufane| V[Walidator<br/>src/lib/proposal.ts]
   V --> W
 ```
 
 - **Warstwy:** strony i API w `src/pages/` (endpointy walidują wejście `zod`), logika w `src/lib/` (czyste funkcje + magazyny `*-store.ts`), komponenty w `src/components/` (shadcn w `ui/`).
-- **AI za adapterem** `AIProvider` (`src/lib/ai/`): `OpenRouterProvider` na produkcji, `MockProvider` z nazwanymi scenariuszami w testach i CI — testy nigdy nie wołają prawdziwego modelu.
+- **AI za adapterem** `AIProvider` (`src/lib/ai/`): `OpenRouterProvider` na produkcji, `MockProvider` z nazwanymi scenariuszami w testach i CI — testy nigdy nie wołają prawdziwego modelu. Każde żądanie do OpenRoutera wymusza routing tylko do dostawców bez retencji: `provider: { zdr: true, data_collection: "deny", require_parameters: true }` ([`openrouter-provider.ts`](src/lib/ai/openrouter-provider.ts)).
 - **Model danych:** `items` z osobnym typem i koszykiem (`today` / `later`), `day_key` z granicą dnia 4:00, `planned_at` jako tożsamość planu dnia, `done_at` ustawiany triggerem. Zapis planu w jednej transakcji (`create_plan`), „Weź na dziś” w jednej transakcji z blokadą (`take_for_today`).
-- **UI:** tokeny jasne i ciemne w `src/styles/global.css`, motyw według urządzenia z przełącznikiem, WCAG 2.2 AA (kontrast tekstu ≥ 7:1 zmierzony na wyrenderowanych stronach), wcięcia iPhone'a; `npm run lint:ui` blokuje literalne kolory w CI.
+- **UI:** tokeny jasne i ciemne w `src/styles/global.css`, motyw według urządzenia z przełącznikiem, wcięcia iPhone'a; `npm run lint:ui` blokuje literalne kolory w CI. Interfejs jest **projektowany zgodnie z WCAG 2.2 AA**, bez formalnego audytu dostępności. Zweryfikowane: kontrast tekstu (≥ 7:1, zmierzony na wyrenderowanych stronach w obu motywach), widoczny fokus, cele dotyku 44 px, fokus niezasłonięty przez przyklejone paski, „Przejdź do treści”, powiązanie błędów formularza z polem, statusy rozpoznawalne bez koloru.
 
 ## Proces pracy z AI
 
@@ -89,23 +91,44 @@ Projekt powstał z agentem kodującym (Claude Code) według workflow kursu 10xDe
 
 ## Uruchomienie lokalne
 
-Wymagania: Node 26 (`.nvmrc`), Docker (lokalny Supabase).
+Wymagania: Node 26 (`.nvmrc`), Docker (lokalny Supabase przez `npx supabase`), `psql` (klient PostgreSQL — potrzebny tylko do smoke).
 
 ```bash
 npm ci
-npx supabase start                # Postgres, Auth i Mailpit lokalnie
-cp .env.example .env              # SUPABASE_URL i SUPABASE_KEY z `npx supabase status`, AI_PROVIDER=mock
-npm run dev                       # http://localhost:4321, maile z linkiem w Mailpit (adres w `npx supabase status`)
+npx supabase start          # Postgres, Auth i Mailpit; adresy i klucze: npx supabase status
 ```
 
-Testy: `npm test`, `npx supabase test db`, a smoke na buildzie produkcyjnym:
+Zmienne środowiskowe — tak samo jak w CI (`.github/workflows/ci.yml`, krok „Configure secrets for build and preview”):
 
 ```bash
-npm run build && npm run preview  # w drugim terminalu:
-BASE_URL=http://localhost:4321 SMOKE_DB_URL="<DB_URL z supabase status>" npm run smoke
+# .env (gitignorowany; wzór: .env.example)
+SUPABASE_URL=<API_URL z npx supabase status>
+SUPABASE_KEY=<ANON_KEY z npx supabase status>
+AI_PROVIDER=mock            # model testowy; bez tego aplikacja woła OpenRoutera (OPENROUTER_API_KEY, OPENROUTER_MODEL)
 ```
 
-Bez `AI_PROVIDER=mock` aplikacja woła OpenRoutera (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL`). Strona deweloperska ze wszystkimi stanami ekranu „Dzisiaj”: `/dev/dzisiaj-stany` (na produkcji 404).
+Te same wartości wpisz do `.dev.vars` (gitignorowany), jeśli uruchamiasz aplikację w lokalnym runtime Workera. CI tworzy tylko `.env`.
+
+```bash
+npm run dev                 # http://localhost:4321; mail z linkiem logowania w Mailpit (http://127.0.0.1:54324)
+```
+
+Testy:
+
+```bash
+npm test                    # Vitest
+npx supabase test db        # pgTAP (wymaga uruchomionego lokalnego Supabase)
+```
+
+Smoke na buildzie produkcyjnym, jak w CI (serwer musi mieć `AI_PROVIDER=mock`):
+
+```bash
+npm run build
+npm run preview -- --port 4321 &
+BASE_URL=http://localhost:4321 SMOKE_DB_URL="<DB_URL z npx supabase status>" npm run smoke
+```
+
+`SMOKE_DB_URL` i `psql` są potrzebne do kroku, który przesuwa plan testowego użytkownika o dzień („nowy dzień” bez furtki zegara w kodzie). Mailpit domyślnie pod `http://127.0.0.1:54324` (zmienna `MAILPIT_URL`). Strona deweloperska ze wszystkimi stanami ekranu „Dzisiaj”: `/dev/dzisiaj-stany` (na produkcji 404).
 
 ## Struktura repozytorium
 
@@ -125,4 +148,4 @@ context/foundation/ PRD, stack, infra, roadmapa,  context/archive/    zamknięte
 - Brak testów e2e w przeglądarce (Playwright nie jest zainstalowany); ścieżki użytkownika pokrywa smoke przez HTTP na zbudowanej aplikacji.
 - Smoke używa modelu testowego (`MockProvider`) i lokalnej poczty (Mailpit); prawdziwy model i SMTP są sprawdzane ręcznie na produkcji.
 - Znane drobne ryzyka z przeglądów są opisane w `follow-ups/` archiwów (np. deduplikacja terminów o identycznym tytule i dacie — decyzja autora).
-- Brak polityki prywatności (wymagana przed pierwszymi zewnętrznymi testerami); dostawca AI skonfigurowany bez retencji danych (ZDR).
+- **Brak pełnej polityki prywatności** (wymagana przed pierwszymi zewnętrznymi testerami). Jest: ekran zgody z opisem danych wysyłanych do AI, wycofanie zgody, usunięcie wszystkich danych jednym przyciskiem, logi bez treści zrzutów, żądania do OpenRoutera z wymuszonym zero retencji (`zdr`, `data_collection: "deny"`). Do testów używaj fikcyjnych danych.
