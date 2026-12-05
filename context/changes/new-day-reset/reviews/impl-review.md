@@ -41,7 +41,7 @@ Kryteria automatyczne na `main` `f861fe9` (lokalnie 5.12): lint, `lint:ui` 0, `a
   - Tradeoff: reguła 7 może pęknąć przy dużej liczbie zaległych terminów.
   - Confidence: MEDIUM — realnie rzadkie u jednego użytkownika.
   - Blind spot: brak danych o liczbie zaległych terminów na produkcji.
-- **Decision**: PENDING
+- **Decision**: FIXED via Fix A (osobne zapytanie na dziś bez limitu, minione z tie-breakiem id, test loadDay na atrapie PostgREST; 4f79a6f)
 
 ### F2 — Deduplikacja tytuł+termin ukrywa inną pozycję
 
@@ -70,7 +70,7 @@ Kryteria automatyczne na `main` `f861fe9` (lokalnie 5.12): lint, `lint:ui` 0, `a
 - **Location**: src/lib/today-plan.ts:57-63
 - **Detail**: `"…12:00:00+00:00".localeCompare("…12:00:00.5+00:00")` = 1, a w czasie jest odwrotnie (Postgres obcina zera ułamka). Dwa plany w tej samej sekundzie: TS i `take_for_today` mogą wybrać inne grupy (karta widoczna, a 409/404).
 - **Fix**: porównywać `Date.parse` (lub `<`/`>` na znormalizowanych wartościach), test z ułamkiem sekundy.
-- **Decision**: PENDING
+- **Decision**: FIXED (Date.parse w planOrder, test z ułamkiem sekundy; fab8494)
 
 ### F4 — Grupa planu bywa rozdzielona w zapytaniu poprzedniego planu
 
@@ -80,7 +80,7 @@ Kryteria automatyczne na `main` `f861fe9` (lokalnie 5.12): lint, `lint:ui` 0, `a
 - **Location**: src/lib/today-plan.ts:178-188
 - **Detail**: Po „Weź na dziś” w części pozycji grupa `(day_key, dump_id)` ma różne `planned_at`; komentarz „sortowanie trzyma grupę w jednym ciągu” bywa fałszywy, a przy limicie 30 możliwa utrata pozycji w rzadkiej sekwencji.
 - **Fix**: po wyborze najnowszej grupy doczytać ją po `(day_key, dump_id)` albo poprawić komentarz i dodać follow-up.
-- **Decision**: PENDING
+- **Decision**: FOLLOW-UP (follow-ups/review-fixes.md)
 
 ### F5 — Smoke: `includes("UPDATE 1")`
 
@@ -90,7 +90,7 @@ Kryteria automatyczne na `main` `f861fe9` (lokalnie 5.12): lint, `lint:ui` 0, `a
 - **Location**: scripts/smoke.mjs:386
 - **Detail**: Przepuszcza też „UPDATE 10–19”.
 - **Fix**: `/^UPDATE 1$/m`.
-- **Decision**: PENDING
+- **Decision**: FIXED (`/^UPDATE 1$/m`; fab8494)
 
 ### F6 — Kursor „czekaj” na polach przy limicie
 
@@ -100,4 +100,4 @@ Kryteria automatyczne na `main` `f861fe9` (lokalnie 5.12): lint, `lint:ui` 0, `a
 - **Location**: src/components/today/ContinueCard.tsx:67
 - **Detail**: Pola nieaktywne przy limicie 3 dziedziczą `disabled:cursor-wait` z `ItemCard` (przeznaczone dla „w trakcie”).
 - **Fix**: `disabled:cursor-not-allowed` w karcie kontynuacji, gdy powodem jest limit.
-- **Decision**: PENDING
+- **Decision**: FIXED (cursor-not-allowed przy limicie; fab8494)
