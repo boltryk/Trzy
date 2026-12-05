@@ -34,6 +34,9 @@ Node 26 (`.nvmrc`). `npm run dev` (serwer na :4321), `npm run lint`, `npx astro 
 - Zgoda na AI: tabela `ai_consents`, wersja i treść w `src/lib/consent.ts`; każda zmiana dostawcy, modelu albo danych wysyłanych do modelu (reguła 6) wymaga podbicia `CONSENT_VERSION` i nowej treści.
 - Usunięcie wszystkich danych: funkcja `delete_my_account()` (kaskada z `auth.users`), `DELETE /api/account`, sekcja „Usuń wszystkie dane” na `/zgoda`. Każda nowa tabela z danymi użytkownika musi mieć `user_id → auth.users on delete cascade`.
 - Odhaczanie pozycji: `PATCH /api/items/[id]` z `{ status: "active" | "done" }` (`src/lib/items.ts`, `items-store.ts`); przełącza tylko między `active` i `done` (filtr w `UPDATE`), `dismissed`/`archived` nietknięte. Stan cofania na `/dzisiaj`: `src/lib/today-undo.ts`. Zrobione pozycje planu zostają w „Dzisiaj” i liczą się do limitu 3.
+- `items.done_at` ustawia trigger `items_set_done_at` (nie zapisuj go z aplikacji). Plan dnia = grupa `(day_key, dump_id)` z najnowszym `planned_at`; `latestPlan`/`planOrder` (`src/lib/today-plan.ts`) i funkcja SQL `take_for_today` to lustro — zmieniaj obie. „Później” liczone przy odczycie (`isLater`), bez crona.
+- „Weź na dziś”: `POST /api/items/take` `{ itemIds }` (1–3) → RPC `take_for_today` (limit 3, własność, kandydaci z ostatniego planu sprzed dnia), karta `ContinueCard` na pustym `/dzisiaj`.
+- Testy SQL: `npx supabase test db` (`supabase/tests/*.test.sql`, pgTAP, tylko z Dockerem/CI). Smoke potrzebuje `SMOKE_DB_URL` (`DB_URL` z `supabase status`) i `psql` do fixture „nowego dnia”.
 - Usunięcie zrzutu usuwa jego pozycje (kaskada `items → dumps`); edycja zmienia tylko tekst i ustawia `updated_at` triggerem.
 - Szkic zrzutu: `localStorage` pod kluczem `trzy:draft:v1:<user_id>` (`src/lib/draft.ts`), dane niezaufane; czyszczony po „Biorę to”, „Wyloguj” i „Wyczyść szkic”.
 - UI (zmiana `today-ui-contract`):

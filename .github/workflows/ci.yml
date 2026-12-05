@@ -43,7 +43,9 @@ jobs:
       - name: Start local Supabase
         run: |
           supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor
-          supabase status -o env | grep -E '^(API_URL|ANON_KEY)=' > supabase.env
+          supabase status -o env | grep -E '^(API_URL|ANON_KEY|DB_URL)=' > supabase.env
+      - name: Run SQL tests (pgTAP)
+        run: supabase test db
       - name: Configure secrets for build and preview
         run: |
           source supabase.env
@@ -54,7 +56,9 @@ jobs:
         run: |
           npm run preview -- --port 4321 &
           for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:4321/ && break; sleep 1; done
-          BASE_URL=http://localhost:4321 npm run smoke
+          # DB_URL z supabase status: fixture „nowego dnia” w smoke przesuwa plan przez psql (S-05).
+          source supabase.env
+          BASE_URL=http://localhost:4321 SMOKE_DB_URL="$DB_URL" npm run smoke
       - if: always()
         run: supabase stop --no-backup
 

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { dueFromLater, latestPlan, type DayRow } from "./today-plan";
+import { continuationFrom, dayView, dueFromLater, isLater, latestPlan, planOrder, type DayRow } from "./today-plan";
+
+const DAY = "2026-11-29";
+const YESTERDAY = "2026-11-28";
 
 const row = (
   dump: string,
@@ -8,6 +11,7 @@ const row = (
   created: string,
   bucket: DayRow["bucket"] = "today",
   status = "active",
+  over: Partial<DayRow> = {},
 ): DayRow => ({
   id: `${dump}-${String(position)}`,
   dump_id: dump,
@@ -19,43 +23,71 @@ const row = (
   created_at: created,
   bucket,
   status,
+  day_key: DAY,
+  planned_at: created,
+  ...over,
+});
+
+const ids = (items: { id: string }[]) => items.map((i) => i.id);
+
+describe("planOrder", () => {
+  it("sortuje planned_at desc, potem created_at desc, potem dump_id asc", () => {
+    const rows = [
+      row("b", 0, "2026-11-29T08:00:00Z"),
+      row("a", 0, "2026-11-29T08:00:00Z"),
+      row("c", 0, "2026-11-29T09:00:00Z", "today", "active", { planned_at: "2026-11-29T07:00:00Z" }),
+      row("d", 0, "2026-11-29T06:00:00Z", "today", "active", { planned_at: "2026-11-29T10:00:00Z" }),
+    ];
+    expect(ids([...rows].sort(planOrder))).toEqual(["d-0", "a-0", "b-0", "c-0"]);
+  });
 });
 
 describe("latestPlan", () => {
   it("zwraca pustą listę bez planu", () => {
-    expect(latestPlan([])).toEqual([]);
+    expect(latestPlan([], DAY)).toEqual([]);
   });
 
   it("po dwóch planach jednego dnia pokazuje tylko najnowszy (reguła 1)", () => {
     const rows = [
-      row("drugi", 2, "2026-11-28T12:00:00Z"),
-      row("drugi", 0, "2026-11-28T12:00:00Z"),
-      row("drugi", 1, "2026-11-28T12:00:00Z"),
-      row("pierwszy", 0, "2026-11-28T08:00:00Z"),
-      row("pierwszy", 1, "2026-11-28T08:00:00Z"),
-      row("pierwszy", 2, "2026-11-28T08:00:00Z"),
+      row("drugi", 2, "2026-11-29T12:00:00Z"),
+      row("drugi", 0, "2026-11-29T12:00:00Z"),
+      row("drugi", 1, "2026-11-29T12:00:00Z"),
+      row("pierwszy", 0, "2026-11-29T08:00:00Z"),
+      row("pierwszy", 1, "2026-11-29T08:00:00Z"),
+      row("pierwszy", 2, "2026-11-29T08:00:00Z"),
     ];
-    expect(latestPlan(rows).map((r) => r.id)).toEqual(["drugi-0", "drugi-1", "drugi-2"]);
+    expect(ids(latestPlan(rows, DAY))).toEqual(["drugi-0", "drugi-1", "drugi-2"]);
   });
 
   it("nigdy nie zwraca więcej niż 3 pozycji", () => {
-    const rows = [0, 1, 2, 3].map((p) => row("jeden", p, "2026-11-28T08:00:00Z"));
-    expect(latestPlan(rows)).toHaveLength(3);
+    const rows = [0, 1, 2, 3].map((p) => row("jeden", p, "2026-11-29T08:00:00Z"));
+    expect(ids(latestPlan(rows, DAY))).toEqual(["jeden-0", "jeden-1", "jeden-2"]);
   });
 
   it("najnowszy plan bez pozycji na dziś daje puste „Dzisiaj”, nie wskrzesza starszego (F1)", () => {
     const rows = [
-      row("wieczorny", 0, "2026-11-28T18:00:00Z", "later"),
-      row("wieczorny", 1, "2026-11-28T18:00:00Z", "later"),
-      row("poranny", 0, "2026-11-28T08:00:00Z"),
-      row("poranny", 1, "2026-11-28T08:00:00Z"),
+      row("wieczorny", 0, "2026-11-29T18:00:00Z", "later"),
+      row("wieczorny", 1, "2026-11-29T18:00:00Z", "later"),
+      row("poranny", 0, "2026-11-29T08:00:00Z"),
+      row("poranny", 1, "2026-11-29T08:00:00Z"),
     ];
-    expect(latestPlan(rows)).toEqual([]);
+    // Strażnik: bez wieczornego planu poranny jest planem dnia.
+    expect(ids(latestPlan(rows.slice(2), DAY))).toEqual(["poranny-0", "poranny-1"]);
+    expect(latestPlan(rows, DAY)).toEqual([]);
+  });
+
+  it("pomija wiersze z innego dnia", () => {
+    const rows = [
+      row("dzis", 0, "2026-11-29T08:00:00Z"),
+      row("wczoraj", 0, "2026-11-28T20:00:00Z", "today", "active", { day_key: YESTERDAY }),
+    ];
+    expect(ids(latestPlan(rows, DAY))).toEqual(["dzis-0"]);
+    expect(latestPlan(rows.slice(1), DAY)).toEqual([]);
   });
 
   it("zwraca zrobione pozycje planu razem z ich statusem", () => {
-    const rows = [row("jeden", 0, "2026-11-28T08:00:00Z"), row("jeden", 1, "2026-11-28T08:00:00Z", "today", "done")];
-    expect(latestPlan(rows).map((r) => [r.id, r.status])).toEqual([
+    const rows = [row("jeden", 0, "2026-11-29T08:00:00Z"), row("jeden", 1, "2026-11-29T08:00:00Z", "today", "done")];
+    expect(latestPlan(rows, DAY).map((r) => [r.id, r.status])).toEqual([
       ["jeden-0", "active"],
       ["jeden-1", "done"],
     ]);
@@ -63,38 +95,51 @@ describe("latestPlan", () => {
 
   it("pomija pozycje „Później”, odrzucone i zarchiwizowane z najnowszego planu", () => {
     const rows = [
-      row("jeden", 0, "2026-11-28T08:00:00Z"),
-      row("jeden", 1, "2026-11-28T08:00:00Z", "today", "dismissed"),
-      row("jeden", 2, "2026-11-28T08:00:00Z", "today", "archived"),
-      row("jeden", 3, "2026-11-28T08:00:00Z", "later"),
+      row("jeden", 0, "2026-11-29T08:00:00Z"),
+      row("jeden", 1, "2026-11-29T08:00:00Z", "today", "dismissed"),
+      row("jeden", 2, "2026-11-29T08:00:00Z", "today", "archived"),
+      row("jeden", 3, "2026-11-29T08:00:00Z", "later"),
     ];
     // Strażnik: ta sama funkcja widzi aktywną pozycję z tego planu.
-    expect(latestPlan(rows).map((r) => r.id)).toEqual(["jeden-0"]);
+    expect(ids(latestPlan(rows, DAY))).toEqual(["jeden-0"]);
   });
 
   it("limit 3 liczy też zrobione", () => {
     const rows = [
-      row("jeden", 0, "2026-11-28T08:00:00Z", "today", "done"),
-      row("jeden", 1, "2026-11-28T08:00:00Z", "today", "done"),
-      row("jeden", 2, "2026-11-28T08:00:00Z"),
-      row("jeden", 3, "2026-11-28T08:00:00Z"),
+      row("jeden", 0, "2026-11-29T08:00:00Z", "today", "done"),
+      row("jeden", 1, "2026-11-29T08:00:00Z", "today", "done"),
+      row("jeden", 2, "2026-11-29T08:00:00Z"),
+      row("jeden", 3, "2026-11-29T08:00:00Z"),
     ];
-    expect(latestPlan(rows).map((r) => [r.id, r.status])).toEqual([
+    expect(latestPlan(rows, DAY).map((r) => [r.id, r.status])).toEqual([
       ["jeden-0", "done"],
       ["jeden-1", "done"],
       ["jeden-2", "active"],
     ]);
   });
 
-  it("zwraca pozycje bez pola bucket, ze statusem", () => {
-    const [item] = latestPlan([row("jeden", 0, "2026-11-28T08:00:00Z")]);
+  it("zwraca pozycje bez pól bucket, day_key i planned_at, ze statusem", () => {
+    const [item] = latestPlan([row("jeden", 0, "2026-11-29T08:00:00Z")], DAY);
     expect(item.status).toBe("active");
     expect(Object.keys(item)).not.toContain("bucket");
+    expect(Object.keys(item)).not.toContain("day_key");
+    expect(Object.keys(item)).not.toContain("planned_at");
+  });
+});
+
+describe("isLater", () => {
+  const plan = new Set(["w-planie"]);
+  it("„Później” = aktywna z koszyka later albo „today” spoza planu dnia", () => {
+    const base = row("x", 0, "2026-11-29T08:00:00Z");
+    expect(isLater({ ...base, id: "w-planie" }, plan)).toBe(false);
+    expect(isLater({ ...base, id: "poza" }, plan)).toBe(true);
+    expect(isLater({ ...base, id: "pozniej", bucket: "later" }, plan)).toBe(true);
+    expect(isLater({ ...base, id: "zrobiona", status: "done" }, plan)).toBe(false);
+    expect(isLater({ ...base, id: "odrzucona", bucket: "later", status: "dismissed" }, plan)).toBe(false);
   });
 });
 
 describe("dueFromLater (reguła 7: termin na dziś z „Później”)", () => {
-  const DAY = "2026-11-29";
   const due = (id: string, dueDate: string | null, over: Partial<DayRow> = {}): DayRow => ({
     ...row(id, 0, "2026-11-28T20:00:00Z", "later"),
     id,
@@ -106,7 +151,7 @@ describe("dueFromLater (reguła 7: termin na dziś z „Później”)", () => {
 
   it("pokazuje termin na dziś i miniony, najwcześniejszy pierwszy; jutro i bez terminu nie", () => {
     const rows = [due("dzis", DAY), due("jutro", "2026-11-30"), due("minal", "2026-11-27"), due("brak", null)];
-    expect(dueFromLater(rows, DAY, []).map((i) => i.id)).toEqual(["minal", "dzis"]);
+    expect(ids(dueFromLater(rows, DAY, []))).toEqual(["minal", "dzis"]);
   });
 
   it("zwraca terminy ze statusem active, bez pola bucket", () => {
@@ -115,15 +160,16 @@ describe("dueFromLater (reguła 7: termin na dziś z „Później”)", () => {
     expect(Object.keys(item)).not.toContain("bucket");
   });
 
-  it("pomija pozycje z „Dzisiaj”, zrobione i bez is_hard", () => {
-    const rows = [
-      due("ok", DAY),
-      due("a", DAY, { bucket: "today" }),
-      due("b", DAY, { status: "done" }),
-      due("c", DAY, { is_hard: false }),
-    ];
+  it("pomija pozycje z planu dnia, zrobione i bez is_hard", () => {
+    const planned = due("a", DAY, { bucket: "today" });
+    const plan = [{ ...planned, title: "Inny tytuł", status: "active" as const }];
+    const rows = [due("ok", DAY), planned, due("b", DAY, { status: "done" }), due("c", DAY, { is_hard: false })];
     // Strażnik: aktywny termin z „Później” przechodzi, reszta odpada.
-    expect(dueFromLater(rows, DAY, []).map((i) => i.id)).toEqual(["ok"]);
+    expect(ids(dueFromLater(rows, DAY, plan))).toEqual(["ok"]);
+  });
+
+  it("pozycja „today” spoza planu dnia jest w terminach (isLater)", () => {
+    expect(ids(dueFromLater([due("stary", DAY, { bucket: "today" })], DAY, []))).toEqual(["stary"]);
   });
 
   it("nie dubluje tej samej sprawy z planu dnia ani z dwóch zrzutów", () => {
@@ -133,6 +179,139 @@ describe("dueFromLater (reguła 7: termin na dziś z „Później”)", () => {
       due("y", DAY, { title: "Zapłacić za prąd" }),
       due("z", DAY, { title: "zapłacić za prąd " }),
     ];
-    expect(dueFromLater(rows, DAY, plan).map((i) => i.id)).toEqual(["y"]);
+    expect(ids(dueFromLater(rows, DAY, plan))).toEqual(["y"]);
+  });
+});
+
+describe("dayView (nowy dzień o 4:00, S-05)", () => {
+  const yesterday = (dump: string, position: number, status = "active", over: Partial<DayRow> = {}) =>
+    row(dump, position, "2026-11-28T09:00:00Z", "today", status, { day_key: YESTERDAY, ...over });
+
+  it("plan z wczoraj: dziś pusty, niezrobione w kontynuacji, zrobione nie", () => {
+    const rows = [yesterday("wczoraj", 0), yesterday("wczoraj", 1, "done"), yesterday("wczoraj", 2)];
+    const view = dayView(rows, DAY);
+    expect(view.plan).toEqual([]);
+    expect(view.due).toEqual([]);
+    expect(ids(view.continuation)).toEqual(["wczoraj-0", "wczoraj-2"]);
+  });
+
+  it("kontynuacja bierze tylko najnowszy plan sprzed dnia", () => {
+    const rows = [
+      row("przedwczoraj", 0, "2026-11-27T09:00:00Z", "today", "active", { day_key: "2026-11-27" }),
+      yesterday("rano", 0, "active", { planned_at: "2026-11-28T08:00:00Z" }),
+      yesterday("wieczor", 0, "active", { planned_at: "2026-11-28T19:00:00Z" }),
+    ];
+    expect(ids(dayView(rows, DAY).continuation)).toEqual(["wieczor-0"]);
+  });
+
+  it("dwa plany dziś: starszy aktywny „today” jest w „Później”, a jego is_hard ≤ dziś w terminach (F2)", () => {
+    const older = [
+      row("poranny", 0, "2026-11-29T08:00:00Z", "today", "active", { is_hard: true, due_date: DAY }),
+      row("poranny", 1, "2026-11-29T08:00:00Z"),
+      row("poranny", 2, "2026-11-29T08:00:00Z", "today", "done", { is_hard: true, due_date: DAY }),
+    ];
+    const newer = [row("popoludniowy", 0, "2026-11-29T14:00:00Z"), row("popoludniowy", 1, "2026-11-29T14:00:00Z")];
+    const view = dayView([...older, ...newer], DAY);
+    const planIds = new Set(ids(view.plan));
+    expect(ids(view.plan)).toEqual(["popoludniowy-0", "popoludniowy-1"]);
+    expect(isLater(older[0], planIds)).toBe(true);
+    expect(isLater(older[1], planIds)).toBe(true);
+    expect(isLater(newer[0], planIds)).toBe(false);
+    expect(ids(view.due)).toEqual(["poranny-0"]);
+    expect(view.continuation).toEqual([]);
+  });
+
+  it("is_hard z wczoraj z terminem ≤ dziś jest w terminach, nie w kontynuacji", () => {
+    const rows = [
+      yesterday("wczoraj", 0, "active", { is_hard: true, due_date: DAY }),
+      yesterday("wczoraj", 1, "active", { is_hard: true, due_date: YESTERDAY }),
+      yesterday("wczoraj", 2),
+    ];
+    const view = dayView(rows, DAY);
+    expect(ids(view.due)).toEqual(["wczoraj-1", "wczoraj-0"]);
+    expect(ids(view.continuation)).toEqual(["wczoraj-2"]);
+  });
+
+  it("zrobione (z wczoraj, ze starszego planu dnia, z „Później”) nie wracają ani do terminów, ani do kontynuacji", () => {
+    const hard = { is_hard: true, due_date: DAY };
+    const rows = [
+      yesterday("wczoraj", 0, "done", hard),
+      yesterday("wczoraj", 1, "done"),
+      row("poranny", 0, "2026-11-29T08:00:00Z", "today", "done", hard),
+      row("poranny", 1, "2026-11-29T08:00:00Z", "later", "done", hard),
+      row("popoludniowy", 0, "2026-11-29T14:00:00Z"),
+    ];
+    const view = dayView(rows, DAY);
+    expect(ids(view.plan)).toEqual(["popoludniowy-0"]);
+    expect(view.due).toEqual([]);
+    expect(view.continuation).toEqual([]);
+    // Strażnik: te same wiersze jako aktywne trafiają do terminów i kontynuacji.
+    const active = dayView(
+      rows.map((r) => ({ ...r, status: r.dump_id === "popoludniowy" ? r.status : "active" })),
+      DAY,
+    );
+    expect(ids(active.due)).toEqual(["wczoraj-0", "poranny-0", "poranny-1"]);
+    expect(ids(active.continuation)).toEqual(["wczoraj-1"]);
+  });
+
+  it("najnowszy plan dnia bez pozycji „today” daje pusty plan (F1)", () => {
+    const rows = [
+      row("poranny", 0, "2026-11-29T08:00:00Z"),
+      row("wieczorny", 0, "2026-11-29T18:00:00Z", "later"),
+      yesterday("wczoraj", 0),
+    ];
+    const view = dayView(rows, DAY);
+    expect(view.plan).toEqual([]);
+    expect(ids(view.continuation)).toEqual(["wczoraj-0"]);
+  });
+
+  it("grupa przeniesiona (stary dump i created_at, nowy planned_at) wygrywa z dzisiejszym planem bez „today”", () => {
+    const moved = [0, 1].map((p) =>
+      row("wczorajszy", p, "2026-11-28T09:00:00Z", "today", "active", { planned_at: "2026-11-29T15:00:00Z" }),
+    );
+    const todayLater = row("dzisiejszy", 0, "2026-11-29T10:00:00Z", "later");
+    // Strażnik: bez nowego planned_at przeniesiona grupa przegrywa (stare created_at) i plan jest pusty.
+    const stale = moved.map((r) => ({ ...r, planned_at: r.created_at }));
+    expect(dayView([...stale, todayLater], DAY).plan).toEqual([]);
+    expect(ids(dayView([...moved, todayLater], DAY).plan)).toEqual(["wczorajszy-0", "wczorajszy-1"]);
+  });
+
+  it("wiersze w dowolnej kolejności (i zdublowane z kilku zapytań) dają ten sam wynik", () => {
+    const rows = [
+      row("drugi", 1, "2026-11-29T12:00:00Z"),
+      row("drugi", 0, "2026-11-29T12:00:00Z"),
+      row("pierwszy", 0, "2026-11-29T08:00:00Z", "today", "active", { is_hard: true, due_date: DAY }),
+      row("pierwszy", 1, "2026-11-29T08:00:00Z", "later", "active", { is_hard: true, due_date: "2026-11-27" }),
+      yesterday("wczoraj", 0),
+      yesterday("wczoraj", 1),
+      yesterday("wczoraj", 2, "active", { is_hard: true, due_date: YESTERDAY }),
+      row("przedwczoraj", 0, "2026-11-27T09:00:00Z", "today", "active", { day_key: "2026-11-27" }),
+    ];
+    const expected = {
+      plan: ["drugi-0", "drugi-1"],
+      due: ["pierwszy-1", "wczoraj-2", "pierwszy-0"],
+      continuation: ["wczoraj-0", "wczoraj-1"],
+    };
+    const shuffles = [
+      rows,
+      [...rows].reverse(),
+      [rows[4], rows[0], rows[7], rows[2], rows[6], rows[1], rows[5], rows[3]],
+    ];
+    for (const order of shuffles) {
+      const view = dayView([...order, ...order.slice(0, 3)], DAY);
+      expect({ plan: ids(view.plan), due: ids(view.due), continuation: ids(view.continuation) }).toEqual(expected);
+    }
+  });
+});
+
+describe("continuationFrom", () => {
+  it("pomija pozycje pokazane w terminach, odrzucone i z koszyka later", () => {
+    const rows = [0, 1, 2].map((p) =>
+      row("wczoraj", p, "2026-11-28T09:00:00Z", "today", "active", { day_key: YESTERDAY }),
+    );
+    rows.push(row("wczoraj", 3, "2026-11-28T09:00:00Z", "later", "active", { day_key: YESTERDAY }));
+    rows.push(row("wczoraj", 4, "2026-11-28T09:00:00Z", "today", "dismissed", { day_key: YESTERDAY }));
+    const due = [{ ...rows[1], status: "active" as const }];
+    expect(ids(continuationFrom(rows, DAY, due))).toEqual(["wczoraj-0", "wczoraj-2"]);
   });
 });

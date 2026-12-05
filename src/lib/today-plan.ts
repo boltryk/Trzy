@@ -1,13 +1,18 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import type { ItemStatus } from "./item-status";
 import { MAX_TODAY } from "./proposal";
 
-/** Jeden plan ma najwyżej 30 pozycji (MAX_ITEMS w proposal.ts), a wiersze najnowszego planu przychodzą pierwsze. */
+/** Jeden plan ma najwyżej 30 pozycji (MAX_ITEMS w proposal.ts), więc 30 wierszy mieści całą grupę planu. */
 const MAX_PLAN_ROWS = 30;
 
-// Odczyt „Dzisiaj”: pozycje today z bieżącego day_key, tylko z najnowszego planu dnia (decyzja autora, wariant A).
-// create_plan pilnuje limitu 3 w jednym wywołaniu; dwa „Biorę to” tego samego dnia dałyby 6 pozycji,
-// więc reguła 1 jest tu egzekwowana przy odczycie. Spójność w bazie: follow-ups/review-fixes.md (faza 4).
+/** Najwięcej terminów w sekcji; więcej naraz to sygnał do przeglądu „Później” (S-06), nie do listy. */
+const MAX_DUE_ROWS = 20;
+
+// Widok dnia liczony przy odczycie (S-05, decyzje 2 i 3): bez crona i bez zapisu przy otwarciu /dzisiaj.
+// Plan dnia = najnowsza grupa (day_key, dump_id) według planned_at. create_plan pilnuje limitu 3 w jednym
+// wywołaniu; dwa „Biorę to” tego samego dnia dałyby 6 pozycji, więc reguła 1 jest egzekwowana tu przy odczycie.
+// Niezrobione pozycje spoza bieżącego planu to „Później” (isLater), także wczorajsze pozycje „today”.
 
 export interface TodayItem {
   id: string;
@@ -19,31 +24,126 @@ export interface TodayItem {
   position: number;
   created_at: string;
   /** Zrobione pozycje planu zostają na liście (przekreślone), żeby dało się je odznaczyć. */
-  status: "active" | "done";
+  status: ItemStatus;
 }
 
-/** Wiersz dnia z każdego koszyka i statusu: najnowszy plan wyznacza się po wszystkich jego pozycjach. */
-export type DayRow = Omit<TodayItem, "status"> & { bucket: "today" | "later"; status: string };
+/** Wiersz z bazy z każdego koszyka i statusu: najnowszy plan wyznacza się po wszystkich jego pozycjach. */
+export type DayRow = Omit<TodayItem, "status"> & {
+  bucket: "today" | "later";
+  status: string;
+  day_key: string;
+  /** Chwila wejścia pozycji do planu dnia; „Weź na dziś” ustawia ją na nowo (stare created_at zostaje). */
+  planned_at: string;
+};
 
-const isShownStatus = (status: string): status is TodayItem["status"] => status === "active" || status === "done";
+export interface DayView {
+  plan: TodayItem[];
+  due: TodayItem[];
+  continuation: TodayItem[];
+}
+
+const isShownStatus = (status: string): status is ItemStatus => status === "active" || status === "done";
+
+const toItem = (
+  { bucket: _bucket, status: _status, day_key: _dayKey, planned_at: _plannedAt, ...item }: DayRow,
+  status: ItemStatus,
+): TodayItem => ({ ...item, status });
 
 /**
- * Wiersze dnia posortowane od najnowszego. Najnowszy plan to ten z pierwszego wiersza, nawet gdy nie ma
- * w nim nic na dziś (wtedy „Dzisiaj” jest puste, a nie pokazuje starszego planu — F1 z przeglądu fazy 4).
+ * Kolejność „najnowszy plan pierwszy”: planned_at desc, created_at desc, dump_id asc.
+ * Lustro SQL: funkcja take_for_today (migracja 20261204130000_take_for_today.sql, faza 3) wybiera
+ * najnowszy plan dnia tak samo. Zmiana tutaj wymaga zmiany tam (i odwrotnie).
  */
-export function latestPlan(rows: DayRow[]): TodayItem[] {
-  if (rows.length === 0) return [];
-  const newestPlan = rows[0].dump_id;
-  const result: TodayItem[] = [];
+export function planOrder(a: DayRow, b: DayRow): number {
+  return (
+    b.planned_at.localeCompare(a.planned_at) ||
+    b.created_at.localeCompare(a.created_at) ||
+    a.dump_id.localeCompare(b.dump_id)
+  );
+}
+
+const sameGroup = (a: DayRow, b: DayRow) => a.day_key === b.day_key && a.dump_id === b.dump_id;
+
+/**
+ * Plan dnia: najnowsza grupa wierszy z day_key === day (dowolny koszyk i status), z niej pozycje „today”
+ * aktywne i zrobione, najwyżej 3. Najnowszy plan bez pozycji na dziś daje puste „Dzisiaj”, nie wskrzesza
+ * starszego planu (F1 z przeglądu fazy 4 S-01).
+ */
+export function latestPlan(rows: DayRow[], day: string): TodayItem[] {
+  const dayRows = rows.filter((row) => row.day_key === day).sort(planOrder);
+  if (dayRows.length === 0) return [];
+  const newest = dayRows[0];
   // Zrobione liczą się do limitu 3 tak samo jak aktywne; dismissed i archived pomijamy.
-  const planRows = rows
-    .filter((row) => row.dump_id === newestPlan && row.bucket === "today" && isShownStatus(row.status))
+  return dayRows
+    .filter((row) => sameGroup(row, newest) && row.bucket === "today" && isShownStatus(row.status))
     .sort((a, b) => a.position - b.position)
-    .slice(0, MAX_TODAY);
-  for (const { bucket: _bucket, status, ...item } of planRows) {
-    if (isShownStatus(status)) result.push({ ...item, status });
+    .slice(0, MAX_TODAY)
+    .map((row) => toItem(row, row.status as ItemStatus));
+}
+
+/** „Później” jako widok: aktywna pozycja z koszyka later albo pozycja „today” spoza bieżącego planu dnia. */
+export function isLater(row: DayRow, planIds: Set<string>): boolean {
+  return row.status === "active" && (row.bucket === "later" || !planIds.has(row.id));
+}
+
+// Twarde terminy z „Później” (reguła 7, decyzja autora 29.11): termin na jutro mógł trafić do „Później”
+// decyzją modelu, a pozycja ze starszego planu dnia albo z wczoraj też jest teraz w „Później” (F2).
+// /dzisiaj pokazuje je w osobnej sekcji pod planem, więc lista planu dalej ma najwyżej 3.
+
+const dueKey = (item: Pick<TodayItem, "title" | "due_date">) =>
+  `${item.title.trim().toLowerCase()}|${item.due_date ?? ""}`;
+
+/**
+ * Pozycje z „Później” (isLater) z twardym terminem na dziś lub minionym, bez tych, które już są w planie
+ * dnia (ten sam tytuł i termin), bez duplikatów z różnych zrzutów; najwcześniejszy termin pierwszy.
+ */
+export function dueFromLater(rows: DayRow[], day: string, plan: TodayItem[]): TodayItem[] {
+  const planIds = new Set(plan.map((item) => item.id));
+  const seen = new Set(plan.map(dueKey));
+  // Tylko aktywne (isLater): zrobiony termin po przeładowaniu znika (decyzja autora).
+  const candidates = rows
+    .filter((row) => isLater(row, planIds) && row.is_hard && row.due_date !== null && row.due_date <= day)
+    .sort(
+      (a, b) =>
+        (a.due_date ?? "").localeCompare(b.due_date ?? "") ||
+        a.created_at.localeCompare(b.created_at) ||
+        a.id.localeCompare(b.id),
+    );
+  const result: TodayItem[] = [];
+  for (const row of candidates) {
+    const key = dueKey(row);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(toItem(row, "active"));
   }
   return result;
+}
+
+/**
+ * Kandydaci do „Z wczoraj możesz kontynuować”: najnowsza grupa sprzed dnia (day_key desc, potem planOrder),
+ * z niej aktywne pozycje „today” bez tych z sekcji terminów (jedna pozycja w jednym miejscu), najwyżej 3.
+ */
+export function continuationFrom(rows: DayRow[], day: string, due: TodayItem[]): TodayItem[] {
+  const before = rows
+    .filter((row) => row.day_key < day)
+    .sort((a, b) => b.day_key.localeCompare(a.day_key) || planOrder(a, b));
+  if (before.length === 0) return [];
+  const newest = before[0];
+  const dueIds = new Set(due.map((item) => item.id));
+  return before
+    .filter((row) => sameGroup(row, newest) && row.bucket === "today" && row.status === "active" && !dueIds.has(row.id))
+    .sort((a, b) => a.position - b.position)
+    .slice(0, MAX_TODAY)
+    .map((row) => toItem(row, "active"));
+}
+
+/** Plan, terminy i kandydaci do kontynuacji z jednego zbioru wierszy (duplikaty z kilku zapytań po id). */
+export function dayView(rows: DayRow[], day: string): DayView {
+  const unique = [...new Map(rows.map((row) => [row.id, row])).values()];
+  const plan = latestPlan(unique, day);
+  const due = dueFromLater(unique, day, plan);
+  const continuation = continuationFrom(unique, day, due);
+  return { plan, due, continuation };
 }
 
 export class TodayReadError extends Error {
@@ -52,68 +152,43 @@ export class TodayReadError extends Error {
   }
 }
 
-/** Klient z sesją użytkownika (RLS). Z błędu przenosimy tylko `code` (reguła 6). */
-export async function loadToday(db: SupabaseClient, userId: string, day: string): Promise<TodayItem[]> {
-  const { data, error } = await db
-    .from("items")
-    .select("id, dump_id, title, next_action, is_hard, due_date, position, created_at, bucket, status")
-    .eq("user_id", userId)
-    .eq("day_key", day)
-    .order("created_at", { ascending: false })
-    .order("dump_id")
-    .limit(MAX_PLAN_ROWS);
-  if (error) throw new TodayReadError(error.code);
-  return latestPlan(data);
-}
+const DAY_ROW_COLUMNS =
+  "id, dump_id, title, next_action, is_hard, due_date, position, created_at, bucket, status, day_key, planned_at";
 
-// Twarde terminy z zapisanego „Później” (reguła 7, decyzja autora 29.11): termin na jutro mógł trafić
-// do „Później” decyzją modelu, a w dniu terminu nowy zrzut go nie powtórzy (model nie dubluje spraw
-// z „Już w Później”). /dzisiaj pokazuje je w osobnej sekcji pod planem, więc lista planu dalej ma najwyżej 3.
-
-/** Najwięcej terminów w sekcji; więcej naraz to sygnał do przeglądu „Później” (S-06), nie do listy. */
-const MAX_DUE_ROWS = 20;
-
-const dueKey = (item: Pick<TodayItem, "title" | "due_date">) =>
-  `${item.title.trim().toLowerCase()}|${item.due_date ?? ""}`;
-
-/**
- * Aktywne pozycje z „Później” z twardym terminem na dziś lub minionym, bez tych, które już są w planie
- * dnia (ten sam tytuł i termin), bez duplikatów z różnych zrzutów; najwcześniejszy termin pierwszy.
- */
-export function dueFromLater(rows: DayRow[], day: string, plan: TodayItem[]): TodayItem[] {
-  const seen = new Set(plan.map(dueKey));
-  // Tylko aktywne: zrobiony termin z „Później” po przeładowaniu znika (decyzja autora).
-  const result: TodayItem[] = [];
-  const candidates = rows
-    .filter((row) => row.bucket === "later" && row.status === "active" && row.is_hard && row.due_date !== null)
-    .filter((row) => (row.due_date ?? "") <= day)
-    .sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? "") || a.created_at.localeCompare(b.created_at));
-  for (const { bucket: _bucket, status: _status, ...item } of candidates) {
-    const key = dueKey(item);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    result.push({ ...item, status: "active" });
+/** Klient z sesją użytkownika (RLS). Tylko odczyt. Z błędu przenosimy tylko `code` (reguła 6). */
+export async function loadDay(db: SupabaseClient, userId: string, day: string): Promise<DayView> {
+  const [today, due, previous] = await Promise.all([
+    db
+      .from("items")
+      .select(DAY_ROW_COLUMNS)
+      .eq("user_id", userId)
+      .eq("day_key", day)
+      .order("planned_at", { ascending: false })
+      .limit(MAX_PLAN_ROWS),
+    // Bez filtra bucket: termin ze starszego planu dnia albo z wczoraj też jest w „Później” (F2).
+    db
+      .from("items")
+      .select(DAY_ROW_COLUMNS)
+      .eq("user_id", userId)
+      .eq("status", "active")
+      .eq("is_hard", true)
+      .lte("due_date", day)
+      .order("due_date")
+      .limit(MAX_DUE_ROWS),
+    // Sortowanie trzyma grupę planu w jednym ciągu, a grupa ma najwyżej 30 wierszy.
+    db
+      .from("items")
+      .select(DAY_ROW_COLUMNS)
+      .eq("user_id", userId)
+      .lt("day_key", day)
+      .order("day_key", { ascending: false })
+      .order("planned_at", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("dump_id")
+      .limit(MAX_PLAN_ROWS),
+  ]);
+  for (const { error } of [today, due, previous]) {
+    if (error) throw new TodayReadError(error.code);
   }
-  return result;
-}
-
-/** Klient z sesją użytkownika (RLS). Z błędu przenosimy tylko `code` (reguła 6). */
-export async function loadDueFromLater(
-  db: SupabaseClient,
-  userId: string,
-  day: string,
-  plan: TodayItem[],
-): Promise<TodayItem[]> {
-  const { data, error } = await db
-    .from("items")
-    .select("id, dump_id, title, next_action, is_hard, due_date, position, created_at, bucket, status")
-    .eq("user_id", userId)
-    .eq("bucket", "later")
-    .eq("status", "active")
-    .eq("is_hard", true)
-    .lte("due_date", day)
-    .order("due_date")
-    .limit(MAX_DUE_ROWS);
-  if (error) throw new TodayReadError(error.code);
-  return dueFromLater(data, day, plan);
+  return dayView([...(today.data ?? []), ...(due.data ?? []), ...(previous.data ?? [])] as DayRow[], day);
 }

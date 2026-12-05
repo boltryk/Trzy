@@ -5,7 +5,7 @@
 // Pozycja z żądaniem w locie jest zablokowana (pending), żeby odpowiedzi w odwrotnej kolejności nie rozjechały
 // ekranu z bazą (F3 z przeglądu planu). Bez liczników i czerwieni (reguła 2).
 
-export type ItemStatus = "active" | "done";
+import type { ItemStatus } from "./item-status";
 
 export const SAVE_ERROR = "Nie udało się zapisać. Spróbuj jeszcze raz.";
 

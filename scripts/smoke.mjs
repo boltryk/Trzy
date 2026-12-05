@@ -3,6 +3,7 @@
 //   BASE_URL=http://localhost:4321 MAILPIT_URL=http://127.0.0.1:54324 node scripts/smoke.mjs
 
 import { Buffer } from "node:buffer";
+import { execFileSync } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:4321";
@@ -366,6 +367,90 @@ const todayItemHasStatus = (expected) => async () => {
   };
 };
 
+// S-05: „Weź na dziś”. Nowy dzień w smoke to przesunięcie planu C o dzień wstecz bezpośrednio w bazie (psql,
+// rola postgres, z pominięciem RLS); adres bazy z `supabase status` (DB_URL) przekazuje CI jako SMOKE_DB_URL.
+// psql bez powłoki; SQL przez stdin, bo `-c` nie podstawia zmiennych `:'email'`. Diagnostyka bez tytułów (reguła 6).
+const SMOKE_DB_URL = process.env.SMOKE_DB_URL ?? "";
+let continuationItemId = "";
+
+function moveCPlanToYesterday() {
+  if (!SMOKE_DB_URL) return { status: 0, location: "SMOKE_DB_URL is not set (DB_URL from supabase status)" };
+  const sql =
+    "update public.items set day_key = day_key - 1 where user_id = (select id from auth.users where email = :'email');\n";
+  try {
+    const output = execFileSync("psql", [SMOKE_DB_URL, "-v", "ON_ERROR_STOP=1", "-v", `email=${emailC}`, "-f", "-"], {
+      input: sql,
+      encoding: "utf8",
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+    const ok = output.includes("UPDATE 1");
+    return { status: ok ? 200 : 0, location: ok ? "" : `psql: ${output.trim()}` };
+  } catch (error) {
+    return { status: 0, location: `psql failed: ${String(error?.status ?? error?.code ?? "unknown")}` };
+  }
+}
+
+// Karty planu (today-item) i pozycje karty kontynuacji (continuation-item) z otwierających tagów <li>.
+async function todayAndContinuation() {
+  const response = await fetch(BASE_URL + "/dzisiaj", { redirect: "manual", headers: { Cookie: cookieHeader() } });
+  const html = await response.text();
+  const ids = (testId) =>
+    [...html.matchAll(new RegExp(`<li\\b[^>]*data-testid="${testId}"[^>]*>`, "g"))].map(
+      (m) => /\bdata-item-id="([^"]+)"/.exec(m[0])?.[1] ?? "",
+    );
+  return { status: response.status, today: ids("today-item"), continuation: ids("continuation-item") };
+}
+
+// Pusty plan dnia i dokładnie jedna pozycja na karcie kontynuacji; jej id zapamiętujemy (pozytywny strażnik).
+const cShowsContinuation = (remember) =>
+  asC(async () => {
+    const page = await todayAndContinuation();
+    const id = page.continuation[0] ?? "";
+    if (remember) continuationItemId = id;
+    const ok =
+      page.status === 200 &&
+      page.today.length === 0 &&
+      page.continuation.length === 1 &&
+      id !== "" &&
+      id === continuationItemId;
+    return {
+      status: ok ? 200 : page.status,
+      location: ok ? "" : `today=${String(page.today.length)} continuation=${String(page.continuation.length)}`,
+    };
+  });
+
+// POST na zapamiętanej pozycji; bez id krok nie może przejść (404 dla „brak” byłoby fałszywym sukcesem).
+const takeContinuationItem = async () => {
+  if (!continuationItemId) return { status: 0, location: "no continuation item id" };
+  const result = await request("/api/items/take", { method: "POST", json: { itemIds: [continuationItemId] } });
+  if (result.status !== 200) return { status: result.status, location: "" };
+  const ok = result.body?.redirect === "/dzisiaj";
+  return { status: ok ? 200 : 0, location: ok ? "" : JSON.stringify(result.body) };
+};
+
+const takeFourItems = () =>
+  request("/api/items/take", {
+    method: "POST",
+    json: {
+      itemIds: [1, 2, 3, 4].map((n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`),
+    },
+  });
+
+// Po wzięciu: plan dnia ma dokładnie tę pozycję, karty kontynuacji już nie ma.
+const cShowsTakenItem = asC(async () => {
+  const page = await todayAndContinuation();
+  const ok =
+    page.status === 200 &&
+    continuationItemId !== "" &&
+    page.today.length === 1 &&
+    page.today[0] === continuationItemId &&
+    page.continuation.length === 0;
+  return {
+    status: ok ? 200 : page.status,
+    location: ok ? "" : `today=${String(page.today.length)} continuation=${String(page.continuation.length)}`,
+  };
+});
+
 const steps = [
   ["home redirects anonymous user", () => request("/"), { status: 302, location: "/auth/signin" }],
   ["today redirects anonymous user", () => request("/dzisiaj"), { status: 302, location: "/auth/signin" }],
@@ -459,6 +544,15 @@ const steps = [
   ["user C mailbox has link", () => readMagicLink(emailC, (token) => (tokenHashC = token)), { status: 200 }],
   ["user C signs in", signInC, { status: 302, location: "/" }],
   ["user C saves a manual plan", asC(() => saveManualPlan([manualItem(MANUAL_FRAGMENT)])), { status: 200 }],
+  // S-05: kontynuacja z wczoraj. B próbuje na ISTNIEJĄCYM kandydacie C, potem strażnik, dopiero potem C bierze.
+  ["user C plan moves to yesterday (fixture)", () => moveCPlanToYesterday(), { status: 200 }],
+  ["user C today shows continuation card with 1 item", cShowsContinuation(true), { status: 200 }],
+  ["user B cannot take item of C", asB(takeContinuationItem), { status: 404 }],
+  ["continuation item of C survives B tried", cShowsContinuation(false), { status: 200 }],
+  ["take refuses more than 3 items", asC(takeFourItems), { status: 400 }],
+  ["user C takes the item for today", asC(takeContinuationItem), { status: 200 }],
+  ["user C today shows the taken item, no card", cShowsTakenItem, { status: 200 }],
+  ["taking the same item again is refused", asC(takeContinuationItem), { status: 404 }],
   [
     "user C gives AI consent",
     asC(() => request("/api/consent", { method: "POST", json: { version: 1 } })),

@@ -1,6 +1,6 @@
-# Handoff: stan projektu Trzy (2026-12-03, ok. 22:30)
+# Handoff: stan projektu Trzy (2026-12-05, ok. 01:00)
 
-Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/intelligent-albattani-pg0s6r` (planowanie m2l5 i S-05; bez PR, tylko dokumenty w `context/changes/`). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
+Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/intelligent-albattani-pg0s6r` (S-05 w PR #48, gotowy do przeglądu). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
 ## Termin
 
@@ -41,9 +41,11 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 **Po PR #43 (4.12 wieczorem):** PR #44 — przełącznik motywu; PR #45 — zakładka i przyciski „Wpisz” zamiast „Zrzut” (propozycja autora; „zrzut” zostaje jako nazwa zapisanego obiektu) oraz dwa przyciski motywu Jasny / Ciemny: bez wyboru motyw idzie za urządzeniem, pierwsze kliknięcie zapisuje wybór w `localStorage` `trzy:theme` (wariant A, potwierdzony przez autora). Logika `src/lib/theme.ts` (testy), DOM `src/lib/theme-toggle.ts`, skrypt inline w `Layout.astro`. Wszystko na produkcji (`main` `33260d7`), CI i smoke zielone. Do sprawdzenia na telefonie: kroki ręczne z `today-ui-contract/plan.md` (1.6, 2.6, 3.5, 3.6) i przełącznik motywu.
 
-**S-05 `new-day-reset` — planowanie wstrzymane po pytaniu 1/7** (`context/changes/new-day-reset/change.md`, sekcja „Stan planowania”). Złożoność MEDIUM, 7 pytań; reset leniwy przy otwarciu, bez crona. Decyzja 1: „rozpoczęte” = niezrobione z ostatniego planu poprzedniego dnia; na pustym `/dzisiaj` karta „Z wczoraj możesz kontynuować”, wybór do 3, „Weź na dziś” (`pick_count` +1). Zostały: reguła 7 przy resecie (sekcja „Z terminem na dziś” już istnieje), F2 z S-01, `done_at`, B2, F1 (brak infrastruktury testów SQL), test granicy dnia; do tego D1 z research UI (stan pusty sprzeczny z terminami). Karta S-05 ma powstać na kontrakcie Calm Focus.
+**Po PR #45 (4.12 w nocy):** PR #46 — iPhone safe-area (`viewport-fit=cover`, `env(safe-area-inset-*)` na `body`, narzędzia `bottom-safe-*`, `pb-safe-*`, `scroll-pb-safe-*` w `global.css`); test autora na telefonie ✅. PR #47 — PR B `today-ui-contract` (fazy 4–5) przez `/10x-goal-implement`: stany „Dzisiaj”, `/dev/dzisiaj-stany` (404 na produkcji, sprawdzone `curl`), `npm run lint:ui` w CI z dowodem blokady (`b508732` czerwony, `557f58c` zielony; pierwsza próba padła na prettierze — kandydat na lekcję), blok UI w `AGENTS.md`. Wiersze ręczne 4.5–4.7 i 5.4 czekają na autora. Drobne: na `/dev/dzisiaj-stany` przyklejony pasek błędu (sekcja 2) nachodzi na opis.
 
-**Następny krok (piątek 4.12), w nowej sesji:** (0) ✅ `/10x-plan-review` nowej wersji: REVISE → SOUND, F1–F5 naniesione (4.12, `d91e602`; m.in. wyspa `.light` w tokenach dla kitchen-sinka); (1) `/10x-implement today-ui-contract` — fazy 1–2, pauzy na zrzuty, potem **PR A** (przegląd w porcjach, merge autora ok. południa) i test na telefonie (1.6, 2.6); (2) S-05; (3) fazy 3–5 jako **PR B** na nowej gałęzi od `main`, jeśli zostanie czas; (2) S-05: `/10x-plan new-day-reset` od pytania 2/7, `/10x-plan-review`, implementacja. Gdy zabraknie czasu: fazy 3–4 UI po certyfikacji, S-05 (FR-012, must-have) ma pierwszeństwo. Upload projektu w sobotę 5.12, certyfikacja 6.12.
+**S-05 `new-day-reset` — zaimplementowane, PR #48 czeka na migracje i przegląd (5.12, ok. 01:00).** Plan z 7 decyzjami autora (`change.md`), przegląd planu SOUND (F1: jeden PR, F2: luka widoczności „Później” do S-06). Fazy: 1 `920f9ee` (`done_at` triggerem, `planned_at`, jeden typ statusu F5, pgTAP w jobie smoke), 2 `e27c33b` („Później” liczone przy odczycie, F2 z S-01 domknięte, 25 testów widoku dnia), 3 `6bf4f3b` (`take_for_today`, `POST /api/items/take`, karta „Z wczoraj możesz kontynuować”, 8 kroków smoke z fixture psql). CI na `0a962c0`: pgTAP 30/30, smoke 82/0, testy 264/264. Break-checki w CI: trigger (`b573460`) i reguła 1 (`b05596d`) — oba czerwone z właściwego powodu i cofnięte. **Przed merge'em autor:** obie migracje na produkcyjnym Supabase (SQL Editor; kolejność i zapytanie kontrolne w opisie PR #48), przegląd w porcjach. Po merge'u: 2.5 i 3.8 (rano po 4:00) na telefonie. Kolejność dalej: B3 (granica dnia per użytkownik), potem S-06.
+
+**Następny krok (sobota 5.12, upload):** migracje S-05 na produkcji → przegląd PR #48 w porcjach → merge → sprawdzenie produkcji; wiersze ręczne `today-ui-contract` (1.6, 2.5, 2.6, 3.5, 3.6, 4.5–4.7, 5.4); lekcja o dowodzie blokady (pola autora); archiwizacja `today-ui-contract` i `new-day-reset`; upload.
 
 **Koszt sesji (1.12):** jedna długa sesja (28.11–30.11) zużywała dużo limitu na każdą turę, bo każda odpowiedź czyta cały kontekst (historia, skille kursu, logi CI, powiadomienia PR). Zasada: jedna sesja na wycinek lub dzień, start od tego handoffu; obserwowanie PR tylko gdy potrzebne.
 
@@ -63,7 +65,7 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 ## Otwarte PR i gałęzie
 
-- Gałąź `claude/intelligent-albattani-pg0s6r` (3.12): `context/changes/today-ui-contract/` i `new-day-reset/`, ten handoff; bez PR (kod jeszcze nie ruszony). Zmergowane 3.12: #42 (poprawki F2/F3 i archiwum S-04).
+- Gałąź `claude/intelligent-albattani-pg0s6r`: PR #48 (S-05, otwarty). Zmergowane 4.12: #43–#47 (redesign A, motyw, „Wpisz”, safe-area, PR B UI). Zmergowane 3.12: #42.
 - Gałąź `claude/upbeat-knuth-aozkzg`: archiwum ciasteczka sesji i ten handoff (PR do `main`). Zmergowane 1.12: #34 (testy S-03, handoff), #35 (jedna główna akcja na ekranie zrzutu), #36 (archiwum S-03), #37 (ciasteczko sesji). Zmergowane 30.11: #32 (łatka linku zgody), #33 (S-03). Zmergowane 29.11: #26–#31.
 - Ostatnie zmergowane: #23–#24 F-01, #25 S-01 (bez przeglądu w porcjach → lekcja nr 6), #26–#28 (z przeglądem).
 - Lekcja z #21: PR, który ma czekać, ma to w pierwszej linii opisu.
@@ -99,8 +101,8 @@ Obowiązują zasady z sekcji „Współpraca z autorem: tryb nauki” w `CLAUDE.
 
 ## Ryzyka do pamiętania
 
-- Termin: upload 5.12, certyfikacja 6.12; wymagania obowiązkowe certyfikacji spełnione. Przed pierwszym testerem: S-09 ✅; zostają decyzja o `token_hash` w logach, F2 i polityka prywatności.
-- **F2 z przeglądu fazy 4 S-01 (przed pierwszym testerem):** po drugim „Biorę to” tego samego dnia twardy termin z wcześniejszego planu znika z widoku — nie ma go w „Dzisiaj” ani w „Później” (reguła 7). Rozstrzygnąć w S-02 albo w wycinku z resetem dnia. Szczegóły: `context/archive/2026-11-28-first-sorted-day/follow-ups/review-fixes.md`.
+- Termin: upload 5.12, certyfikacja 6.12; wymagania obowiązkowe certyfikacji spełnione. Przed pierwszym testerem: S-09 ✅; zostają decyzja o `token_hash` w logach i polityka prywatności (F2 w PR #48).
+- **F2 z przeglądu fazy 4 S-01:** domknięte w S-05 (PR #48) regułą widoku „Później”; po merge'u sprawdzić na produkcji (2.5).
 - `token_hash` w logach Cloudflare: platforma loguje adres żądania, a jednorazowy kod jest w `?` linku z maila (ważny ok. godzinę przed użyciem). Rozstrzygnąć przed pierwszym testerem: wyłączyć logi żądań (`observability.logs.invocation_logs`, do sprawdzenia w dokumentacji), przenieść kod do `#` albo świadomie zaakceptować. Dziennik: `deploy-plan.md`, 2026-11-28.
 - RODO: brak polityki prywatności — przed pierwszym testerem. Polityka dostawcy AI ustalona w planie S-01: `data_collection: "deny"`, `zdr: true`, `require_parameters: true`.
 - SMTP: Gmail z hasłem aplikacji; przy własnej domenie przejście na Resend (tylko ustawienia Supabase).

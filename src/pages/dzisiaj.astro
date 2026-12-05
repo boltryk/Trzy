@@ -3,12 +3,13 @@ import { CircleAlert } from "lucide-react";
 
 import Squiggle from "@/components/brand/Squiggle.astro";
 import Topbar from "@/components/Topbar.astro";
+import ContinueCard from "@/components/today/ContinueCard";
 import TodayList from "@/components/today/TodayList";
 import { buttonVariants } from "@/components/ui/button";
 import Layout from "@/layouts/Layout.astro";
 import { dayKey } from "@/lib/day";
 import { createClient } from "@/lib/supabase";
-import { loadDueFromLater, loadToday, TodayReadError, type TodayItem } from "@/lib/today-plan";
+import { loadDay, TodayReadError, type TodayItem } from "@/lib/today-plan";
 
 // Trasa chroniona w middleware, więc user jest ustawiony. Odczyt przez RLS, bez liczników (reguła 2).
 // Odczyt, brak planu i błąd wczytania (karta peach z „Odśwież”, bez czerwieni) zostają tu; listy z odhaczaniem renderuje wyspa TodayList (S-04).
@@ -16,16 +17,21 @@ import { loadDueFromLater, loadToday, TodayReadError, type TodayItem } from "@/l
 const user = Astro.locals.user;
 const db = createClient(Astro.request.headers, Astro.cookies);
 let items: TodayItem[] = [];
-// Twarde terminy na dziś (lub minione) z zapisanego „Później” — osobna sekcja pod planem (reguła 7)
+// Twarde terminy na dziś (lub minione) z „Później” (także ze starszego planu dnia i z wczoraj, F2) — osobna sekcja pod planem (reguła 7)
 let dueItems: TodayItem[] = [];
+// Kandydaci z ostatniego planu sprzed dnia: karta „Z wczoraj możesz kontynuować” przy pustym planie (S-05).
+let continuation: TodayItem[] = [];
 let unavailable = !db || !user;
 // Jeden klucz dnia (granica 4:00 Europe/Warsaw) dla odczytu i etykiety z datą.
 const day = dayKey(new Date());
 
 if (db && user) {
   try {
-    items = await loadToday(db, user.id, day);
-    dueItems = await loadDueFromLater(db, user.id, day, items);
+    // Tylko odczyt: „Później” i nowy dzień liczy widok przy odczycie, bez zapisu przy otwarciu (S-05).
+    const { plan, due, continuation: candidates } = await loadDay(db, user.id, day);
+    items = plan;
+    dueItems = due;
+    continuation = candidates;
   } catch (error) {
     unavailable = true;
     if (!(error instanceof TodayReadError)) throw error;
@@ -61,6 +67,10 @@ const dateLabel = `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} · ${pa
         <a href="/dzisiaj" class:list={buttonVariants({ variant: "outline" })}>
           Odśwież
         </a>
+      </div>
+    ) : items.length === 0 && continuation.length > 0 ? (
+      <div class="mt-6">
+        <ContinueCard client:load candidates={continuation} />
       </div>
     ) : items.length === 0 ? (
       <div class="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-sky-surface p-6">

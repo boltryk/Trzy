@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ITEM_MESSAGES, setItemStatus, type ItemStatus, type ItemStore } from "./items";
+import type { ItemStatus } from "./item-status";
+import { ITEM_MESSAGES, setItemStatus, TAKE_MESSAGES, takeForToday, type ItemStore } from "./items";
 import { StoreError } from "./plan-service";
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -10,7 +11,16 @@ const ID = uuid(1);
 class FakeStore implements ItemStore {
   statuses = new Map<string, string>();
   calls: [string, ItemStatus][] = [];
+  takeCalls: [string[], string][] = [];
   fail = false;
+  /** Kod błędu, którym „baza” odmawia przy takeForToday (null = sukces). */
+  takeError: string | null = null;
+
+  takeForToday(ids: string[], day: string) {
+    this.takeCalls.push([ids, day]);
+    if (this.takeError) return Promise.reject(new StoreError(this.takeError));
+    return Promise.resolve(ids.length);
+  }
 
   setStatus(id: string, status: ItemStatus) {
     this.calls.push([id, status]);
@@ -112,6 +122,61 @@ describe("setItemStatus", () => {
     // Strażnik: log istnieje i ma dokładnie jedno wywołanie z kodem.
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledWith("items.update.failed", { code: "PGRST301" });
+    expect(JSON.stringify(warn.mock.calls)).not.toContain(ID);
+  });
+});
+
+describe("takeForToday", () => {
+  const DAY = "2026-12-04";
+
+  it("200: przekazuje id i dzień do magazynu, zwraca przekierowanie na /dzisiaj", async () => {
+    const store = new FakeStore();
+    expect(await takeForToday({ itemIds: [ID, uuid(2)] }, store, DAY)).toEqual({
+      status: 200,
+      body: { redirect: "/dzisiaj" },
+    });
+    expect(store.takeCalls).toEqual([[[ID, uuid(2)], DAY]]);
+  });
+
+  it.each([
+    ["0 id", { itemIds: [] }],
+    ["4 id", { itemIds: [uuid(1), uuid(2), uuid(3), uuid(4)] }],
+    ["duplikat", { itemIds: [ID, ID] }],
+    ["nie-guid", { itemIds: ["1; drop table items"] }],
+    ["brak pola", {}],
+    ["null", null],
+  ])("400 przy złym ciele (%s), bez wołania bazy", async (_name, body) => {
+    const store = new FakeStore();
+    // Strażnik: 3 różne guidy przechodzą do magazynu.
+    expect((await takeForToday({ itemIds: [uuid(1), uuid(2), uuid(3)] }, store, DAY)).status).toBe(200);
+    expect(store.takeCalls).toHaveLength(1);
+
+    expect(await takeForToday(body, store, DAY)).toEqual({ status: 400, body: { error: TAKE_MESSAGES.badRequest } });
+    expect(store.takeCalls).toHaveLength(1);
+  });
+
+  it.each([
+    ["22023", 400, TAKE_MESSAGES.badRequest],
+    ["P0002", 404, TAKE_MESSAGES.notFound],
+    ["55000", 409, TAKE_MESSAGES.planExists],
+  ])("odmowa bazy %s → %i, bez logu", async (code, status, message) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const store = new FakeStore();
+    store.takeError = code;
+    expect(await takeForToday({ itemIds: [ID] }, store, DAY)).toEqual({ status, body: { error: message } });
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("inny błąd bazy → 500, w logu sam kod, bez id", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const store = new FakeStore();
+    store.takeError = "PGRST301";
+    expect(await takeForToday({ itemIds: [ID] }, store, DAY)).toEqual({
+      status: 500,
+      body: { error: TAKE_MESSAGES.failed },
+    });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith("items.take.failed", { code: "PGRST301" });
     expect(JSON.stringify(warn.mock.calls)).not.toContain(ID);
   });
 });
