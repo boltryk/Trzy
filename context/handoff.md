@@ -47,7 +47,7 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 **`today-ui-contract` (m2l5) — zrobione i zarchiwizowane (5.12; PR #43–#47, #50; archiwum: `context/archive/2026-12-03-today-ui-contract/`).** `/10x-impl-review`: 6 ostrzeżeń, 4 obserwacje → PR #50: formularz logowania (`aria-invalid`, `autocomplete`), „Przejdź do treści”, fokus w historii i zgodzie, widoczny wciśnięty motyw (obrys 15:1 / 13,4:1), stany nieaktywne bez `opacity`, `lint:ui` dla składni v4, motyw bez `localStorage`. Plan ma sekcję „Stan po wdrożeniu”. Testy autora po PR #50 ✅. Otwarte ręczne w `follow-ups/manual-checks.md`.
 
-**Stan FR (5.12):** 12/15 koniecznych FR na produkcji (doszło FR-012). Zostają S-02 (FR-007, FR-008), S-06 (FR-013). Kolejność: B3 (granica dnia per użytkownik), potem S-06 (ekran „Później”; pozycje bez twardego terminu wracające do „Później” nie mają dziś widoku). Lekcja nr 11 (dowód blokady czerwony z właściwego powodu). Backlog: pełnoprawna wersja na komputer (pomysł autora 5.12).
+**Stan FR (5.12):** 12/15 koniecznych FR na produkcji (doszło FR-012). Zostają S-02 (FR-007, FR-008), S-06 (FR-013). Kolejność (decyzja autora 5.12): **S-06** (ekran „Później”; pozycje bez twardego terminu wracające do „Później” nie mają dziś widoku — potwierdził test na telefonie), potem B3 (granica dnia per użytkownik). Uwagi testerki z 5.12 w backlogu (NOT NOW). Lekcja nr 11 (dowód blokady czerwony z właściwego powodu). Backlog: pełnoprawna wersja na komputer (pomysł autora 5.12).
 
 **Następny krok:** upload projektu (5.12), certyfikacja 6.12. Rano 6.12 po 4:00: test 3.8 S-05 na telefonie (`wrangler tail` przez hotspot — domowe Wi‑Fi nie rozwiązuje `tail.developers.workers.dev`).
 
