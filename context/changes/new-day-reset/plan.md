@@ -408,7 +408,7 @@ Istniejące kroki C („history shows exactly 1 dump”, usunięcie danych) bez 
 #### Manual
 
 - [ ] 1.5 Przegląd diffu migracji: security invoker, search_path, revoke, backfill planned_at
-- [ ] 1.6 Migracja new_day_reset na produkcyjnym Supabase przed merge'em, zapytanie kontrolne
+- [x] 1.6 Migracja new_day_reset na produkcyjnym Supabase przed merge'em, zapytanie kontrolne — autor 5.12 (zapytanie kontrolne: 0 wierszy bez planned_at, obie funkcje)
 
 ### Phase 2: Widok dnia przy odczycie
 
@@ -421,7 +421,7 @@ Istniejące kroki C („history shows exactly 1 dump”, usunięcie danych) bez 
 #### Manual
 
 - [ ] 2.4 Przegląd diffu: odczyt /dzisiaj bez zapisów i bez logów z treścią
-- [ ] 2.5 Produkcja: twardy termin ze starszego planu dnia w „Z terminem na dziś”
+- [x] 2.5 Produkcja: twardy termin ze starszego planu dnia w „Z terminem na dziś” — autor 5.12 (bank z pierwszego planu w terminach, łazienka w planie)
 
 ### Phase 3: Weź na dziś — funkcja SQL, endpoint, karta, smoke
 
@@ -436,5 +436,5 @@ Istniejące kroki C („history shows exactly 1 dump”, usunięcie danych) bez 
 #### Manual
 
 - [ ] 3.6 /dev/dzisiaj-stany: stany karty w obu motywach, klawiatura i fokus
-- [ ] 3.7 Migracja take_for_today na produkcyjnym Supabase przed merge'em, zapytanie kontrolne
+- [x] 3.7 Migracja take_for_today na produkcyjnym Supabase przed merge'em, zapytanie kontrolne — autor 5.12 (razem z 1.6)
 - [ ] 3.8 Telefon na produkcji rano po 4:00: karta, Weź na dziś, wrangler tail bez tytułów
