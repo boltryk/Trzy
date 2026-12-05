@@ -31,9 +31,12 @@ if (db && user) {
   <main class="mx-auto min-h-screen max-w-md px-5 pt-5 pb-safe-32">
     <Topbar />
     <p class="mt-8 text-xs font-semibold tracking-widest text-muted-foreground uppercase">Wpisz</p>
-    <h1 id="dump-heading" class="mt-2 text-3xl font-bold tracking-tight">
-      Co masz teraz w głowie?
-    </h1>
+    <!-- Cel „Przejdź do treści” (Topbar). Osobny kontener, bo id="dump-heading" na h1 wskazuje pole zrzutu (DumpFlow). -->
+    <div id="tresc" tabindex="-1" class="focus:outline-none">
+      <h1 id="dump-heading" class="mt-2 text-3xl font-bold tracking-tight">
+        Co masz teraz w głowie?
+      </h1>
+    </div>
     <Squiggle />
     <div class="mt-6">
       <DumpFlow client:load hasConsent={hasConsent} userId={user?.id} />

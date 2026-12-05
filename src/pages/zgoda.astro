@@ -43,7 +43,9 @@ if (db && user) {
   <main class="mx-auto max-w-md px-5 pt-5 pb-safe-32">
     <Topbar />
     <p class="mt-8 text-xs font-semibold tracking-widest text-muted-foreground uppercase">Prywatność</p>
-    <h1 class="mt-2 text-3xl font-bold tracking-tight">Co wysyłamy do AI</h1>
+    <h1 id="tresc" tabindex="-1" class="mt-2 focus:outline-none text-3xl font-bold tracking-tight">
+      Co wysyłamy do AI
+    </h1>
     <Squiggle />
     <div class="mt-6 flex flex-col gap-4">
       <section class="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm">

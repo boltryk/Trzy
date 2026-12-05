@@ -26,6 +26,18 @@ const themes = [
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 ---
 
+<!-- „Przejdź do treści” (WCAG 2.4.1, F2 z przeglądu): pierwszy przystanek Tab, widoczny dopiero po fokusie.
+     Cel #tresc to nagłówek h1 strony (tabindex="-1"). top-safe-4: nie chowa się pod wycięciem iPhone’a. -->
+<a
+  href="#tresc"
+  class:list={[
+    "sr-only focus:not-sr-only focus:absolute focus:top-safe-4 focus:left-4 focus:z-30 focus:flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-primary focus:px-5 focus:font-semibold focus:text-primary-foreground focus:shadow-lg",
+    focus,
+  ]}
+>
+  Przejdź do treści
+</a>
+
 <header class="flex items-center justify-between">
   <a href="/dzisiaj" class:list={`flex min-h-11 items-center rounded-full pr-2 ${focus}`}>
     <Wordmark />

@@ -1,5 +1,5 @@
 import { CircleAlert, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { CONSENT_VERSION } from "@/lib/consent-text";
@@ -37,6 +37,17 @@ export default function ConsentSettings({ acceptedDay }: { acceptedDay: string |
   const [day, setDay] = useState(acceptedDay);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const actionButton = useRef<HTMLButtonElement>(null);
+  const changed = useRef(false);
+
+  // Po zmianie zgody przycisk podmienia się na drugi; fokus przechodzi na nowy przycisk, zamiast zginąć
+  // razem ze starym (WCAG 2.4.3). Nie przy pierwszym renderze.
+  useEffect(() => {
+    if (changed.current) {
+      changed.current = false;
+      actionButton.current?.focus();
+    }
+  }, [day]);
 
   async function agree() {
     setBusy(true);
@@ -47,6 +58,7 @@ export default function ConsentSettings({ acceptedDay }: { acceptedDay: string |
       setMessage(errorOf(data));
       return;
     }
+    changed.current = true;
     setDay(formatDay(new Date()));
   }
 
@@ -59,6 +71,7 @@ export default function ConsentSettings({ acceptedDay }: { acceptedDay: string |
       setMessage(errorOf(data));
       return;
     }
+    changed.current = true;
     setDay(null);
   }
 
@@ -74,6 +87,7 @@ export default function ConsentSettings({ acceptedDay }: { acceptedDay: string |
         </div>
         {day ? (
           <Button
+            ref={actionButton}
             type="button"
             variant="outline"
             disabled={busy}
@@ -83,7 +97,7 @@ export default function ConsentSettings({ acceptedDay }: { acceptedDay: string |
             {busy ? "Wycofuję…" : "Wycofaj zgodę"}
           </Button>
         ) : (
-          <Button type="button" disabled={busy} onClick={() => void agree()} className="w-full">
+          <Button ref={actionButton} type="button" disabled={busy} onClick={() => void agree()} className="w-full">
             {busy ? "Zapisuję zgodę…" : "Zgadzam się"}
           </Button>
         )}

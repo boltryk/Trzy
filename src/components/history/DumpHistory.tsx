@@ -1,5 +1,5 @@
 import { CircleAlert, PencilLine, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { deleteQuestion, formatCreated } from "@/lib/dumps-format";
@@ -50,6 +50,27 @@ function DumpCard({ dump, onDeleted }: { dump: HistoryDump; onDeleted: (id: stri
   const [draft, setDraft] = useState(dump.content);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const textArea = useRef<HTMLTextAreaElement>(null);
+  const question = useRef<HTMLParagraphElement>(null);
+  const editButton = useRef<HTMLButtonElement>(null);
+  const deleteButton = useRef<HTMLButtonElement>(null);
+  const previousMode = useRef<Mode>("view");
+
+  // Fokus idzie za zmianą trybu karty (WCAG 2.4.3, wzorzec z DeleteAllData): na pole albo pytanie, gdy się
+  // pojawia, i z powrotem na przycisk, który tryb otworzył (po „Anuluj”, „Zapisz” i „Zostaw”).
+  useEffect(() => {
+    const from = previousMode.current;
+    previousMode.current = mode;
+    if (mode === "editing") {
+      textArea.current?.focus();
+    } else if (mode === "confirmDelete") {
+      question.current?.focus();
+    } else if (from === "editing") {
+      editButton.current?.focus();
+    } else if (from === "confirmDelete") {
+      deleteButton.current?.focus();
+    }
+  }, [mode]);
 
   const url = `/api/dumps/${encodeURIComponent(dump.id)}`;
 
@@ -96,6 +117,7 @@ function DumpCard({ dump, onDeleted }: { dump: HistoryDump; onDeleted: (id: stri
       {mode === "editing" ? (
         <div className="mt-3 flex flex-col gap-3">
           <textarea
+            ref={textArea}
             aria-label="Tekst zrzutu"
             value={draft}
             maxLength={MAX_CHARS}
@@ -138,6 +160,7 @@ function DumpCard({ dump, onDeleted }: { dump: HistoryDump; onDeleted: (id: stri
       {mode === "view" ? (
         <div className="mt-4 flex flex-wrap gap-2">
           <Button
+            ref={editButton}
             type="button"
             variant="outline"
             onClick={() => {
@@ -150,6 +173,7 @@ function DumpCard({ dump, onDeleted }: { dump: HistoryDump; onDeleted: (id: stri
             Popraw tekst
           </Button>
           <Button
+            ref={deleteButton}
             type="button"
             variant="ghost"
             onClick={() => {
@@ -165,7 +189,9 @@ function DumpCard({ dump, onDeleted }: { dump: HistoryDump; onDeleted: (id: stri
 
       {mode === "confirmDelete" ? (
         <div className="bg-rose-surface text-rose-ink mt-4 flex flex-col gap-2 rounded-2xl p-4">
-          <p className="font-medium">{deleteQuestion(dump.itemTitles.length)}</p>
+          <p ref={question} tabIndex={-1} className="font-medium focus:outline-none">
+            {deleteQuestion(dump.itemTitles.length)}
+          </p>
           <Button type="button" variant="destructive" disabled={busy} onClick={() => void remove()}>
             {busy ? "Usuwam…" : "Tak, usuń"}
           </Button>
@@ -196,6 +222,18 @@ function DumpCard({ dump, onDeleted }: { dump: HistoryDump; onDeleted: (id: stri
 // na stronie z kursorem albo po usunięciu kart przy istniejących starszych byłoby to nieprawdą.
 export default function DumpHistory({ dumps, onlyPage }: { dumps: HistoryDump[]; onlyPage: boolean }) {
   const [list, setList] = useState(dumps);
+  // Po usunięciu karty fokus nie ginie razem z nią: idzie na następną kartę, a gdy jej nie ma, na nagłówek strony.
+  // undefined = nic do zrobienia, null = następnej karty nie ma.
+  const focusAfterDelete = useRef<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    if (focusAfterDelete.current === undefined) return;
+    const nextId = focusAfterDelete.current;
+    focusAfterDelete.current = undefined;
+    const next =
+      nextId === null ? null : document.querySelector<HTMLElement>(`[data-dump-id="${CSS.escape(nextId)}"] button`);
+    (next ?? document.getElementById("tresc"))?.focus();
+  }, [list]);
 
   if (list.length === 0 && !onlyPage) {
     return (
@@ -226,6 +264,8 @@ export default function DumpHistory({ dumps, onlyPage }: { dumps: HistoryDump[];
           key={dump.id}
           dump={dump}
           onDeleted={(id) => {
+            const index = list.findIndex((d) => d.id === id);
+            focusAfterDelete.current = list[index + 1]?.id ?? null;
             setList((current) => current.filter((d) => d.id !== id));
           }}
         />
