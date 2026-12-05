@@ -71,3 +71,10 @@
 - **Problem**: Pomiar kontrastu na 222 elementach dał 0 FAIL, a mimo to ekran Dzisiaj łamał WCAG 2.2 AA (2.4.11): przy przechodzeniu klawiszem Tab trzecie pole wyboru dostawało fokus pod pływającym paskiem nawigacji. Testy statyczne (kontrast, skan klas, zrzut ekranu) nie widzą interakcji, więc problem wyszedł dopiero w przeglądzie w porcjach (PR #43).
 - **Rule**: Przy każdym nowym elemencie przyklejonym do krawędzi ekranu przejdź stronę klawiszem Tab w wąskim oknie (np. 390×640) i sprawdź, czy element z fokusem nie nachodzi na przyklejone warstwy (skrypt `focus.cjs` z `today-ui-contract`). Rezerwuj im miejsce: `scroll-padding` na `<html>` dla przewijania oraz dolny odstęp treści (`pb-*`) dla końca strony.
 - **Applies to**: plan, implement, impl-review
+
+## Celowy błąd w dowodzie blokady musi przejść wszystkie kroki przed sprawdzaną kontrolą
+
+- **Context**: Dowody blokady w CI: celowy commit z błędem, który ma zaczerwienić konkretną kontrolę (np. `npm run lint:ui`, krok pgTAP), a revert ma przywrócić zielony wynik. Także break-checki, w których test ma paść na zepsutym kodzie.
+- **Problem**: W PR #47 pierwszy commit z celowym literałem `text-blue-100` dał czerwone CI, ale padł na wcześniejszym kroku `npm run lint` (prettier: za długa linia), więc `lint:ui` w ogóle się nie uruchomił. Czerwony wynik wyglądał jak dowód, a niczego nie dowodził. Druga próba (`b508732`) przeszła `lint` i padła dopiero na `lint:ui`.
+- **Rule**: Przed wypchnięciem celowego błędu uruchom lokalnie wszystkie kroki joba poprzedzające sprawdzaną kontrolę i upewnij się, że przechodzą. Po wyniku CI sprawdź w logu, który krok padł i z jakim komunikatem; dowód liczy się tylko wtedy, gdy wcześniejsze kroki są zielone, a komunikat wskazuje celowy błąd. Rozszerza lekcję o pozytywnym strażniku: czerwony test musi być czerwony z właściwego powodu.
+- **Applies to**: implement, impl-review
