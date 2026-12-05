@@ -56,11 +56,15 @@ const toItem = (
  */
 export function planOrder(a: DayRow, b: DayRow): number {
   return (
-    b.planned_at.localeCompare(a.planned_at) ||
-    b.created_at.localeCompare(a.created_at) ||
+    toTime(b.planned_at) - toTime(a.planned_at) ||
+    toTime(b.created_at) - toTime(a.created_at) ||
     a.dump_id.localeCompare(b.dump_id)
   );
 }
+
+// Czas, nie tekst: PostgREST obcina zera ułamka sekundy („…:00+00:00” obok „…:00.5+00:00”),
+// a porównanie napisów stawiałoby je w innej kolejności niż Postgres (F3 z przeglądu implementacji).
+const toTime = (value: string) => Date.parse(value);
 
 const sameGroup = (a: DayRow, b: DayRow) => a.day_key === b.day_key && a.dump_id === b.dump_id;
 

@@ -40,6 +40,16 @@ describe("planOrder", () => {
     ];
     expect(ids([...rows].sort(planOrder))).toEqual(["d-0", "a-0", "b-0", "c-0"]);
   });
+
+  // F3 z przeglądu implementacji: PostgREST obcina zera ułamka sekundy, a localeCompare stawia „.” przed „+”.
+  // Kolejność ma być czasowa, jak `order by planned_at desc` w take_for_today.
+  it("porównuje znaczniki czasu jako czas, także z ułamkiem sekundy i bez niego", () => {
+    const rows = [
+      row("whole", 0, "2026-12-04T11:00:00+00:00", "today", "active", { planned_at: "2026-12-04T12:00:00+00:00" }),
+      row("frac", 0, "2026-12-04T11:00:00+00:00", "today", "active", { planned_at: "2026-12-04T12:00:00.5+00:00" }),
+    ];
+    expect(ids([...rows].sort(planOrder))).toEqual(["frac-0", "whole-0"]);
+  });
 });
 
 describe("latestPlan", () => {
