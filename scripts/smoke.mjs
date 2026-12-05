@@ -383,7 +383,7 @@ function moveCPlanToYesterday() {
       encoding: "utf8",
       stdio: ["pipe", "pipe", "pipe"],
     });
-    const ok = output.includes("UPDATE 1");
+    const ok = /^UPDATE 1$/m.test(output);
     return { status: ok ? 200 : 0, location: ok ? "" : `psql: ${output.trim()}` };
   } catch (error) {
     return { status: 0, location: `psql failed: ${String(error?.status ?? error?.code ?? "unknown")}` };

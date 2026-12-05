@@ -6,7 +6,7 @@ import { MAX_TODAY } from "./proposal";
 /** Jeden plan ma najwyżej 30 pozycji (MAX_ITEMS w proposal.ts), więc 30 wierszy mieści całą grupę planu. */
 const MAX_PLAN_ROWS = 30;
 
-/** Najwięcej terminów w sekcji; więcej naraz to sygnał do przeglądu „Później” (S-06), nie do listy. */
+/** Najwięcej minionych terminów w sekcji (terminy na dziś bez limitu); więcej to sygnał do przeglądu „Później” (S-06). */
 const MAX_DUE_ROWS = 20;
 
 // Widok dnia liczony przy odczycie (S-05, decyzje 2 i 3): bez crona i bez zapisu przy otwarciu /dzisiaj.
@@ -56,11 +56,15 @@ const toItem = (
  */
 export function planOrder(a: DayRow, b: DayRow): number {
   return (
-    b.planned_at.localeCompare(a.planned_at) ||
-    b.created_at.localeCompare(a.created_at) ||
+    toTime(b.planned_at) - toTime(a.planned_at) ||
+    toTime(b.created_at) - toTime(a.created_at) ||
     a.dump_id.localeCompare(b.dump_id)
   );
 }
+
+// Czas, nie tekst: PostgREST obcina zera ułamka sekundy („…:00+00:00” obok „…:00.5+00:00”),
+// a porównanie napisów stawiałoby je w innej kolejności niż Postgres (F3 z przeglądu implementacji).
+const toTime = (value: string) => Date.parse(value);
 
 const sameGroup = (a: DayRow, b: DayRow) => a.day_key === b.day_key && a.dump_id === b.dump_id;
 
@@ -157,7 +161,7 @@ const DAY_ROW_COLUMNS =
 
 /** Klient z sesją użytkownika (RLS). Tylko odczyt. Z błędu przenosimy tylko `code` (reguła 6). */
 export async function loadDay(db: SupabaseClient, userId: string, day: string): Promise<DayView> {
-  const [today, due, previous] = await Promise.all([
+  const [today, dueToday, overdue, previous] = await Promise.all([
     db
       .from("items")
       .select(DAY_ROW_COLUMNS)
@@ -165,6 +169,7 @@ export async function loadDay(db: SupabaseClient, userId: string, day: string): 
       .eq("day_key", day)
       .order("planned_at", { ascending: false })
       .limit(MAX_PLAN_ROWS),
+    // Terminy na dziś osobno i bez limitu (F1 z przeglądu implementacji): zaległe nie mogą ich wypchnąć (reguła 7).
     // Bez filtra bucket: termin ze starszego planu dnia albo z wczoraj też jest w „Później” (F2).
     db
       .from("items")
@@ -172,8 +177,17 @@ export async function loadDay(db: SupabaseClient, userId: string, day: string): 
       .eq("user_id", userId)
       .eq("status", "active")
       .eq("is_hard", true)
-      .lte("due_date", day)
+      .eq("due_date", day),
+    // Minione terminy: najstarsze pierwsze, z limitem; id rozstrzyga remis, żeby wynik był stały.
+    db
+      .from("items")
+      .select(DAY_ROW_COLUMNS)
+      .eq("user_id", userId)
+      .eq("status", "active")
+      .eq("is_hard", true)
+      .lt("due_date", day)
       .order("due_date")
+      .order("id")
       .limit(MAX_DUE_ROWS),
     // Sortowanie trzyma grupę planu w jednym ciągu, a grupa ma najwyżej 30 wierszy.
     db
@@ -187,8 +201,11 @@ export async function loadDay(db: SupabaseClient, userId: string, day: string): 
       .order("dump_id")
       .limit(MAX_PLAN_ROWS),
   ]);
-  for (const { error } of [today, due, previous]) {
+  for (const { error } of [today, dueToday, overdue, previous]) {
     if (error) throw new TodayReadError(error.code);
   }
-  return dayView([...(today.data ?? []), ...(due.data ?? []), ...(previous.data ?? [])] as DayRow[], day);
+  return dayView(
+    [...(today.data ?? []), ...(dueToday.data ?? []), ...(overdue.data ?? []), ...(previous.data ?? [])] as DayRow[],
+    day,
+  );
 }
