@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { continuationFrom, dayView, dueFromLater, isLater, latestPlan, planOrder, type DayRow } from "./today-plan";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import {
+  continuationFrom,
+  dayView,
+  dueFromLater,
+  isLater,
+  latestPlan,
+  loadDay,
+  planOrder,
+  type DayRow,
+} from "./today-plan";
 
 const DAY = "2026-11-29";
 const YESTERDAY = "2026-11-28";
@@ -323,5 +334,80 @@ describe("continuationFrom", () => {
     rows.push(row("wczoraj", 4, "2026-11-28T09:00:00Z", "today", "dismissed", { day_key: YESTERDAY }));
     const due = [{ ...rows[1], status: "active" as const }];
     expect(ids(continuationFrom(rows, DAY, due))).toEqual(["wczoraj-0", "wczoraj-2"]);
+  });
+});
+
+// Atrapa PostgREST w pamięci: wykonuje eq/lt/lte/order/limit na tablicy wierszy, żeby test sprawdzał
+// zapytania loadDay (w tym limity), a nie tylko czystą funkcję dayView.
+type Cell = string | number | boolean | null;
+type Row = Record<string, Cell>;
+type Filter = (r: Row) => boolean;
+const text = (v: Cell) => (v === null ? "" : String(v));
+function fakeDb(rows: DayRow[]): SupabaseClient {
+  const query = () => {
+    const filters: Filter[] = [];
+    const orders: { col: string; asc: boolean }[] = [];
+    let max = Infinity;
+    const builder = {
+      select: () => builder,
+      eq: (col: string, v: unknown) => (filters.push((r) => r[col] === v), builder),
+      lt: (col: string, v: string) => (filters.push((r) => r[col] !== null && text(r[col]) < v), builder),
+      lte: (col: string, v: string) => (filters.push((r) => r[col] !== null && text(r[col]) <= v), builder),
+      order: (col: string, opts?: { ascending?: boolean }) => (
+        orders.push({ col, asc: opts?.ascending !== false }),
+        builder
+      ),
+      limit: (n: number) => ((max = n), builder),
+      then: (resolve: (v: { data: unknown[]; error: null }) => unknown) => {
+        const data = rows
+          .map((r): Row => ({ ...r, user_id: "u1" }))
+          .filter((r) => filters.every((f) => f(r)))
+          .sort((a, b) => {
+            for (const { col, asc } of orders) {
+              const x = text(a[col]);
+              const y = text(b[col]);
+              if (x !== y) return (x < y ? -1 : 1) * (asc ? 1 : -1);
+            }
+            return 0;
+          })
+          .slice(0, max);
+        return Promise.resolve({ data, error: null }).then(resolve);
+      },
+    };
+    return builder;
+  };
+  return { from: () => query() } as unknown as SupabaseClient;
+}
+
+describe("loadDay", () => {
+  // F1 z przeglądu implementacji: ponad 20 zaległych twardych terminów nie może wypchnąć terminu na dziś (reguła 7).
+  it("termin na dziś jest w sekcji terminów nawet przy ponad 20 zaległych", async () => {
+    const overdue = Array.from({ length: 25 }, (_, n) =>
+      row(`old${String(n)}`, 0, "2026-11-01T08:00:00Z", "later", "active", {
+        is_hard: true,
+        due_date: "2026-11-15",
+        day_key: "2026-11-01",
+        planned_at: "2026-11-01T08:00:00Z",
+      }),
+    );
+    const today = row("bank", 0, "2026-11-20T08:00:00Z", "later", "active", {
+      title: "Pójść do banku",
+      is_hard: true,
+      due_date: DAY,
+      day_key: "2026-11-20",
+      planned_at: "2026-11-20T08:00:00Z",
+    });
+    // Wczorajszy plan wypełnia całe okno zapytania o poprzedni plan (30 wierszy), więc bank i zaległe
+    // są osiągalne tylko przez zapytanie terminów — jak u kogoś, kto codziennie robi zrzuty.
+    const yesterday = Array.from({ length: 30 }, (_, n) =>
+      row("y", n, "2026-11-28T08:00:00Z", "later", "active", {
+        day_key: "2026-11-28",
+        planned_at: "2026-11-28T08:00:00Z",
+      }),
+    );
+    const view = await loadDay(fakeDb([...overdue, today, ...yesterday]), "u1", DAY);
+    expect(ids(view.due)).toContain("bank-0");
+    // Strażnik (lekcja nr 7): zaległe też są widoczne, w granicy limitu.
+    expect(view.due.filter((item) => item.id.startsWith("old"))).toHaveLength(20);
   });
 });
