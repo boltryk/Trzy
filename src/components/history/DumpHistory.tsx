@@ -21,9 +21,6 @@ const FALLBACK_ERROR = "Coś poszło nie tak. Spróbuj jeszcze raz.";
 const MAX_CHARS = 5000;
 
 // Koncepcja A · Agenda: kolory tylko z tokenów (oba motywy). Rose wyłącznie w potwierdzeniu usuwania (reguła 2).
-// Wariant destructive dostaje tekst i fokus z tokenów (bez białego i bez przezroczystości).
-const destructive =
-  "text-destructive-foreground dark:bg-destructive focus-visible:ring-ring dark:focus-visible:ring-ring";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 async function sendJson(
@@ -169,13 +166,7 @@ function DumpCard({ dump, onDeleted }: { dump: HistoryDump; onDeleted: (id: stri
       {mode === "confirmDelete" ? (
         <div className="bg-rose-surface text-rose-ink mt-4 flex flex-col gap-2 rounded-2xl p-4">
           <p className="font-medium">{deleteQuestion(dump.itemTitles.length)}</p>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={busy}
-            onClick={() => void remove()}
-            className={destructive}
-          >
+          <Button type="button" variant="destructive" disabled={busy} onClick={() => void remove()}>
             {busy ? "Usuwam…" : "Tak, usuń"}
           </Button>
           <Button

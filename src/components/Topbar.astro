@@ -17,6 +17,8 @@ const tabs = [
 // Przełącznik motywu: nazwa każdego przycisku mówi, co robi (lekcja „nazywaj element jego akcją”);
 // wciśnięty jest motyw widoczny teraz (aria-pressed="true", wygląd z wariantu aria-pressed:). Dopóki nikt nie kliknie,
 // motyw idzie za ustawieniem urządzenia; pierwsze kliknięcie zapisuje wybór (src/lib/theme-toggle.ts).
+// Wciśnięty przycisk ma obrys w kolorze tekstu (≥3:1 do bg-muted w obu motywach), bo samo bg-card na bg-muted
+// jest prawie niewidoczne (WCAG 1.4.11).
 const themes = [
   { value: "light", label: "Motyw jasny", Icon: Sun },
   { value: "dark", label: "Motyw ciemny", Icon: Moon },
@@ -37,7 +39,7 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
           aria-label={label}
           aria-pressed="false"
           class:list={[
-            "flex size-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm",
+            "flex size-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-inset",
             focus,
           ]}
         >
@@ -63,15 +65,16 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 >
   {tabs.map(({ href, label, Icon }) => {
     const current = href === path;
+    // Bieżąca zakładka: oprócz wypełnienia pogrubiona etykieta (wskazówka niezależna od koloru).
     return (
       <a
         href={href}
         aria-current={current ? "page" : undefined}
         class:list={[
-          "flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-xs font-medium",
+          "flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-xs",
           current
-            ? "bg-primary text-primary-foreground shadow-sm"
-            : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            ? "bg-primary font-semibold text-primary-foreground shadow-sm"
+            : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
           focus,
         ]}
       >
