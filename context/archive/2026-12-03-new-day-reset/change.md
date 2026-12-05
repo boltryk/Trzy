@@ -1,10 +1,10 @@
 ---
 change_id: new-day-reset
 title: Nowy dzień o 4:00 bez zaległości (S-05, FR-012)
-status: impl_reviewed
+status: archived
 created: 2026-12-03
 updated: 2026-12-05
-archived_at: null
+archived_at: 2026-12-05T08:13:59Z
 ---
 
 ## Notes
