@@ -6,7 +6,7 @@
 - **Scope**: Full plan
 - **Reviewed phases**: 1, 2, 3
 - **Date**: 2026-12-05
-- **Verdict**: NEEDS ATTENTION
+- **Verdict**: NEEDS ATTENTION → po triage: F1, F3, F5, F6 FIXED; F2 ACCEPTED; F4 FOLLOW-UP
 - **Findings**: 0 critical · 3 warnings · 3 observations
 
 ## Verdicts
@@ -60,7 +60,7 @@ Kryteria automatyczne na `main` `f861fe9` (lokalnie 5.12): lint, `lint:ui` 0, `a
   - Tradeoff: wraca dublowanie, które `b9c0116` usuwał (ten sam termin w planie i w terminach).
   - Confidence: MEDIUM.
   - Blind spot: wpływ na smoke („każdy tytuł raz”).
-- **Decision**: PENDING
+- **Decision**: ACCEPTED via Fix A (decyzja autora 5.12: deduplikacja usuwa ten sam termin zaproponowany ponownie; dwie różne sprawy o identycznym tytule i dacie — follow-up do S-06)
 
 ### F3 — Lustro TS↔SQL: `localeCompare` na znacznikach czasu
 
