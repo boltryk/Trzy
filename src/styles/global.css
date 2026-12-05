@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
 
-/* TRZY Joyful: context/changes/today-ui-contract/tokens-joyful.md */
+/* TRZY Joyful: context/archive/2026-12-03-today-ui-contract/tokens-joyful.md */
 :root,
 .light {
   color-scheme: light;

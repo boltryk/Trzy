@@ -3,7 +3,7 @@ project: Trzy
 version: 1
 status: draft
 created: 2026-11-28
-updated: 2026-12-03
+updated: 2026-12-05
 prd_version: 1
 main_goal: speed
 top_blocker: time
@@ -46,7 +46,7 @@ Pracujący dorosły, który porzucił co najmniej dwa task managery, rano nie wi
 | S-02 | adjust-proposal           | przed zatwierdzeniem przenosić pozycje między listami; twardy termin trafia do „Później” tylko po potwierdzeniu                      | S-01          | US-01, FR-007, FR-008                                                                             | proposed |
 | S-03 | never-lose-dump           | nie stracić wpisanego tekstu: odzyskać szkic po utracie połączenia, a przy niedostępnym AI zapisać zrzut i ręcznie dodać do 3 rzeczy | S-01, F-01    | FR-004, FR-009                                                                                    | done     |
 | S-04 | today-done-and-undo       | odhaczyć zrobioną rzecz z łagodnym sygnałem i cofnąć ostatnią akcję                                                                  | S-01          | FR-010, FR-011                                                                                    | done     |
-| S-05 | new-day-reset             | zacząć nowy dzień z pustym „Dzisiaj”; niezrobione wracają do „Później”, rozpoczęte są łagodnie proponowane                           | S-04          | FR-012                                                                                            | proposed |
+| S-05 | new-day-reset             | zacząć nowy dzień z pustym „Dzisiaj”; niezrobione wracają do „Później”, rozpoczęte są łagodnie proponowane                           | S-04          | FR-012                                                                                            | done     |
 | S-06 | later-list-review         | przejrzeć zwinięte „Później” bez licznika; stare pozycje znikają po 14 dniach                                                        | S-01          | FR-013                                                                                            | proposed |
 | S-07 | dump-history              | przeglądać, edytować i usuwać zapisane zrzuty                                                                                        | S-01          | FR-005                                                                                            | done     |
 | S-08 | delete-all-data           | usunąć wszystkie swoje dane jednym przyciskiem z jednym potwierdzeniem                                                               | S-01          | FR-014                                                                                            | done     |
@@ -152,7 +152,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Granica dnia i strefa czasowa są łatwe do pomylenia; pozycja z twardym terminem nie może po cichu wypaść do „Później” (reguła 7).
-- **Status:** proposed
+- **Status:** done
 
 ### S-06: Przegląd „Później”
 
@@ -248,3 +248,4 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **S-03: użytkownik może odzyskać niewysłany szkic po utracie połączenia, a gdy uporządkowanie automatyczne jest niedostępne, zapisać zrzut do ponowienia i ręcznie dodać do 3 rzeczy na dziś.** — Archived 2026-12-01 → `context/archive/2026-12-01-never-lose-dump/`. Lesson: —.
 - **S-08: użytkownik może jednym przyciskiem, z jednym potwierdzeniem, usunąć wszystkie swoje dane.** — Archived 2026-12-02 → `context/archive/2026-12-01-delete-all-data/`. Lesson: Zastosuj migrację na produkcji przed merge'em zależnego kodu.
 - **S-04: użytkownik może odhaczyć zrobioną rzecz w „Dzisiaj”, zobaczyć łagodny sygnał ukończenia (bez liczników) i cofnąć ostatnią akcję.** — Archived 2026-12-03 → `context/archive/2026-12-02-today-done-and-undo/`. Lesson: —.
+- **S-05: użytkownik może zacząć nowy dzień (granica 4:00 czasu lokalnego) z pustym „Dzisiaj”; niezrobione rzeczy wracają do „Później” bez oznaczeń, a rozpoczęte wczoraj są łagodnie proponowane do kontynuacji.** — Archived 2026-12-05 → `context/archive/2026-12-03-new-day-reset/`. Lesson: Celowy błąd w dowodzie blokady musi przejść wszystkie kroki przed sprawdzaną kontrolą.
