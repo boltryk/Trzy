@@ -38,6 +38,7 @@ export default function SignInForm({ serverError }: Props) {
         id="email"
         type="email"
         label="E-mail"
+        autoComplete="email"
         value={email}
         onChange={(v) => {
           setEmail(v);

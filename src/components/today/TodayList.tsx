@@ -85,7 +85,8 @@ export function ItemCard({
           ) : null}
         </div>
         {/* Cel dotyku 44 px: etykieta wokół natywnego pola (appearance-none), nazwa pola z tytułu karty;
-            ptaszek to ikona nałożona przez peer-checked, więc klawiatura i semantyka zostają z <input>. */}
+            ptaszek to ikona nałożona przez peer-checked, więc klawiatura i semantyka zostają z <input>.
+            Nieaktywne i niezaznaczone: tło muted (disabled:not-checked:), zaznaczone w trakcie zapisu zostaje miętowe. */}
         <label className="relative -my-2 -mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center">
           <input
             type="checkbox"
@@ -95,7 +96,7 @@ export function ItemCard({
             onChange={(e) => {
               onToggle(e.target.checked ? "done" : "active");
             }}
-            className="peer border-input bg-card checked:border-mint-ink checked:bg-mint-ink focus-visible:outline-ring size-7 cursor-pointer appearance-none rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait"
+            className="peer border-input bg-card checked:border-mint-ink checked:bg-mint-ink disabled:not-checked:border-border disabled:not-checked:bg-muted focus-visible:outline-ring size-7 cursor-pointer appearance-none rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait"
           />
           <Check
             aria-hidden="true"

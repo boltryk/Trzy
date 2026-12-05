@@ -12,9 +12,6 @@ type Mode = "view" | "confirm";
 const FALLBACK_ERROR = "Coś poszło nie tak. Spróbuj jeszcze raz.";
 
 // Koncepcja A · Agenda: rose wyłącznie w potwierdzeniu tej operacji usuwającej (reguła 2).
-// Wariant destructive dostaje tekst i fokus z tokenów (bez białego i bez przezroczystości).
-const destructive =
-  "text-destructive-foreground dark:bg-destructive focus-visible:ring-ring dark:focus-visible:ring-ring";
 
 async function sendJson(
   method: "DELETE",
@@ -96,13 +93,7 @@ export default function DeleteAllData() {
           <p ref={question} tabIndex={-1} className="font-medium focus:outline-none">
             Usunąć wszystkie dane i konto? Tego nie da się cofnąć.
           </p>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={busy}
-            onClick={() => void remove()}
-            className={destructive}
-          >
+          <Button type="button" variant="destructive" disabled={busy} onClick={() => void remove()}>
             {busy ? "Usuwam…" : "Tak, usuń wszystko"}
           </Button>
           <Button

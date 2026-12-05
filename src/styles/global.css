@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
 @custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
 
@@ -175,6 +174,9 @@
 /* iPhone z wycięciem i paskiem gestów (viewport-fit=cover w Layout.astro): treść zaczyna się pod paskiem stanu,
    a elementy przyklejone do dołu stoją nad paskiem gestów. Bez wycięcia env() daje 0, więc wygląd się nie zmienia.
    Wartość po myślniku to zwykła skala odstępów Tailwinda (bottom-safe-4 = bottom-4 + wcięcie). */
+@utility top-safe-* {
+  top: calc(--spacing(--value(integer)) + env(safe-area-inset-top));
+}
 @utility bottom-safe-* {
   bottom: calc(--spacing(--value(integer)) + env(safe-area-inset-bottom));
 }

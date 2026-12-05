@@ -66,7 +66,7 @@ export function ContinueCardView({
                   checked={checked}
                   disabled={pending || (atLimit && !checked)}
                   onChange={() => onToggle?.(item.id)}
-                  className={`peer border-input bg-card checked:border-mint-ink checked:bg-mint-ink focus-visible:outline-ring size-7 cursor-pointer appearance-none rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 ${pending ? "disabled:cursor-wait" : "disabled:cursor-not-allowed"}`}
+                  className={`peer border-input bg-card checked:border-mint-ink checked:bg-mint-ink disabled:not-checked:border-border disabled:not-checked:bg-muted focus-visible:outline-ring size-7 cursor-pointer appearance-none rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 ${pending ? "disabled:cursor-wait" : "disabled:cursor-not-allowed"}`}
                 />
                 <Check
                   aria-hidden="true"

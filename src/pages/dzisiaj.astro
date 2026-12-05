@@ -56,7 +56,9 @@ const dateLabel = `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} · ${pa
   <main class="mx-auto min-h-screen max-w-md px-5 pt-5 pb-safe-32">
     <Topbar />
     <p class="mt-8 text-xs font-semibold tracking-widest text-muted-foreground uppercase">{dateLabel}</p>
-    <h1 class="mt-2 text-3xl font-bold tracking-tight">Twoje trzy na dziś</h1>
+    <h1 id="tresc" tabindex="-1" class="mt-2 focus:outline-none text-3xl font-bold tracking-tight">
+      Twoje trzy na dziś
+    </h1>
     <Squiggle />
     {unavailable ? (
       <div class="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-peach-surface p-6">
