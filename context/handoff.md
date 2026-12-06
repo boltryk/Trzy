@@ -1,10 +1,10 @@
-# Handoff: stan projektu Trzy (2026-12-05, ok. 09:20)
+# Handoff: stan projektu Trzy (2026-12-06, po zgłoszeniu certyfikacyjnym)
 
 Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/intelligent-albattani-pg0s6r` (archiwizacja S-05 i kontraktu UI). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
 ## Termin
 
-Certyfikacja 6.12.2026 (decyzja D13), upload projektu w sobotę 5.12 (stan na 3.12, ok. 22:30: zostały 2 dni robocze). Wymagania obowiązkowe: kontrola dostępu, CRUD sensowny dla domeny, logika biznesowa, dokumenty kontekstowe, co najmniej jeden test z perspektywy użytkownika; mile widziany publiczny URL.
+**Zgłoszenie 10xBuilder wysłane 6.12.2026 (drugi termin, bez wyróżnienia).** Feedback w ciągu ok. 2 tygodni; cisza = zaliczone, poprawki przychodzą komentarzem na platformie (sprawdzać wiadomości, także zaproszenia na Demo Day). W formularzu: zrzuty testów (Vitest 289/289 na `main` `6a3fc20`; CI: pgTAP 30/30, smoke 82/0) i komentarz autora (≤ 1000 znaków). Przed wysłaniem: README jako przewodnik oceniającego (PR #52, #54), skan sekretów w historii gita (czysto, wzorcami), schemat produkcyjnej bazy zgodny z `main` (zapytanie autora 20/20), testy na telefonie autora i Karoliny (uwagi w backlogu, PR #53). Obowiązywał feature freeze i design freeze. Wymagania obowiązkowe:
 
 | Wymaganie                      | Stan                                                                                                                                                                    |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -49,7 +49,7 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 **Stan FR (5.12):** 12/15 koniecznych FR na produkcji (doszło FR-012). Zostają S-02 (FR-007, FR-008), S-06 (FR-013). Kolejność (decyzja autora 5.12): **S-06** (ekran „Później”; pozycje bez twardego terminu wracające do „Później” nie mają dziś widoku — potwierdził test na telefonie), potem B3 (granica dnia per użytkownik). Uwagi testerki z 5.12 w backlogu (NOT NOW). Lekcja nr 11 (dowód blokady czerwony z właściwego powodu). Backlog: pełnoprawna wersja na komputer (pomysł autora 5.12).
 
-**Następny krok:** upload projektu (5.12), certyfikacja 6.12. Rano 6.12 po 4:00: test 3.8 S-05 na telefonie (`wrangler tail` przez hotspot — domowe Wi‑Fi nie rozwiązuje `tail.developers.workers.dev`).
+**Następny krok (po certyfikacji):** (1) test 3.8 S-05 na telefonie rano po 4:00 (karta „Z wczoraj możesz kontynuować”, `wrangler tail` przez hotspot); (2) **S-06** ekran „Później” (decyzja autora 5.12: przed B3; test na telefonie pokazał, że pozycja w „Później” bez terminu jest widoczna tylko w historii); (3) szybkie poprawki tekstów z uwag Karoliny (limit 3 jako sposób działania, tekst logowania); (4) B3 granica dnia per użytkownik. Przy feedbacku z poprawkami: nowa sesja od tego handoffu.
 
 **Koszt sesji (1.12):** jedna długa sesja (28.11–30.11) zużywała dużo limitu na każdą turę, bo każda odpowiedź czyta cały kontekst (historia, skille kursu, logi CI, powiadomienia PR). Zasada: jedna sesja na wycinek lub dzień, start od tego handoffu; obserwowanie PR tylko gdy potrzebne.
 
@@ -69,7 +69,7 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 ## Otwarte PR i gałęzie
 
-- Gałąź `claude/intelligent-albattani-pg0s6r`: PR z archiwizacją (5.12). Zmergowane 5.12: #48 (S-05), #49 i #50 (poprawki przeglądów). Zmergowane 4.12: #43–#47. Zmergowane 3.12: #42.
+- Gałąź `claude/intelligent-albattani-pg0s6r`: brak otwartych PR (6.12). Zmergowane 5.12: #48 (S-05), #49 i #50 (poprawki przeglądów), #51 (archiwum), #52 i #54 (README), #53 (uwagi z testów, S-06 przed B3). Zmergowane 4.12: #43–#47. Zmergowane 3.12: #42.
 - Gałąź `claude/upbeat-knuth-aozkzg`: archiwum ciasteczka sesji i ten handoff (PR do `main`). Zmergowane 1.12: #34 (testy S-03, handoff), #35 (jedna główna akcja na ekranie zrzutu), #36 (archiwum S-03), #37 (ciasteczko sesji). Zmergowane 30.11: #32 (łatka linku zgody), #33 (S-03). Zmergowane 29.11: #26–#31.
 - Ostatnie zmergowane: #23–#24 F-01, #25 S-01 (bez przeglądu w porcjach → lekcja nr 6), #26–#28 (z przeglądem).
 - Lekcja z #21: PR, który ma czekać, ma to w pierwszej linii opisu.
