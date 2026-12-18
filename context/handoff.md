@@ -1,10 +1,12 @@
-# Handoff: stan projektu Trzy (2026-12-06, po zgłoszeniu certyfikacyjnym)
+# Handoff: stan projektu Trzy (2026-12-18, projekt zaliczony)
 
 Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/intelligent-albattani-pg0s6r` (archiwizacja S-05 i kontraktu UI). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
 ## Termin
 
-**Zgłoszenie 10xBuilder wysłane 6.12.2026 (drugi termin, bez wyróżnienia).** Feedback w ciągu ok. 2 tygodni; cisza = zaliczone, poprawki przychodzą komentarzem na platformie (sprawdzać wiadomości, także zaproszenia na Demo Day). W formularzu: zrzuty testów (Vitest 289/289 na `main` `6a3fc20`; CI: pgTAP 30/30, smoke 82/0) i komentarz autora (≤ 1000 znaków). Przed wysłaniem: README jako przewodnik oceniającego (PR #52, #54), skan sekretów w historii gita (czysto, wzorcami), schemat produkcyjnej bazy zgodny z `main` (zapytanie autora 20/20), testy na telefonie autora i Karoliny (uwagi w backlogu, PR #53). Obowiązywał feature freeze i design freeze. Wymagania obowiązkowe:
+**✅ Projekt zaliczony (feedback 18.12.2026, mentor Dawid, 10xDevs 4.0).** Certyfikat 10xBuilder przyjdzie mailem po zakończeniu okresu certyfikacji. Z feedbacku: docenione rozdzielenie ról (model nie ma pełnej kontroli), działanie bez LLM i trzymanie zakresu („Największym wyzwaniem był zakres, nie kod”). Kolejne edycje 10xDevs: wiosna 2027 (lista oczekujących).
+
+**Zgłoszenie 10xBuilder wysłane 6.12.2026 (drugi termin, bez wyróżnienia).** W formularzu: zrzuty testów (Vitest 289/289 na `main` `6a3fc20`; CI: pgTAP 30/30, smoke 82/0) i komentarz autora (≤ 1000 znaków). Przed wysłaniem: README jako przewodnik oceniającego (PR #52, #54), skan sekretów w historii gita (czysto, wzorcami), schemat produkcyjnej bazy zgodny z `main` (zapytanie autora 20/20), testy na telefonie autora i Karoliny (uwagi w backlogu, PR #53). Obowiązywał feature freeze i design freeze. Wymagania obowiązkowe:
 
 | Wymaganie                      | Stan                                                                                                                                                                    |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
