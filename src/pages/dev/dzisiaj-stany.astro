@@ -12,7 +12,7 @@ import { SAVE_ERROR } from "@/lib/today-undo";
 // Działa, bo strona renderuje się na żądanie (output: "server"); smoke sprawdza 404 na buildzie produkcyjnym.
 if (import.meta.env.PROD) return new Response(null, { status: 404 });
 
-// Macierz 7 stanów „Dzisiaj” (/10x-ui) w obu motywach naraz, na atrapie danych: bez Supabase, sesji i bazy.
+// Macierz stanów „Dzisiaj” (/10x-ui) w obu motywach naraz, na atrapie danych: bez Supabase, sesji i bazy.
 // Trasa /dev/... nie jest w PROTECTED_ROUTES (src/middleware.ts), więc otwiera się bez logowania.
 // Kliknięcie pola w liście woła prawdziwe PATCH /api/items/[id]; bez sesji i bez tych id serwer odpowie 401/404,
 // więc pasek z błędem zapisu po kliknięciu to zamierzony stan „error”, a nie usterka tej strony.
@@ -45,6 +45,13 @@ const columns = [
   dueItems: [item(theme, 4, { id: `${theme}-due`, is_hard: true, due_date: "2026-12-03" })],
   pendingItem: item(theme, 1, { id: `${theme}-pending`, status: "done" }),
   // Kandydaci do kontynuacji (punkt 8): osobne id, żeby nie powtarzać id z listy w punkcie 1.
+  // „Później” (punkt 9): bez daty, ze zwykłą datą, z twardym terminem i zrobiona przed chwilą.
+  laterItems: [
+    item(theme, 2, { id: `${theme}-later-1` }),
+    item(theme, 4, { id: `${theme}-later-2`, due_date: "2026-12-20" }),
+    item(theme, 1, { id: `${theme}-later-3`, is_hard: true, due_date: "2026-12-12" }),
+    item(theme, 3, { id: `${theme}-later-4`, status: "done" }),
+  ],
   candidates: [1, 2, 3].map((n) => item(theme, n, { id: `${theme}-cont-${String(n)}` })),
 }));
 
@@ -184,6 +191,13 @@ const heading = "text-sm font-semibold tracking-widest text-muted-foreground upp
               ]}
             />
           </div>
+
+          <h3 class:list={[heading, "mt-8"]}>9. Później</h3>
+          <p class="mt-2 text-sm">
+            Zwinięte, bez liczby spraw. Tab dochodzi do nagłówka, Enter lub Spacja rozwija listę; pod spodem te same
+            karty co w planie, z odhaczaniem i „Cofnij”.
+          </p>
+          <TodayList client:load items={[]} dueItems={[]} laterItems={column.laterItems} />
         </section>
       ))}
     </div>

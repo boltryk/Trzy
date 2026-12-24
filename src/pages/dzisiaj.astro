@@ -21,6 +21,8 @@ let items: TodayItem[] = [];
 let dueItems: TodayItem[] = [];
 // Kandydaci z ostatniego planu sprzed dnia: karta „Z wczoraj możesz kontynuować” przy pustym planie (S-05).
 let continuation: TodayItem[] = [];
+// Zwinięte „Później” na dole (S-06): wszystko aktywne, czego nie ma wyżej, bez liczby spraw.
+let laterItems: TodayItem[] = [];
 let unavailable = !db || !user;
 // Jeden klucz dnia (granica 4:00 Europe/Warsaw) dla odczytu i etykiety z datą.
 const day = dayKey(new Date());
@@ -28,10 +30,11 @@ const day = dayKey(new Date());
 if (db && user) {
   try {
     // Tylko odczyt: „Później” i nowy dzień liczy widok przy odczycie, bez zapisu przy otwarciu (S-05).
-    const { plan, due, continuation: candidates } = await loadDay(db, user.id, day);
+    const { plan, due, continuation: candidates, later } = await loadDay(db, user.id, day);
     items = plan;
     dueItems = due;
     continuation = candidates;
+    laterItems = later;
   } catch (error) {
     unavailable = true;
     if (!(error instanceof TodayReadError)) throw error;
@@ -82,9 +85,9 @@ const dateLabel = `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} · ${pa
         </a>
       </div>
     ) : null}
-    {!unavailable && (items.length > 0 || dueItems.length > 0) ? (
+    {!unavailable && (items.length > 0 || dueItems.length > 0 || laterItems.length > 0) ? (
       <div class="mt-6">
-        <TodayList client:load items={items} dueItems={dueItems} />
+        <TodayList client:load items={items} dueItems={dueItems} laterItems={laterItems} />
       </div>
     ) : null}
   </main>
