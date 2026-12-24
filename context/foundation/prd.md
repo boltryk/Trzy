@@ -115,6 +115,10 @@ Sięga po produkt rano przed startem dnia oraz w ciągu dnia, gdy wpadają nowe 
   > Socrates: Counter-argument considered and rejected; it stands as written.
 - FR-018: Użytkownik może zobaczyć sekcję „Do odpisania” ze szkicem odpowiedzi. Priority: nice-to-have
   > Socrates: Counter-argument considered and rejected; it stands as written.
+- FR-019: Użytkownik może wybrać ton pierwszego kroku: partnerski (domyślny), rzeczowy albo ciepły. Priority: nice-to-have
+  > Dodane 2026-12-24 (decyzja autora, D17). Pomysł z 29.11, `context/research/backlog.md`.
+- FR-020: Użytkownik może wygodnie używać Trzy na komputerze: układ wykorzystuje szerokość ekranu, a akcje są dostępne z klawiatury. Telefon pozostaje głównym urządzeniem. Priority: nice-to-have
+  > Dodane 2026-12-24 (decyzja autora, D17). Pomysł z 5.12, `context/research/backlog.md`.
 
 ## Non-Functional Requirements
 
