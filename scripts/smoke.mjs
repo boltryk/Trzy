@@ -660,9 +660,11 @@ const steps = [
 let failed = 0;
 for (const [name, run, expected] of steps) {
   const actual = await run();
-  const ok =
-    actual.status === expected.status &&
-    (expected.location === undefined || actual.location.startsWith(expected.location));
+  // Krok bez oczekiwanego adresu musi oddać puste `location`: tam trafia diagnostyka porażki. Bez tego warunku
+  // krok, który sprawdza treść strony, przechodziłby zawsze, bo sama strona odpowiada 200 (przegląd S-06).
+  const locationOk =
+    expected.location === undefined ? actual.location === "" : actual.location.startsWith(expected.location);
+  const ok = actual.status === expected.status && locationOk;
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}  -> ${actual.status} ${actual.location}`);
   if (!ok) {
     failed++;
