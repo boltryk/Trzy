@@ -1,11 +1,12 @@
 # Handoff: stan projektu Trzy (2026-12-24, projekt zaliczony)
 
-Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `chore/porzadki-po-kursie`. Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
+Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `docs/plan-m1-m5`. Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
 ## Ustalenia z 24.12.2026
 
-- **Sposób pracy:** maszyna autora, T3 Code. Jeden stały wątek do planowania i osobny wątek na każdą zmianę, jeden naraz.
-- **Kolejność (decyzja autora, zastępuje tę z 5.12):** porządki → S-06 → teksty po uwagach Karoliny → S-02 → B3 (godzina początku dnia).
+- **Plan całości:** M-1 do M-5 w `context/foundation/roadmap.md`, sekcja „Next milestones” (decyzja D17). Po M-3 dwa tygodnie używania, dopiero potem M-4 i M-5.
+- **Sposób pracy:** maszyna autora, T3 Code. Całość prowadzi wątek porządkowy (decyzja autora). Małe fale: najwyżej dwie gałęzie z kodem aplikacji i jedna lekka (D18).
+- **Kolejność (decyzja autora, zastępuje tę z 5.12):** porządki → S-06 → teksty po uwagach Karoliny → S-02 → B3 (godzina początku dnia), dalej według fal w roadmapie.
 - **Przed kolejnymi testerami:** polityka prywatności i decyzja o `token_hash` w logach.
 - **S-06:** karta zaakceptowana, bez „Weź na dziś” z „Później”. Leży na lokalnej gałęzi `feat/later-list-review`, plik `context/changes/later-list-review/change.md`.
 - **Otwarte ręcznie:** test 3.8 S-05 na telefonie rano po 4:00 (karta „Z wczoraj możesz kontynuować”, `wrangler tail` przez hotspot).

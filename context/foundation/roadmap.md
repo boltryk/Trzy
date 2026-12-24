@@ -3,7 +3,7 @@ project: Trzy
 version: 1
 status: draft
 created: 2026-11-28
-updated: 2026-12-05
+updated: 2026-12-24
 prd_version: 1
 main_goal: speed
 top_blocker: time
@@ -25,7 +25,7 @@ milestone_status: open
 - **Intent:** Autor może każdego ranka zamienić chaos w głowie w plan dnia z najwyżej trzema rzeczami, odhaczać je w ciągu dnia i wrócić następnego dnia bez poczucia winy; wszystkie konieczne wymagania PRD działają na produkcji.
 - **Source materials:** `context/foundation/prd.md` (v1)
 - **Done when:** every F-NN and S-NN below is `done`.
-- **Scope anchors:** FR-001–FR-015 (wszystkie konieczne), US-01, NFR prywatności, limitu zrzutu i obsługi jedną ręką. FR-016–FR-018 (zakres dodatkowy) są w `## Parked`.
+- **Scope anchors:** FR-001–FR-015 (wszystkie konieczne), US-01, NFR prywatności, limitu zrzutu i obsługi jedną ręką. FR-016–FR-018 (zakres dodatkowy) są w M-3, zob. `## Next milestones`.
 
 ## Vision recap
 
@@ -226,15 +226,78 @@ Foundations below assume these are present and do NOT re-scaffold them.
 3. **Którzy dostawcy modeli są dozwoleni (bez przechowywania i trenowania na danych)?** — Owner: autor. Block: S-01 (włączenie prawdziwego modelu na produkcji), S-09 (treść zgody).
 4. **Czy jednorazowy kod logowania w logach adresów platformy jest akceptowalny?** — Owner: autor. Block: roadmap-wide (decyzja przed pierwszym testerem; opcje w `context/handoff.md`).
 
+## Next milestones (plan z 24.12.2026)
+
+Zaakceptowany przez autora 24.12.2026 (decyzje D17, D18). Każdy wiersz to osobna zmiana i osobny PR z własnym planem do akceptacji. Schemat: „Mapa projektu Trzy”.
+
+### M-1: dokończenie
+
+| ID   | Change ID          | Outcome (user can …)                                                            | Prerequisites | Refs            | Uwaga                                                                        |
+| ---- | ------------------ | ------------------------------------------------------------------------------- | ------------- | --------------- | ---------------------------------------------------------------------------- |
+| S-06 | later-list-review  | przejrzeć zwinięte „Później”                                                    | S-01          | FR-013          | karta zaakceptowana 24.12                                                    |
+| F-02 | e2e-playwright     | (foundation) kliknięcia w przeglądarce są sprawdzane w CI                       | —             | —               | przed S-02                                                                   |
+| S-10 | tester-copy-fixes  | rozumieć, że limit 3 jest celowy, i jak działa logowanie; potwierdzić „Wyloguj” | S-06          | backlog (5.12)  | teksty odsyłają do „Później”                                                 |
+| S-02 | adjust-proposal    | przenosić pozycje przed zatwierdzeniem                                          | S-10, F-02    | FR-007, FR-008  | zmiana API i walidatora: dziś serwer sam przywraca pilny termin do „Dzisiaj” |
+| G-1  | redact-login-token | (bramka testerów) kod logowania nie trafia do logów                             | —             | NFR prywatności | `token_hash` w adresie                                                       |
+| G-2  | privacy-policy     | (bramka testerów) przeczytać politykę prywatności                               | S-10          | NFR prywatności | razem z limitem maili logowania i testem 3.8                                 |
+
+### M-2: Dzień po mojemu
+
+| ID   | Change ID             | Outcome (user can …)                                                   | Prerequisites | Refs                | Uwaga                                                                            |
+| ---- | --------------------- | ---------------------------------------------------------------------- | ------------- | ------------------- | -------------------------------------------------------------------------------- |
+| S-11 | day-start-setting     | ustawić godzinę początku dnia                                          | S-02          | FR-012, B3          | migracja; ocenić zgodę, bo godzina wpływa na prompt                              |
+| S-12 | take-from-later       | wziąć na dziś sprawę z „Później” i odłożyć sprawę z „Dzisiaj”          | S-11          | US-004              | migracja: plan dnia to dziś grupa `(day_key, dump_id)`, musi łączyć różne zrzuty |
+| S-13 | history-item-status   | zobaczyć w historii, co jest w planie, w „Później” i zrobione          | S-06          | backlog (5.12)      | bez liczników (reguła 2)                                                         |
+| S-14 | manual-split-by-comma | wybrać rzeczy bez AI także z tekstu z przecinkami                      | S-02          | FR-009              | warianty A i B z backlogu                                                        |
+| S-15 | small-ui-fixes        | drobne: motyw „Jak w telefonie”, powrót pod adres po logowaniu, D3, D4 | —             | backlog, follow-ups | 2–3 małe PR; także podwójny przycisk bez AI, F4 z S-05, wspólny `focus-ring`     |
+| S-18 | proposal-tone         | wybrać ton pierwszego kroku                                            | S-11          | FR-019              | migracja, `CONSENT_VERSION`                                                      |
+| S-19 | evening-plan          | wieczorem ułożyć plan na jutro                                         | S-11, S-12    | B2                  | wpis w `decisions.md`                                                            |
+
+### M-3: Zawsze pod ręką
+
+| ID   | Change ID         | Outcome (user can …)                              | Prerequisites | Refs   | Uwaga                                                       |
+| ---- | ----------------- | ------------------------------------------------- | ------------- | ------ | ----------------------------------------------------------- |
+| F-03 | page-shell        | (foundation) wspólny szkielet stron               | S-11          | FR-020 | `max-w-md` jest w 7 stronach i w `Topbar.astro`; idzie samo |
+| S-16 | desktop-layout    | wygodnie używać Trzy na komputerze                | F-03          | FR-020 | kolumny i nawigacja boczna                                  |
+| S-17 | desktop-shortcuts | używać skrótów klawiaturowych i przeciągania      | S-02, S-16    | FR-020 |                                                             |
+| S-20 | installable-app   | zainstalować aplikację na telefonie               | F-03          | FR-017 | sprawdzić logowanie z maila na iPhonie                      |
+| S-21 | one-thing-mode    | wybrać „Nie ogarniam” i dostać jedną rzecz        | S-12          | FR-016 | bez AI i bez migracji                                       |
+| S-22 | gentle-day-close  | łagodnie zamknąć dzień                            | S-12          | US-004 | bez liczb i serii (reguła 2)                                |
+| S-23 | reply-section     | zobaczyć „Do odpisania” i dostać szkic odpowiedzi | S-02          | FR-018 | migracja (`items.type`), `CONSENT_VERSION`                  |
+
+### Przerwa: 2 tygodnie używania
+
+Po M-3 autor używa Trzy przez 2 tygodnie (główne kryterium sukcesu PRD). Wynik decyduje o kolejności w M-4 i M-5 oraz o progu 14 dni w „Później”.
+
+### M-4: Pomoc w działaniu
+
+US-101 timer pierwszego kroku; US-110 „utknęło” (dane `pick_count` dopiero od S-12); US-120 godzina wyjścia (zmiana sekcji „Poza zakresem” w `AGENTS.md`); US-102 zapytaj swój zrzut (zmiana reguły 6 i zgody, tańszy wariant: wyszukiwanie w historii); US-109 cichy tydzień (lista, nie liczba); US-206 lista zakupów oraz typy `idea` i `reminder`; US-204 głos (najpierw sprawdzić dyktowanie z klawiatury).
+
+### M-5: Integracje
+
+US-103 poranny mail; US-106, US-107, US-108, US-122 Google Calendar; US-104, US-121 pogoda i dojazd; US-130, US-131 ekran; US-201–US-203 sport; US-123, US-205, US-207 offline, push i przypomnienia; komunikatory. **Dziś poza celami PRD (§Non-Goals):** każda pozycja wymaga najpierw osobnej decyzji (konto, koszt, dane) i zmiany PRD.
+
+### Fale
+
+Najwyżej dwie gałęzie z kodem aplikacji i jedna lekka naraz. Merge pojedynczo, robi go autor. Najwyżej jedna migracja w fali, stosowana na produkcji przed merge'em.
+
+| Fala | Zmiany                 | Kolejność merge'u                    |
+| ---- | ---------------------- | ------------------------------------ |
+| 1    | S-06, F-02, G-1        | S-06 pierwsze                        |
+| 2    | S-10, potem S-02; G-2  | S-10 → S-02 (ten sam `DumpFlow.tsx`) |
+| 3    | S-11, S-14             | dowolna                              |
+| 4    | F-03, potem S-16       | F-03 → S-16                          |
+| 5    | S-12, S-20             | dowolna                              |
+| 6    | S-13, S-21, S-22       | S-21 → S-22                          |
+| 7    | S-23, S-15             | dowolna                              |
+| 8    | S-18, potem S-19; S-17 | S-18 → S-19                          |
+
 ## Parked
 
-- **FR-016 „Nie ogarniam” (jedna rzecz z jednym krokiem)** — Why parked: PRD oznacza jako zakres dodatkowy (nice-to-have); cel „szybkość do terminu”.
-- **FR-017 instalacja aplikacji na telefonie** — Why parked: zakres dodatkowy w PRD.
-- **FR-018 sekcja „Do odpisania” ze szkicem odpowiedzi** — Why parked: zakres dodatkowy w PRD.
-- **Powiadomienia push i natrętne przypomnienia** — Why parked: PRD §Non-Goals.
+- **Natrętne przypomnienia** — Why parked: PRD §Non-Goals. Push: kandydat w M-5, po osobnej decyzji.
 - **Streaki, punkty i grywalizacja** — Why parked: PRD §Non-Goals, sprzeczne z zasadą braku winy.
-- **Integracje z kalendarzem, komunikatorami i pocztą** — Why parked: PRD §Non-Goals.
-- **Tryb offline-first (poza szkicem wpisu)** — Why parked: PRD §Non-Goals.
+- **Integracje z kalendarzem, komunikatorami i pocztą** — Why parked: PRD §Non-Goals. Kandydaci w M-5, po osobnej decyzji.
+- **Tryb offline-first (poza szkicem wpisu)** — Why parked: PRD §Non-Goals. Kandydat w M-5, po osobnej decyzji.
 - **Współdzielone listy i praca zespołowa** — Why parked: PRD §Non-Goals.
 
 ## Milestone History
