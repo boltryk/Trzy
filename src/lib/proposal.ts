@@ -1,6 +1,6 @@
 import { z } from "astro/zod";
 
-import { isDueByToday } from "./day";
+import { isUrgent, unconfirmedDeadline } from "./adjust-proposal";
 
 // Walidator propozycji (reguły 1, 4, 7 z AGENTS.md). Odpowiedź modelu i propozycja odesłana
 // z przeglądarki przy „Biorę to” to dane niezaufane: najpierw schemat, potem pokrycie w zrzucie,
@@ -37,6 +37,11 @@ const itemSchema = modelItemSchema.extend({
   source_text: z.string().trim().min(1).max(5000),
   due_date: z.string().refine(isRealDate, "due_date musi być datą YYYY-MM-DD").nullable(),
 });
+/**
+ * Pozycja odesłana przy „Biorę to”: może nieść potwierdzenie odłożenia terminu (FR-008). Tylko tutaj, a nie
+ * w itemSchema: odpowiedź modelu z takim polem je traci, bo model nie potwierdza za człowieka (reguły 3 i 4).
+ */
+const planItemSchema = itemSchema.extend({ later_confirmed: z.boolean().optional() });
 /** Koperta sprawdzana w całości; pozycje osobno, żeby jedna wadliwa nie przekreślała reszty (F1, przegląd fazy 2). */
 const envelopeSchema = z.object({ items: z.array(z.unknown()).max(MAX_ITEMS) });
 
@@ -44,6 +49,7 @@ const envelopeSchema = z.object({ items: z.array(z.unknown()).max(MAX_ITEMS) });
 const MIN_SOURCE_CHARS = 3;
 
 export type ProposalItem = z.infer<typeof itemSchema>;
+export type PlanDraftItem = z.infer<typeof planItemSchema>;
 
 export interface ValidatedProposal {
   today: ProposalItem[];
@@ -65,7 +71,7 @@ export function normalize(s: string): string {
   return s.toLowerCase().replace(/\s+/g, " ").trim();
 }
 
-function parse(raw: unknown): { items: ProposalItem[]; invalid: number } {
+function parse<T extends ProposalItem>(raw: unknown, schema: z.ZodType<T>): { items: T[]; invalid: number } {
   let data = raw;
   if (typeof raw === "string") {
     try {
@@ -76,15 +82,19 @@ function parse(raw: unknown): { items: ProposalItem[]; invalid: number } {
   }
   const envelope = envelopeSchema.safeParse(data);
   if (!envelope.success) throw new InvalidProposalError();
-  const items: ProposalItem[] = [];
+  const items: T[] = [];
   for (const candidate of envelope.data.items) {
-    const item = itemSchema.safeParse(candidate);
+    const item = schema.safeParse(candidate);
     if (item.success) items.push(item.data);
   }
   return { items, invalid: envelope.data.items.length - items.length };
 }
 
 const hasContent = (s: string) => (s.match(/[\p{L}\p{N}]/gu) ?? []).length >= MIN_SOURCE_CHARS;
+
+/** Pokrycie (reguła 4): `source_text` musi występować w zrzucie po ujednoliceniu. */
+const isGrounded = (item: ProposalItem, dump: string) =>
+  hasContent(item.source_text) && dump.includes(normalize(item.source_text));
 
 /**
  * Kolejność kroków ma znaczenie: schemat → pokrycie → pierwszeństwo twardych terminów → limit 3
@@ -95,23 +105,23 @@ const hasContent = (s: string) => (s.match(/[\p{L}\p{N}]/gu) ?? []).length >= MI
  */
 export function validateProposal(raw: unknown, dumpText: string, today: string): ValidatedProposal {
   // 1. Schemat (reguła 4): zła koperta → wyjątek, zła pozycja → odrzucona
-  const { items, invalid } = parse(raw);
+  const { items, invalid } = parse(raw, itemSchema);
 
   // 2. Pokrycie: source_text musi występować w zrzucie (po ujednoliceniu)
   const dump = normalize(dumpText);
-  const grounded = items.filter((item) => hasContent(item.source_text) && dump.includes(normalize(item.source_text)));
+  const grounded = items.filter((item) => isGrounded(item, dump));
   const rejected = invalid + items.length - grounded.length;
 
   // 3. Pierwszeństwo: twarde terminy na dziś (także minione) z dowolnej listy,
   //    po rosnącym due_date, remis rozstrzyga kolejność w zrzucie (reguła 7). Termin na jutro
   //    zostaje tam, gdzie dał go model: zadanie przed terminem → dziś, zdarzenie jutro → „Później”.
-  const isUrgent = (item: ProposalItem) => item.is_hard && item.due_date !== null && isDueByToday(item.due_date, today);
+  const urgentToday = (item: ProposalItem) => isUrgent(item, today);
   const positionInDump = (item: ProposalItem) => dump.indexOf(normalize(item.source_text));
   const urgent = grounded
-    .filter(isUrgent)
+    .filter(urgentToday)
     .sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? "") || positionInDump(a) - positionInDump(b));
-  const otherToday = grounded.filter((item) => !isUrgent(item) && item.bucket === "today");
-  const otherLater = grounded.filter((item) => !isUrgent(item) && item.bucket === "later");
+  const otherToday = grounded.filter((item) => !urgentToday(item) && item.bucket === "today");
+  const otherLater = grounded.filter((item) => !urgentToday(item) && item.bucket === "later");
 
   // 4. Limit 3 (reguła 1): nadmiar trafia na początek „Później”, z zachowanym is_hard i due_date
   const candidates = [...urgent, ...otherToday];
@@ -128,4 +138,27 @@ export function validateProposal(raw: unknown, dumpText: string, today: string):
     later: [...candidates.slice(MAX_TODAY), ...otherLater].map((item) => ({ ...item, bucket: "later" as const })),
     rejected,
   };
+}
+
+export type CheckedPlan =
+  | { ok: true; today: ProposalItem[]; later: ProposalItem[] }
+  /** `limit`: ponad 3 na dziś (reguła 1); `deadline`: odłożony termin bez potwierdzenia (reguła 7). */
+  | { ok: false; reason: "limit" | "deadline" };
+
+/**
+ * Plan z przeglądarki przy „Biorę to” (S-02): ten sam schemat i pokrycie co propozycja, ale podział i kolejność
+ * ustalił człowiek, więc ich nie zmieniamy. Złamana reguła 1 albo 7 → odmowa, a nie ciche przestawienie.
+ */
+export function validatePlan(raw: unknown, dumpText: string, today: string): CheckedPlan {
+  const dump = normalize(dumpText);
+  const items = parse(raw, planItemSchema).items.filter((item) => isGrounded(item, dump));
+  const plan = {
+    today: items.filter((item) => item.bucket === "today"),
+    later: items.filter((item) => item.bucket === "later"),
+  };
+  if (plan.today.length > MAX_TODAY) return { ok: false, reason: "limit" };
+  if (unconfirmedDeadline(plan, today)) return { ok: false, reason: "deadline" };
+  // Potwierdzenie jest tylko dla tej kontroli; do bazy nie trafia.
+  const saved = ({ later_confirmed: _confirmed, ...item }: PlanDraftItem): ProposalItem => item;
+  return { ok: true, today: plan.today.map(saved), later: plan.later.map(saved) };
 }

@@ -4,7 +4,7 @@ import { AIProviderError, type AIProvider } from "./ai/provider";
 import { hasCurrentConsent, type ConsentStore } from "./consent";
 import { CONSENT_REQUIRED_MESSAGE } from "./consent-text";
 import { dayKey } from "./day";
-import { InvalidProposalError, validateProposal, type ProposalItem } from "./proposal";
+import { InvalidProposalError, validatePlan, validateProposal, type ProposalItem } from "./proposal";
 
 // Logika „Uporządkuj” i „Biorę to” bez HTTP i bez Supabase: endpointy w src/pages/api/ tylko
 // tłumaczą żądanie i odpowiedź, a baza jest za interfejsem PlanStore (adapter: plan-store.ts).
@@ -62,6 +62,8 @@ export const MESSAGES = {
   unavailable: "Porządkowanie jest chwilowo niedostępne. Twój tekst zostaje w polu — spróbuj za chwilę.",
   invalid: "Nie udało się ułożyć propozycji. Twój tekst zostaje w polu — spróbuj jeszcze raz.",
   nothingToSave: "Nie ma czego zapisać. Uporządkuj tekst jeszcze raz.",
+  tooMany: "Na dziś mieszczą się trzy sprawy. Odłóż jedną i spróbuj jeszcze raz.",
+  deadline: "W „Później” jest sprawa z terminem na dziś. Weź ją na dziś albo odłóż jeszcze raz.",
   saveFailed: "Nie udało się zapisać planu. Spróbuj jeszcze raz.",
   failed: "Coś poszło nie tak. Twój tekst zostaje w polu — spróbuj jeszcze raz.",
   consentRequired: CONSENT_REQUIRED_MESSAGE,
@@ -155,18 +157,26 @@ export async function runProposal(input: unknown, deps: ProposalDeps): Promise<S
   return result;
 }
 
-/** „Biorę to”: dane z przeglądarki są niezaufane, więc walidujemy je ponownie, z bieżącym dniem. */
+/**
+ * „Biorę to”: dane z przeglądarki są niezaufane, więc walidujemy je ponownie, z bieżącym dniem.
+ * Podział ustalił użytkownik (S-02): serwer go nie poprawia, tylko odmawia, gdy łamie regułę 1 albo 7.
+ */
 export async function runPlan(input: unknown, deps: { store: PlanStore; now?: () => Date }): Promise<ServiceResult> {
   const parsed = planRequest.safeParse(input);
   if (!parsed.success) return error(400, MESSAGES.badDump);
 
   const today = dayKey((deps.now ?? (() => new Date()))());
-  const proposal = validateProposal({ items: parsed.data.items }, parsed.data.dumpText, today);
-  if (proposal.today.length + proposal.later.length === 0) return error(422, MESSAGES.nothingToSave);
+  const plan = validatePlan({ items: parsed.data.items }, parsed.data.dumpText, today);
+  if (!plan.ok) {
+    return plan.reason === "limit"
+      ? { status: 422, body: { error: MESSAGES.tooMany, code: "too_many_today" } }
+      : { status: 409, body: { error: MESSAGES.deadline, code: "deadline_unconfirmed" } };
+  }
+  if (plan.today.length + plan.later.length === 0) return error(422, MESSAGES.nothingToSave);
 
   const items: PlanItem[] = [
-    ...proposal.today.map((item, position) => ({ ...item, position })),
-    ...proposal.later.map((item, position) => ({ ...item, position })),
+    ...plan.today.map((item, position) => ({ ...item, position })),
+    ...plan.later.map((item, position) => ({ ...item, position })),
   ];
   try {
     await deps.store.createPlan(parsed.data.dumpText, today, items);
