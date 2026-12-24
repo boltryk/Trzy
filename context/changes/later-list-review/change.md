@@ -23,7 +23,7 @@ updated: 2026-12-24
 
 - Wiek liczony przy odczycie od `day_key`, bez zapisu przy otwarciu i bez crona (jak w S-05). Bez migracji.
 - Sprawa z datą dzisiejszą lub przyszłą nie znika po 14 dniach. Aktywny miniony twardy termin też nie (reguła 7); minione ponad limit 20 z sekcji terminów trafiają do „Później” (S-05, `follow-ups/review-fixes.md`).
-- `laterTitles` (`src/lib/plan-store.ts`) musi pominąć sprawy ukryte po 14 dniach. Prompt każe modelowi nie tworzyć ponownie spraw z tej listy, więc ukryta sprawa wpisana drugi raz mogłaby przepaść. Do modelu idzie mniej tytułów niż dziś, rodzaj danych bez zmian; założenie: `CONSENT_VERSION` zostaje.
+- `laterTitles` (`src/lib/plan-store.ts`) musi pominąć sprawy ukryte po 14 dniach. Prompt każe modelowi nie tworzyć ponownie spraw z tej listy, więc ukryta sprawa wpisana drugi raz mogłaby przepaść. Do modelu idzie mniej tytułów niż dziś, rodzaj danych bez zmian, więc `CONSENT_VERSION` zostaje (decyzja 2).
 
 **Test na iPhonie**
 
@@ -36,3 +36,4 @@ Próg 14 dni sprawdzają testy automatyczne.
 ## Decyzje
 
 1. **„Weź na dziś” z „Później”: nie w tej zmianie** (decyzja autora 24.12.2026), kandydat na następną. Funkcja `take_for_today` przyjmuje dziś tylko sprawy z ostatniego planu i tylko przy pustym planie dnia, więc wymaga migracji i nowej reguły dla limitu 3.
+2. **`CONSENT_VERSION` bez zmian** (decyzja autora 24.12.2026). Samo ograniczenie danych wysyłanych do modelu nie wymaga nowej zgody; wyjątek dopisany w `AGENTS.md`.
