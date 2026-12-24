@@ -17,6 +17,43 @@ export function isFreshLater(row: { day_key: string; due_date: string | null; is
   return row.day_key >= laterCutoff(day) || (row.due_date !== null && (row.due_date >= day || row.is_hard));
 }
 
+const copyKey = (row: { title: string; due_date: string | null }) =>
+  `${row.title.trim().toLowerCase()}|${row.due_date ?? ""}`;
+
+interface Copy {
+  id: string;
+  dump_id: string;
+  title: string;
+  due_date: string | null;
+  is_hard: boolean;
+  day_key: string;
+  status: string;
+}
+
+/**
+ * Aktywne, świeże sprawy bez starszych kopii: ta sama sprawa (tytuł i data) z innego zrzutu jest widoczna raz,
+ * w nowszej wersji (decyzja autora 24.12). Zrobiona nowsza też zasłania starszą, więc kopia nie wraca po odhaczeniu.
+ * Dwie sprawy o tym samym tytule w jednym zrzucie to nie kopie: zostają obie.
+ * `newestFirst` to aktywne i zrobione od najnowszego zrzutu; `shown` to sprawy widoczne wyżej na stronie.
+ */
+export function withoutOlderCopies<T extends Copy>(
+  newestFirst: T[],
+  day: string,
+  shown: { id: string; dump_id: string; title: string; due_date: string | null }[] = [],
+): T[] {
+  const shownIds = new Set(shown.map((item) => item.id));
+  const dumpOf = new Map<string, string>();
+  for (const item of shown) if (!dumpOf.has(copyKey(item))) dumpOf.set(copyKey(item), item.dump_id);
+  return newestFirst.filter((row) => {
+    // Nieświeża kopia nie może zasłonić świeżej (np. starszej, wziętej ostatnio na dziś).
+    if (shownIds.has(row.id) || !isFreshLater(row, day)) return false;
+    const dump = dumpOf.get(copyKey(row));
+    if (dump !== undefined && dump !== row.dump_id) return false;
+    dumpOf.set(copyKey(row), row.dump_id);
+    return row.status === "active";
+  });
+}
+
 /** To samo co `isFreshLater` jako filtr PostgREST (`.or(...)`); wartości to tylko daty liczone na serwerze. */
 export const freshLaterFilter = (day: string) =>
   `day_key.gte.${laterCutoff(day)},due_date.gte.${day},and(is_hard.eq.true,due_date.not.is.null)`;

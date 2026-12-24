@@ -383,6 +383,35 @@ describe("laterFrom i „Później” w dayView (S-06)", () => {
     expect(ids(laterFrom([copy("stary", T1, "done"), copy("nowy", T2, "active")], DAY, []))).toEqual(["nowy-0"]);
   });
 
+  it("dwie sprawy o tym samym tytule w jednym zrzucie zostają obie, także gdy jedna jest w planie", () => {
+    const rows = [
+      row("a", 0, T1, "today", "active", { title: "Zadzwonić" }),
+      row("a", 0, T1, "later", "active", { id: "a-l0", title: "Zadzwonić" }),
+      row("a", 1, T1, "later", "active", { id: "a-l1", title: "Zadzwonić" }),
+    ];
+    const view = dayView(rows, DAY);
+    expect(ids(view.plan)).toEqual(["a-0"]);
+    expect(ids(view.later)).toEqual(["a-l0", "a-l1"]);
+  });
+
+  it("starsza kopia sprawy z planu nie powtarza się w „Później”", () => {
+    const rows = [
+      row("nowy", 0, T2, "today", "active", { title: "Kupić karmę" }),
+      row("stary", 0, T1, "later", "active", { title: "Kupić karmę" }),
+      row("stary", 1, T1, "later", "active", { title: "Inna sprawa" }),
+    ];
+    expect(ids(dayView(rows, DAY).later)).toEqual(["stary-1"]);
+  });
+
+  it("nieświeża nowsza kopia nie zasłania świeżej starszej", () => {
+    const rows = [
+      row("nowszy", 0, "2026-11-05T08:00:00Z", "later", "active", { title: "Kupić karmę", day_key: "2026-11-05" }),
+      // Starszy zrzut, ale wzięty na dziś 20.11 („Weź na dziś” zmienia day_key).
+      row("starszy", 0, "2026-11-01T08:00:00Z", "today", "active", { title: "Kupić karmę", day_key: "2026-11-20" }),
+    ];
+    expect(ids(laterFrom(rows, DAY, []))).toEqual(["starszy-0"]);
+  });
+
   it("ten sam tytuł z inną datą to osobna sprawa", () => {
     const rows = [
       row("a", 0, T1, "later", "active", { title: "Zapłacić czynsz", due_date: "2026-12-10" }),
@@ -474,6 +503,28 @@ describe("loadDay", () => {
     // S-06: zaległe ponad limit sekcji nie giną, są w „Później”, każdy raz.
     expect(view.later.filter((item) => item.id.startsWith("old"))).toHaveLength(5);
     expect(new Set([...ids(view.due), ...ids(view.later)]).size).toBe(view.due.length + view.later.length);
+  });
+
+  // Przegląd S-06: zrobiona kopia starsza niż 14 dni, ale z datą, też musi zasłonić starszą aktywną.
+  it("odhaczona nowsza kopia ze starego zrzutu z datą dalej zasłania starszą", async () => {
+    const copy = (dump: string, day: string, status: string) =>
+      row(dump, 0, `${day}T08:00:00Z`, "later", status, {
+        title: "Odnowić paszport",
+        due_date: "2027-01-15",
+        day_key: day,
+      });
+    // Wczorajszy plan wypełnia okno poprzedniego planu, więc kopię dowozi tylko zapytanie o zrobione.
+    const yesterday = Array.from({ length: 30 }, (_, n) =>
+      row("y", n, "2026-11-28T08:00:00Z", "today", "done", { day_key: YESTERDAY }),
+    );
+    const load = (newer: string) =>
+      loadDay(
+        fakeDb([...yesterday, copy("stary", "2026-10-01", "active"), copy("nowy", "2026-10-20", newer)]),
+        "u1",
+        DAY,
+      );
+    expect(ids((await load("active")).later)).toEqual(["nowy-0"]);
+    expect((await load("done")).later).toEqual([]);
   });
 
   // S-06: zapytania muszą dowieźć „Później” spoza okna poprzedniego planu (30 wierszy) i starsze niż 14 dni z datą.

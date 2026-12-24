@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { ItemStatus } from "./item-status";
-import { freshLaterFilter, isFreshLater, laterCutoff } from "./later";
+import { freshLaterFilter, withoutOlderCopies } from "./later";
 import { MAX_TODAY } from "./proposal";
 
 /** Jeden plan ma najwyżej 30 pozycji (MAX_ITEMS w proposal.ts), więc 30 wierszy mieści całą grupę planu. */
@@ -150,15 +150,11 @@ export function continuationFrom(rows: DayRow[], day: string, due: TodayItem[]):
 /**
  * Zwinięte „Później” (S-06): aktywne sprawy, których nie ma w `shown` (plan, terminy, widoczna karta z wczoraj),
  * młodsze niż 14 dni albo z ważnym terminem (isFreshLater); najnowszy zrzut pierwszy.
- * Ta sama sprawa (tytuł i data) wpisana ponownie jest widoczna raz, w nowszej wersji (decyzja autora 24.12);
- * starsza kopia nie wraca też po odhaczeniu nowszej, dlatego do porównania bierzemy również zrobione.
+ * Starsze kopie tej samej sprawy ukrywa withoutOlderCopies.
  */
 export function laterFrom(rows: DayRow[], day: string, shown: TodayItem[]): TodayItem[] {
-  const shownIds = new Set(shown.map((item) => item.id));
-  const seen = new Set(shown.map(dueKey));
-  const result: TodayItem[] = [];
   const newestFirst = rows
-    .filter((row) => isShownStatus(row.status) && !shownIds.has(row.id))
+    .filter((row) => isShownStatus(row.status))
     .sort(
       (a, b) =>
         toTime(b.created_at) - toTime(a.created_at) ||
@@ -167,13 +163,7 @@ export function laterFrom(rows: DayRow[], day: string, shown: TodayItem[]): Toda
         b.bucket.localeCompare(a.bucket) ||
         a.position - b.position,
     );
-  for (const row of newestFirst) {
-    const key = dueKey(row);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    if (row.status === "active" && isFreshLater(row, day)) result.push(toItem(row, "active"));
-  }
-  return result;
+  return withoutOlderCopies(newestFirst, day, shown).map((row) => toItem(row, "active"));
 }
 
 /** Plan, terminy, kandydaci do kontynuacji i „Później” z jednego zbioru wierszy (duplikaty z kilku zapytań po id). */
@@ -208,8 +198,9 @@ export async function loadDay(db: SupabaseClient, userId: string, day: string): 
       .order("planned_at", { ascending: false })
       .limit(MAX_PLAN_ROWS),
     // Wszystko, co aktywne i widoczne (S-06): sprawy z 14 dni, z datą od dziś i minione twarde terminy.
-    // Bez limitu i bez filtra bucket: zaległe nie mogą wypchnąć terminu na dziś (F1 z przeglądu S-05, reguła 7),
-    // a sprawa ze starszego planu dnia albo z wczoraj też jest w „Później” (F2).
+    // Bez własnego limitu (PostgREST oddaje do 1000 wierszy) i bez filtra bucket: zaległe nie mogą wypchnąć
+    // terminu na dziś (F1 z przeglądu S-05, reguła 7), a sprawa ze starszego planu dnia albo z wczoraj też jest
+    // w „Później” (F2).
     // Ten sam filtr ma laterTitles w plan-store.ts; tu błąd zapytania widać od razu, tam tylko w logu.
     db
       .from("items")
@@ -219,13 +210,13 @@ export async function loadDay(db: SupabaseClient, userId: string, day: string): 
       .or(freshLaterFilter(day))
       .order("due_date")
       .order("id"),
-    // Zrobione z 14 dni: nowsza zrobiona kopia zasłania starszą aktywną (laterFrom).
+    // Zrobione z tym samym filtrem: nowsza zrobiona kopia zasłania starszą aktywną (withoutOlderCopies).
     db
       .from("items")
       .select(DAY_ROW_COLUMNS)
       .eq("user_id", userId)
       .eq("status", "done")
-      .gte("day_key", laterCutoff(day))
+      .or(freshLaterFilter(day))
       .order("created_at", { ascending: false }),
     // Sortowanie trzyma grupę planu w jednym ciągu, a grupa ma najwyżej 30 wierszy.
     db
