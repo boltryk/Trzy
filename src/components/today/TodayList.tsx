@@ -1,4 +1,4 @@
-import { CalendarDays, Check, CircleAlert, Undo2 } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, CircleAlert, Undo2 } from "lucide-react";
 import { useId, useReducer, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -8,8 +8,11 @@ import type { TodayItem } from "@/lib/today-plan";
 
 // Lista „Dzisiaj” z odhaczaniem (S-04): pole przy każdej pozycji planu i terminu, pasek „Cofnij” dla ostatniej akcji.
 // Zmiana jest optymistyczna i idzie tylko przez PATCH po kliknięciu (lekcja nr 1); kolejność kroków: src/lib/today-undo.ts.
-// Bez liczników, streaków, pochwał i czerwieni (reguła 2). Zrobiony termin zostaje tu do przeładowania strony.
+// Bez liczników, streaków, pochwał i czerwieni (reguła 2). Zrobiony termin i zrobiona sprawa z „Później” zostają tu
+// do przeładowania strony. „Później” (S-06) jest zwinięte i bez liczby spraw; <details> działa też przed hydratacją.
 // Tytuł jest w karcie tylko raz, a pole bierze z niego nazwę przez aria-labelledby (smoke liczy tytuły w kartach).
+
+type CardKind = "today-item" | "due-item" | "later-item";
 
 const formatDue = (dueDate: string) =>
   new Date(`${dueDate}T12:00:00`).toLocaleDateString("pl-PL", {
@@ -44,7 +47,7 @@ export function ItemCard({
   onToggle,
 }: {
   item: TodayItem;
-  testId: "today-item" | "due-item";
+  testId: CardKind;
   status: ItemStatus;
   pending: boolean;
   slot: string;
@@ -77,10 +80,11 @@ export function ItemCard({
             {item.title}
           </p>
           <p className={`text-muted-foreground mt-1 text-sm ${strike}`}>{item.next_action}</p>
-          {item.is_hard && item.due_date ? (
+          {/* W „Później” widać każdą datę (reguła 7), wyżej tylko twarde terminy. */}
+          {item.due_date && (item.is_hard || testId === "later-item") ? (
             <p className="bg-peach-surface text-peach-ink ring-peach-ink/20 mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1">
               <CalendarDays aria-hidden="true" className="size-3.5" />
-              Termin: {formatDue(item.due_date)}
+              {item.is_hard ? "Termin" : "Data"}: {formatDue(item.due_date)}
             </p>
           ) : null}
         </div>
@@ -109,8 +113,16 @@ export function ItemCard({
   );
 }
 
-export default function TodayList({ items, dueItems }: { items: TodayItem[]; dueItems: TodayItem[] }) {
-  const [state, dispatch] = useReducer(todayReducer, [...items, ...dueItems], initialTodayState);
+export default function TodayList({
+  items,
+  dueItems,
+  laterItems = [],
+}: {
+  items: TodayItem[];
+  dueItems: TodayItem[];
+  laterItems?: TodayItem[];
+}) {
+  const [state, dispatch] = useReducer(todayReducer, [...items, ...dueItems, ...laterItems], initialTodayState);
 
   // Pozycje z żądaniem w locie, ustawiane synchronicznie: `state.pending` jest migawką z renderu,
   // więc dwa dotknięcia przed ponownym renderem przeszłyby sprawdzenie i wysłały dwa PATCH (F2 z impl-review).
@@ -132,7 +144,7 @@ export default function TodayList({ items, dueItems }: { items: TodayItem[]; due
     }
   }
 
-  const card = (item: TodayItem, testId: "today-item" | "due-item", index: number, count: number) => (
+  const card = (item: TodayItem, testId: CardKind, index: number, count: number) => (
     <ItemCard
       key={item.id}
       item={item}
@@ -158,6 +170,20 @@ export default function TodayList({ items, dueItems }: { items: TodayItem[]; due
           </h2>
           <ol className="mt-3">{dueItems.map((item, index) => card(item, "due-item", index, dueItems.length))}</ol>
         </section>
+      ) : null}
+      {laterItems.length > 0 ? (
+        <details className="group mt-6" data-testid="later-section">
+          <summary className="bg-card border-border focus-visible:outline-ring flex min-h-12 cursor-pointer list-none items-center justify-between rounded-2xl border px-4 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2">
+            <h2 className="text-base font-semibold">Później</h2>
+            <ChevronDown
+              aria-hidden="true"
+              className="text-muted-foreground size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+            />
+          </summary>
+          <ul className="mt-3">
+            {laterItems.map((item, index) => card(item, "later-item", index, laterItems.length))}
+          </ul>
+        </details>
       ) : null}
       <ActionBar
         text={barText}

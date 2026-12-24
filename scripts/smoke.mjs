@@ -126,6 +126,63 @@ async function todayShowsLatestPlan() {
   };
 }
 
+// S-06: zwinięte „Później”. Scenariusz valid daje dwie sprawy na później, a A zapisał ten sam plan dwa razy:
+// każda ma być widoczna raz (starsza kopia ukryta), sekcja zwinięta i bez liczby spraw (reguła 2).
+let laterItemId = "";
+
+async function laterSection() {
+  const response = await fetch(BASE_URL + "/dzisiaj", { redirect: "manual", headers: { Cookie: cookieHeader() } });
+  const html = await response.text();
+  const tag = /<details\b[^>]*data-testid="later-section"[^>]*>/.exec(html)?.[0] ?? "";
+  const summary = /data-testid="later-section"[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>/.exec(html)?.[1] ?? "";
+  const cards = [...html.matchAll(/<li\b[^>]*data-testid="later-item"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => ({
+    id: /\bdata-item-id="([^"]+)"/.exec(m[0])?.[1] ?? "",
+    html: m[1],
+  }));
+  const label = summary.replace(/<[^>]*>/g, "").trim();
+  return { status: response.status, collapsed: tag !== "" && !/\sopen\b/.test(tag), label, cards };
+}
+
+async function laterShowsEachItemOnce() {
+  const page = await laterSection();
+  const titles = (proposal?.later ?? []).map((item) => item.title);
+  const cardsHtml = page.cards.map((card) => card.html).join("\n");
+  const eachOnce = titles.length > 0 && titles.every((title) => cardsHtml.split(title).length - 1 === 1);
+  laterItemId = page.cards[0]?.id ?? "";
+  const ok =
+    page.status === 200 &&
+    page.collapsed &&
+    page.label === "Później" &&
+    page.cards.length === titles.length &&
+    eachOnce &&
+    laterItemId !== "";
+  return {
+    status: ok ? 200 : page.status || 0,
+    location: ok
+      ? ""
+      : `cards=${String(page.cards.length)} collapsed=${String(page.collapsed)} label=${page.label} eachOnce=${String(eachOnce)}`,
+  };
+}
+
+const patchLaterItem = (status) => async () =>
+  laterItemId ? patchItem(laterItemId, status) : { status: 0, location: "no later item id" };
+
+// Po odhaczeniu sprawa znika z „Później” po przeładowaniu, a jej starsza kopia nie wraca; po cofnięciu jest znowu.
+const laterHasItem = (expected) => async () => {
+  const page = await laterSection();
+  const total = (proposal?.later ?? []).length;
+  const found = page.cards.some((card) => card.id === laterItemId);
+  const ok =
+    page.status === 200 &&
+    laterItemId !== "" &&
+    found === expected &&
+    page.cards.length === (expected ? total : total - 1);
+  return {
+    status: ok ? 200 : page.status || 0,
+    location: ok ? "" : `cards=${String(page.cards.length)} found=${String(found)}`,
+  };
+};
+
 // Kroki użytkownika B działają na jego słoiku cookies; słoik A zostaje nietknięty.
 const asB = (run) => async () => {
   jar = jarB;
@@ -148,12 +205,12 @@ const withJar = (target) => (run) => async () => {
 const asC = withJar(jarC);
 const asAnonymous = (run) => withJar(new Map())(run);
 
-// B po zalogowaniu ma pusty „Dzisiaj”: zero kart i żaden tytuł z planu A (RLS, nie filtr w UI).
+// B po zalogowaniu ma pusty „Dzisiaj”: zero kart i żaden tytuł z planu ani z „Później” A (RLS, nie filtr w UI).
 async function todayOfBHasNothingOfA() {
   const response = await fetch(BASE_URL + "/dzisiaj", { redirect: "manual", headers: { Cookie: cookieHeader() } });
   const html = await response.text();
-  const cards = html.split('data-testid="today-item"').length - 1;
-  const titlesOfA = (proposal?.today ?? []).map((item) => item.title);
+  const cards = html.split(/data-testid="(?:today|later)-item"/).length - 1;
+  const titlesOfA = [...(proposal?.today ?? []), ...(proposal?.later ?? [])].map((item) => item.title);
   const leaked = titlesOfA.filter((title) => html.includes(title));
   const ok = response.status === 200 && titlesOfA.length > 0 && cards === 0 && leaked.length === 0;
   return {
@@ -216,12 +273,12 @@ async function historyOfBHasNothingOfA() {
   };
 }
 
-// Po usunięciu obu zrzutów A: pusta historia i pusty „Dzisiaj” (kaskada items → dumps).
+// Po usunięciu obu zrzutów A: pusta historia i pusty „Dzisiaj” razem z „Później” (kaskada items → dumps).
 async function nothingLeftAfterDelete() {
   const history = await historyPage();
   const response = await fetch(BASE_URL + "/dzisiaj", { redirect: "manual", headers: { Cookie: cookieHeader() } });
   const today = await response.text();
-  const todayCards = today.split('data-testid="today-item"').length - 1;
+  const todayCards = today.split(/data-testid="(?:today|later)-item"/).length - 1;
   const ok = history.status === 200 && history.cards.length === 0 && response.status === 200 && todayCards === 0;
   return {
     status: ok ? 200 : history.status,
@@ -491,6 +548,12 @@ const steps = [
   ["plan is saved", () => savePlan(), { status: 200 }],
   ["second plan the same day is saved", () => savePlan(), { status: 200 }],
   ["today shows 3 items, not 6 after two plans", () => todayShowsLatestPlan(), { status: 200 }],
+  // S-06: „Później” na dole „Dzisiaj”. Najpierw strażnik (sprawy są i mają id), potem odhaczenie i cofnięcie.
+  ["later is collapsed and shows each item once", () => laterShowsEachItemOnce(), { status: 200 }],
+  ["user A ticks a later item", patchLaterItem("done"), { status: 200 }],
+  ["ticked later item is gone, older copy stays hidden", laterHasItem(false), { status: 200 }],
+  ["user A unticks the later item", patchLaterItem("active"), { status: 200 }],
+  ["later shows the item again", laterHasItem(true), { status: 200 }],
   // S-04: odhaczenie i cofnięcie. Najpierw pozytywny strażnik (id pierwszej karty), potem zmiany.
   ["user A picks first today item", () => pickFirstTodayItem(), { status: 200 }],
   ["user A ticks first today item", patchTickedItem("done"), { status: 200 }],
