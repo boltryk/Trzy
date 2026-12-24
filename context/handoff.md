@@ -1,6 +1,16 @@
-# Handoff: stan projektu Trzy (2026-12-18, projekt zaliczony)
+# Handoff: stan projektu Trzy (2026-12-24, projekt zaliczony)
 
-Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `claude/intelligent-albattani-pg0s6r` (archiwizacja S-05 i kontraktu UI). Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
+Punkt startowy dla nowej sesji agenta. Ta wersja jest na gałęzi `chore/porzadki-po-kursie`. Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
+
+## Ustalenia z 24.12.2026
+
+- **Sposób pracy:** maszyna autora, T3 Code. Jeden stały wątek do planowania i osobny wątek na każdą zmianę, jeden naraz.
+- **Kolejność (decyzja autora, zastępuje tę z 5.12):** porządki → S-06 → teksty po uwagach Karoliny → S-02 → B3 (godzina początku dnia).
+- **Przed kolejnymi testerami:** polityka prywatności i decyzja o `token_hash` w logach.
+- **S-06:** karta zaakceptowana, bez „Weź na dziś” z „Później”. Leży na lokalnej gałęzi `feat/later-list-review`, plik `context/changes/later-list-review/change.md`.
+- **Otwarte ręcznie:** test 3.8 S-05 na telefonie rano po 4:00 (karta „Z wczoraj możesz kontynuować”, `wrangler tail` przez hotspot).
+- **Biblioteki:** `npm audit fix` z wersjami sprzed co najmniej 7 dni. Zostaje 6 zgłoszeń z jednego źródła: `svgo` (zależność Astro) nie dopuszcza jeszcze poprawionych wersji głównych `css-what` i `domutils`. Paczek nie ma w `dist`; wrócić po nowym wydaniu `svgo`.
+- **Maszyna:** Node 22 (`.nvmrc`: 26), bez Dockera: smoke i testy SQL przechodzą tylko w CI.
 
 ## Termin
 
@@ -49,9 +59,9 @@ Cały kamień milowy M-1 z `context/foundation/roadmap.md` (F-01 + S-01…S-09, 
 
 **`today-ui-contract` (m2l5) — zrobione i zarchiwizowane (5.12; PR #43–#47, #50; archiwum: `context/archive/2026-12-03-today-ui-contract/`).** `/10x-impl-review`: 6 ostrzeżeń, 4 obserwacje → PR #50: formularz logowania (`aria-invalid`, `autocomplete`), „Przejdź do treści”, fokus w historii i zgodzie, widoczny wciśnięty motyw (obrys 15:1 / 13,4:1), stany nieaktywne bez `opacity`, `lint:ui` dla składni v4, motyw bez `localStorage`. Plan ma sekcję „Stan po wdrożeniu”. Testy autora po PR #50 ✅. Otwarte ręczne w `follow-ups/manual-checks.md`.
 
-**Stan FR (5.12):** 12/15 koniecznych FR na produkcji (doszło FR-012). Zostają S-02 (FR-007, FR-008), S-06 (FR-013). Kolejność (decyzja autora 5.12): **S-06** (ekran „Później”; pozycje bez twardego terminu wracające do „Później” nie mają dziś widoku — potwierdził test na telefonie), potem B3 (granica dnia per użytkownik). Uwagi testerki z 5.12 w backlogu (NOT NOW). Lekcja nr 11 (dowód blokady czerwony z właściwego powodu). Backlog: pełnoprawna wersja na komputer (pomysł autora 5.12).
+**Stan FR (5.12):** 12/15 koniecznych FR na produkcji (doszło FR-012). Zostają S-02 (FR-007, FR-008), S-06 (FR-013). Kolejność z 5.12 (zastąpiona 24.12, zob. „Ustalenia z 24.12.2026”): **S-06** (ekran „Później”; pozycje bez twardego terminu wracające do „Później” nie mają dziś widoku — potwierdził test na telefonie), potem B3 (granica dnia per użytkownik). Uwagi testerki z 5.12 w backlogu (NOT NOW). Lekcja nr 11 (dowód blokady czerwony z właściwego powodu). Backlog: pełnoprawna wersja na komputer (pomysł autora 5.12).
 
-**Następny krok (po certyfikacji):** (1) test 3.8 S-05 na telefonie rano po 4:00 (karta „Z wczoraj możesz kontynuować”, `wrangler tail` przez hotspot); (2) **S-06** ekran „Później” (decyzja autora 5.12: przed B3; test na telefonie pokazał, że pozycja w „Później” bez terminu jest widoczna tylko w historii); (3) szybkie poprawki tekstów z uwag Karoliny (limit 3 jako sposób działania, tekst logowania); (4) B3 granica dnia per użytkownik. Przy feedbacku z poprawkami: nowa sesja od tego handoffu.
+**Następny krok:** zob. „Ustalenia z 24.12.2026” na górze.
 
 **Koszt sesji (1.12):** jedna długa sesja (28.11–30.11) zużywała dużo limitu na każdą turę, bo każda odpowiedź czyta cały kontekst (historia, skille kursu, logi CI, powiadomienia PR). Zasada: jedna sesja na wycinek lub dzień, start od tego handoffu; obserwowanie PR tylko gdy potrzebne.
 
