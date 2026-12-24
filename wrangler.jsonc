@@ -11,5 +11,7 @@
   },
   "observability": {
     "enabled": true,
+    // Link z maila niesie jednorazowy kod w adresie (?token_hash=…); bez tego Cloudflare zapisywałby go w logach.
+    "redact_query_string": true,
   },
 }
