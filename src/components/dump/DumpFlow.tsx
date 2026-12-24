@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import ConsentText from "@/components/consent/ConsentText";
 import { Button } from "@/components/ui/button";
 import { CONSENT_REQUIRED_MESSAGE, CONSENT_VERSION } from "@/lib/consent-text";
-import { dumpView } from "@/lib/dump-view";
+import { dumpView, laterNote } from "@/lib/dump-view";
 import { clearDraft, createDirtyFlag, type DraftStorage, loadDraft, saveDraft, SIGNOUT_EVENT } from "@/lib/draft";
 import { manualItem, splitFragments } from "@/lib/fragments";
 import type { ProposalItem } from "@/lib/proposal";
@@ -354,6 +354,7 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
   }
 
   const busy = status !== "idle";
+  const note = proposal ? laterNote(proposal.today.length, proposal.later.length) : "";
   const view = dumpView({ askConsent, hasProposal: proposal !== null, hasFragments: fragments !== null, editing });
 
   return (
@@ -518,6 +519,8 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
                 Na dziś nic pilnego. Możesz odpocząć albo wybrać coś z „Później”.
               </p>
             )}
+
+            {note ? <p className="text-lavender-ink mt-3 text-sm font-medium">{note}</p> : null}
 
             {/* „Później” bez licznika pozycji (reguła 2): zwijany wiersz. */}
             {proposal.later.length > 0 ? (

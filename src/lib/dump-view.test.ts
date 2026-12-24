@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dumpView, type DumpViewState } from "./dump-view";
+import { dumpView, laterNote, type DumpViewState } from "./dump-view";
 
 const base: DumpViewState = { askConsent: false, hasProposal: false, hasFragments: false, editing: false };
 
@@ -62,5 +62,25 @@ describe("dumpView", () => {
       if (state.askConsent) expect(view.textCollapsed).toBe(false);
       if (view.textCollapsed) expect(state.editing).toBe(false);
     }
+  });
+});
+
+describe("laterNote (uwaga Karoliny, 5.12)", () => {
+  it("pełny plan: limit 3 jest celowy", () => {
+    expect(laterNote(3, 2)).toBe("Na dziś trzy, reszta poczeka w „Później”.");
+  });
+
+  it("mniej niż trzy na dziś: nie mówi „trzy”", () => {
+    expect(laterNote(1, 1)).toBe("Reszta poczeka w „Później”.");
+    expect(laterNote(2, 1)).toBe("Reszta poczeka w „Później”.");
+  });
+
+  it("nic do odłożenia albo pusty plan: bez zdania", () => {
+    expect(laterNote(3, 0)).toBe("");
+    expect(laterNote(0, 2)).toBe("");
+  });
+
+  it("nie podaje liczby odłożonych spraw (reguła 2)", () => {
+    expect(laterNote(3, 17)).not.toMatch(/\d/);
   });
 });
