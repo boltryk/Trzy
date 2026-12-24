@@ -1,14 +1,35 @@
-import { CalendarDays, Check, ChevronDown, CircleAlert, Info, Pencil, Sparkles } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  CircleAlert,
+  Info,
+  Pencil,
+  Sparkles,
+} from "lucide-react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import ConsentText from "@/components/consent/ConsentText";
 import { Button } from "@/components/ui/button";
+import {
+  confirmLater,
+  isTodayFull,
+  isUrgent,
+  moveToLater,
+  moveToToday,
+  swapToday,
+  unconfirmedDeadline,
+} from "@/lib/adjust-proposal";
 import { CONSENT_REQUIRED_MESSAGE, CONSENT_VERSION } from "@/lib/consent-text";
+import { dayKey } from "@/lib/day";
 import { dumpView, laterNote } from "@/lib/dump-view";
 import { clearDraft, createDirtyFlag, type DraftStorage, loadDraft, saveDraft, SIGNOUT_EVENT } from "@/lib/draft";
 import { manualItem, splitFragments } from "@/lib/fragments";
-import type { ProposalItem } from "@/lib/proposal";
+import type { PlanDraftItem, ProposalItem } from "@/lib/proposal";
 
+import AdjustDialog from "./AdjustDialog";
 import ManualPick from "./ManualPick";
 
 // Ścieżka „zrzut → Uporządkuj → propozycja → Biorę to”. Nic nie jest zapisywane przed „Biorę to” (reguła 3),
@@ -20,11 +41,18 @@ import ManualPick from "./ManualPick";
 // lub sieci), użytkownik może spróbować ponownie albo sam wybrać do 3 fragmentów tekstu (ManualPick).
 // Jedna główna akcja naraz (uwagi Karoliny, 1.12, src/lib/dump-view.ts): przy gotowym wyniku pole zwija się
 // do ramki z „Popraw tekst”, a przy karcie zgody „Uporządkuj” znika.
+// Poprawianie propozycji (S-02, FR-007, FR-008): „Na później” i „Na dziś” przy sprawach, reguły w src/lib/adjust-proposal.ts.
+// Zmiany są tylko w stanie i szkicu; zapis dalej wyłącznie po „Biorę to”.
 
 interface Proposal {
-  today: ProposalItem[];
-  later: ProposalItem[];
+  today: PlanDraftItem[];
+  later: PlanDraftItem[];
 }
+
+/** Otwarte pytanie: którą sprawę zamienić albo czy odłożyć termin na dziś. */
+type Question =
+  | { kind: "swap"; incoming: PlanDraftItem }
+  | { kind: "deadline"; item: PlanDraftItem; then: "move" | "save" | { swapFor: PlanDraftItem } };
 
 type Status = "idle" | "consenting" | "sorting" | "saving";
 
@@ -91,7 +119,7 @@ function StatusText({ text }: { text: string }) {
 }
 
 /** Blok propozycji z lawendową krawędzią; numer 1–3 tylko dla pozycji „Dzisiaj”. */
-function ItemCard({ item, n }: { item: ProposalItem; n?: number }) {
+function ItemCard({ item, n, children }: { item: PlanDraftItem; n?: number; children?: ReactNode }) {
   return (
     <li className="border-border bg-card relative flex items-start gap-3 overflow-hidden rounded-2xl border p-4 pl-5">
       <span aria-hidden="true" className="bg-lavender-ink absolute inset-y-3 left-0 w-1.5 rounded-r-full" />
@@ -112,8 +140,38 @@ function ItemCard({ item, n }: { item: ProposalItem; n?: number }) {
             Termin: {formatDue(item.due_date)}
           </p>
         ) : null}
+        {children}
       </div>
     </li>
+  );
+}
+
+/** Przycisk przeniesienia; tytuł sprawy jest w nazwie dla czytnika ekranu, bo takich przycisków jest kilka. */
+function MoveButton({
+  to,
+  item,
+  disabled,
+  onClick,
+}: {
+  to: "today" | "later";
+  item: PlanDraftItem;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  const Icon = to === "today" ? ArrowUp : ArrowDown;
+  const label = to === "today" ? "Na dziś" : "Na później";
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      disabled={disabled}
+      onClick={onClick}
+      aria-label={`${label}: ${item.title}`}
+      className="mt-3"
+    >
+      <Icon aria-hidden="true" />
+      {label}
+    </Button>
   );
 }
 
@@ -122,6 +180,9 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const [proposal, setProposal] = useState<Proposal | null>(null);
+  const [question, setQuestion] = useState<Question | null>(null);
+  // Dokąd trafiła ostatnio przeniesiona sprawa: widoczne zdanie i komunikat dla czytnika ekranu.
+  const [moved, setMoved] = useState("");
   const [consented, setConsented] = useState(hasConsent);
   const [askConsent, setAskConsent] = useState(false);
   const [consentMessage, setConsentMessage] = useState("");
@@ -136,6 +197,8 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
   const textArea = useRef<HTMLTextAreaElement>(null);
   // Po nowym wyniku „Uporządkuj” znika razem z fokusem: przenosimy go na nagłówek wyniku (nie przy odczycie szkicu).
   const focusResult = useRef(false);
+  // To samo po przeniesieniu sprawy, ale bez przewijania strony.
+  const focusMoved = useRef(false);
   // Zapis szkicu dopiero po odczycie (inaczej pusty stan z serwera nadpisałby szkic) i nie po udanym „Biorę to”.
   const [draftLoaded, setDraftLoaded] = useState(false);
   const draftDone = useRef(false);
@@ -220,6 +283,12 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
     document.getElementById(proposal ? "proposal-heading" : "manual-pick-heading")?.focus();
   }, [proposal, fragments]);
 
+  useEffect(() => {
+    if (!focusMoved.current) return;
+    focusMoved.current = false;
+    document.getElementById("proposal-heading")?.focus({ preventScroll: true });
+  }, [proposal]);
+
   // Po „Wstecz” z /dzisiaj przeglądarka może przywrócić stronę z pamięci (bfcache) ze stanem „saving”;
   // bez tego przyciski zostałyby wyłączone do przeładowania (F3 z przeglądu fazy 4).
   useEffect(() => {
@@ -253,6 +322,7 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
     setStatus("sorting");
     setMessage("");
     setProposal(null);
+    setMoved("");
     setCanManual(false);
     setFragments(null);
     const { ok, status: httpStatus, data } = await postJson("/api/proposal", { dumpText: text });
@@ -313,9 +383,55 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
     setFragments(next);
   }
 
-  async function accept() {
+  /** Każda zmiana propozycji: stan, zdanie o skutku i fokus na „Dzisiaj”, bo kliknięty przycisk zniknął. */
+  function applyMove(next: Proposal, text: string) {
+    setProposal(next);
+    setMoved(text);
+    setMessage("");
+    setQuestion(null);
+    focusMoved.current = true;
+  }
+
+  const waits = (item: PlanDraftItem) => `„${item.title}” poczeka w „Później”.`;
+
+  function putLater(item: PlanDraftItem) {
     if (!proposal) return;
-    await savePlan([...proposal.today, ...proposal.later]);
+    if (isUrgent(item, dayKey(new Date()))) setQuestion({ kind: "deadline", item, then: "move" });
+    else applyMove(moveToLater(proposal, item, false), waits(item));
+  }
+
+  function putToday(item: PlanDraftItem) {
+    if (!proposal) return;
+    if (isTodayFull(proposal)) setQuestion({ kind: "swap", incoming: item });
+    else applyMove(moveToToday(proposal, item), `„${item.title}” jest na dziś.`);
+  }
+
+  function chooseSwap(outgoing: PlanDraftItem, incoming: PlanDraftItem) {
+    if (!proposal) return;
+    if (isUrgent(outgoing, dayKey(new Date()))) {
+      setQuestion({ kind: "deadline", item: outgoing, then: { swapFor: incoming } });
+    } else applyMove(swapToday(proposal, outgoing, incoming, false), waits(outgoing));
+  }
+
+  function confirmDeadline({ item, then }: Extract<Question, { kind: "deadline" }>) {
+    if (!proposal) return;
+    if (then === "save") {
+      const next = confirmLater(proposal, item);
+      setProposal(next);
+      setQuestion(null);
+      void accept(next);
+    } else if (then === "move") applyMove(moveToLater(proposal, item, true), waits(item));
+    else applyMove(swapToday(proposal, item, then.swapFor, true), waits(item));
+  }
+
+  async function accept(plan: Proposal) {
+    // Termin na dziś w „Później” bez potwierdzenia: nadmiar pilnych po zamianie albo propozycja sprzed 4:00 (reguła 7).
+    const pending = unconfirmedDeadline(plan, dayKey(new Date()));
+    if (pending) {
+      setQuestion({ kind: "deadline", item: pending, then: "save" });
+      return;
+    }
+    await savePlan([...plan.today, ...plan.later]);
   }
 
   async function saveManual(selected: string[]) {
@@ -324,7 +440,7 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
   }
 
   /** Wspólny zapis „Biorę to” i „Biorę te rzeczy”: przy błędzie tekst, propozycja i wybór zostają. */
-  async function savePlan(items: ProposalItem[]) {
+  async function savePlan(items: (ProposalItem | PlanDraftItem)[]) {
     setStatus("saving");
     setMessage("");
     const { ok, data } = await postJson("/api/plan", { dumpText: text, items });
@@ -352,6 +468,10 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
     setFragments(null);
     setEditing(false);
   }
+
+  const closeQuestion = () => {
+    setQuestion(null);
+  };
 
   const busy = status !== "idle";
   const note = proposal ? laterNote(proposal.today.length, proposal.later.length) : "";
@@ -511,7 +631,16 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
             {proposal.today.length > 0 ? (
               <ul className="mt-3 flex flex-col gap-2">
                 {proposal.today.map((item, index) => (
-                  <ItemCard key={item.source_text + item.title} item={item} n={index + 1} />
+                  <ItemCard key={item.source_text + item.title} item={item} n={index + 1}>
+                    <MoveButton
+                      to="later"
+                      item={item}
+                      disabled={busy}
+                      onClick={() => {
+                        putLater(item);
+                      }}
+                    />
+                  </ItemCard>
                 ))}
               </ul>
             ) : (
@@ -520,6 +649,9 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
               </p>
             )}
 
+            <p role="status" aria-live="polite" className="text-sm font-medium break-words not-empty:mt-3">
+              {moved}
+            </p>
             {note ? <p className="text-lavender-ink mt-3 text-sm font-medium">{note}</p> : null}
 
             {/* „Później” bez licznika pozycji (reguła 2): zwijany wiersz. */}
@@ -536,7 +668,16 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
                 </summary>
                 <ul className="flex flex-col gap-2 pb-4">
                   {proposal.later.map((item) => (
-                    <ItemCard key={item.source_text + item.title} item={item} />
+                    <ItemCard key={item.source_text + item.title} item={item}>
+                      <MoveButton
+                        to="today"
+                        item={item}
+                        disabled={busy}
+                        onClick={() => {
+                          putToday(item);
+                        }}
+                      />
+                    </ItemCard>
                   ))}
                 </ul>
               </details>
@@ -544,11 +685,45 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
           </section>
 
           <div className={stickyAction}>
-            <Button type="button" disabled={busy} onClick={() => void accept()} className={primaryPill}>
+            <Button type="button" disabled={busy} onClick={() => void accept(proposal)} className={primaryPill}>
               <Check aria-hidden="true" className="size-5" strokeWidth={2.5} />
               {status === "saving" ? "Zapisuję…" : "Biorę to"}
             </Button>
           </div>
+
+          {question?.kind === "swap" ? (
+            <AdjustDialog
+              key="swap"
+              title="Którą sprawę odłożyć?"
+              actions={proposal.today.map((item) => ({
+                label: item.title,
+                onClick: () => {
+                  chooseSwap(item, question.incoming);
+                },
+              }))}
+              cancelLabel="Wróć"
+              onCancel={closeQuestion}
+            >
+              Na dziś są już trzy. Wybierz, która zrobi miejsce dla „{question.incoming.title}”.
+            </AdjustDialog>
+          ) : null}
+          {question?.kind === "deadline" ? (
+            <AdjustDialog
+              key={`deadline-${question.item.source_text}`}
+              title="Odłożyć mimo terminu?"
+              primary={{
+                label: "Odłóż",
+                onClick: () => {
+                  confirmDeadline(question);
+                },
+              }}
+              cancelLabel={question.then === "move" ? "Zostaw na dziś" : "Wróć"}
+              onCancel={closeQuestion}
+            >
+              „{question.item.title}” ma termin {formatDue(question.item.due_date ?? "")}. Po „Biorę to” znajdziesz ją
+              pod planem, w „Z terminem na dziś”.
+            </AdjustDialog>
+          ) : null}
         </>
       ) : null}
     </div>
