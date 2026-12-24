@@ -1,5 +1,5 @@
 import { dayKey } from "./day";
-import type { ProposalItem } from "./proposal";
+import type { PlanDraftItem } from "./proposal";
 
 // Szkic zrzutu w przeglądarce (S-03, FR-004): tekst i propozycja przetrwają przeładowanie, przejście pod inny
 // adres i zamknięcie karty przez system telefonu. Plik trafia do paczki klienta (wyspa DumpFlow i skrypt paska),
@@ -26,8 +26,8 @@ export interface DraftStorage {
 }
 
 export interface DraftProposal {
-  today: ProposalItem[];
-  later: ProposalItem[];
+  today: PlanDraftItem[];
+  later: PlanDraftItem[];
 }
 
 export interface Draft {
@@ -47,7 +47,7 @@ const draftKey = (userId: string) => `${DRAFT_PREFIX}${userId}`;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-function isProposalItem(value: unknown): value is ProposalItem {
+function isProposalItem(value: unknown): value is PlanDraftItem {
   return (
     isRecord(value) &&
     typeof value.title === "string" &&
@@ -55,11 +55,12 @@ function isProposalItem(value: unknown): value is ProposalItem {
     typeof value.source_text === "string" &&
     (value.bucket === "today" || value.bucket === "later") &&
     typeof value.is_hard === "boolean" &&
-    (value.due_date === null || typeof value.due_date === "string")
+    (value.due_date === null || typeof value.due_date === "string") &&
+    (value.later_confirmed === undefined || typeof value.later_confirmed === "boolean")
   );
 }
 
-const isItemList = (value: unknown): value is ProposalItem[] => Array.isArray(value) && value.every(isProposalItem);
+const isItemList = (value: unknown): value is PlanDraftItem[] => Array.isArray(value) && value.every(isProposalItem);
 
 function isProposal(value: unknown): value is DraftProposal {
   return isRecord(value) && isItemList(value.today) && isItemList(value.later);

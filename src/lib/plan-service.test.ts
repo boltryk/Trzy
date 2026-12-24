@@ -279,11 +279,40 @@ describe("runPlan", () => {
     expect(plan.items.filter((i) => i.bucket === "later").map((i) => i.position)).toEqual([0, 1]);
   });
 
-  it("podmienione dane z przeglądarki: 5 pozycji na dziś → zapisane najwyżej 3", async () => {
+  it("podmienione dane z przeglądarki: 5 pozycji na dziś → 422 i nic nie zapisane (reguła 1)", async () => {
     const store = new FakeStore();
     const forged = (await proposalItems()).map((i) => ({ ...(i as object), bucket: "today" }));
-    await runPlan({ dumpText: SAMPLE_DUMP, items: forged }, { store, now: NOW });
-    expect(store.plans[0]?.items.filter((i) => i.bucket === "today")).toHaveLength(3);
+    const result = await runPlan({ dumpText: SAMPLE_DUMP, items: forged }, { store, now: NOW });
+    expect(result).toEqual({ status: 422, body: { error: MESSAGES.tooMany, code: "too_many_today" } });
+    expect(store.plans).toHaveLength(0);
+  });
+
+  // S-02: 29.11 termin raportu z MockProvider jest „na dziś”.
+  describe("podział ustalony przez użytkownika (S-02)", () => {
+    const DEADLINE_DAY = () => new Date("2026-11-29T09:00:00Z");
+    const report = async (over: object) =>
+      (await proposalItems()).map((item) =>
+        (item as { is_hard: boolean }).is_hard ? { ...(item as object), bucket: "later", ...over } : item,
+      );
+
+    it("odłożony termin na dziś bez potwierdzenia → 409 i nic nie zapisane (reguła 7)", async () => {
+      const store = new FakeStore();
+      const items = await report({});
+      const result = await runPlan({ dumpText: SAMPLE_DUMP, items }, { store, now: DEADLINE_DAY });
+      expect(result).toEqual({ status: 409, body: { error: MESSAGES.deadline, code: "deadline_unconfirmed" } });
+      expect(store.plans).toHaveLength(0);
+    });
+
+    it("z potwierdzeniem zostaje w „Później”, a flaga nie trafia do bazy", async () => {
+      const store = new FakeStore();
+      const items = await report({ later_confirmed: true });
+      const result = await runPlan({ dumpText: SAMPLE_DUMP, items }, { store, now: DEADLINE_DAY });
+      expect(result.status).toBe(200);
+      const saved = store.plans[0]?.items ?? [];
+      expect(saved.filter((i) => i.is_hard).map((i) => i.bucket)).toEqual(["later"]);
+      expect(saved.filter((i) => i.bucket === "today")).toHaveLength(2);
+      expect(saved.some((i) => "later_confirmed" in i)).toBe(false);
+    });
   });
 
   it("pozycja spoza zrzutu dopisana w przeglądarce nie trafia do bazy", async () => {
