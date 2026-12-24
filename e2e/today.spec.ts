@@ -8,6 +8,8 @@ test("zrzut trafia do „Dzisiaj” dopiero po „Biorę to”", async ({ page }
 
   for (const title of TODAY_TITLES) await expect(page.getByText(title, { exact: true })).toBeVisible();
 
+  await expect(page.getByText("Na dziś trzy, reszta poczeka w „Później”.")).toBeVisible();
+
   // Reguła 3: sama propozycja niczego nie zapisuje.
   await page.goto("/dzisiaj");
   await expect(page.getByText("Na dziś nie masz jeszcze planu.")).toBeVisible();

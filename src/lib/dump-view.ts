@@ -2,6 +2,9 @@
 // (jeden fioletowy przycisk), a tekst zrzutu zawsze da się poprawić. Czysta funkcja, żeby testy
 // sprawdzały te reguły bez renderowania komponentu (DumpFlow tylko z niej korzysta).
 
+// Limit 3 z fragments.ts, a nie z proposal.ts: tamten plik wciągnąłby zod do paczki przeglądarki.
+import { MAX_MANUAL } from "./fragments";
+
 /** Główna akcja ekranu: jedyny fioletowy przycisk. */
 export type PrimaryAction = "sort" | "consent" | "accept" | "manual-save";
 
@@ -24,6 +27,15 @@ export interface DumpView {
   sortButton: SortButton;
   /** Pole tekstu zwinięte do ramki z „Popraw tekst”. */
   textCollapsed: boolean;
+}
+
+/**
+ * Zdanie przy „Później” w propozycji: limit 3 to sposób działania, a nie ucięcie (uwaga Karoliny, 5.12).
+ * Bez liczby odłożonych spraw (reguła 2). Przy pustym „Dzisiaj” ekran ma już własne zdanie, więc tu nic.
+ */
+export function laterNote(todayCount: number, laterCount: number): string {
+  if (laterCount === 0 || todayCount === 0) return "";
+  return todayCount >= MAX_MANUAL ? "Na dziś trzy, reszta poczeka w „Później”." : "Reszta poczeka w „Później”.";
 }
 
 export function dumpView(state: DumpViewState): DumpView {
