@@ -32,13 +32,16 @@ Sięga po produkt rano przed startem dnia oraz w ciągu dnia, gdy wpadają nowe 
 ## Success Criteria
 
 ### Primary
+
 - Autor sam używa Trzy przez 2 tygodnie.
 
 ### Secondary
+
 - Czas do wartości poniżej 60 sekund: od otwarcia aplikacji do zatwierdzonego planu dnia.
 - Ludzie wracają po przerwie: tester po kilku dniach nieobecności wraca i układa nowy plan.
 
 ### Guardrails
+
 - Nigdy więcej niż 3 pozycje w „Dzisiaj”, niezależnie od treści propozycji.
 - Żadnej winy ani zaległości: brak liczników, czerwonych znaczników, streaków i komunikatów „X dni nieobecności”.
 - Prywatność zrzutów: treść nie trafia do logów; do zewnętrznego przetwarzania propozycji nie trafia e-mail ani identyfikatory; użytkownik usuwa wszystkie swoje dane jednym przyciskiem.
@@ -52,6 +55,7 @@ Sięga po produkt rano przed startem dnia oraz w ciągu dnia, gdy wpadają nowe 
 - **Then** widzi do 3 rzeczy na dziś, każdą z pierwszym krokiem, oraz zwinięte „Później”, a po „Biorę to” plan jest zapisany
 
 #### Acceptance Criteria
+
 - „Dzisiaj” nigdy nie zawiera więcej niż 3 pozycji, nawet jeśli propozycja zawierała więcej.
 - Przed „Biorę to” nic nie jest zapisane.
 - Każda pozycja ma pierwszy krok.
@@ -59,12 +63,14 @@ Sięga po produkt rano przed startem dnia oraz w ciągu dnia, gdy wpadają nowe 
 ## Functional Requirements
 
 ### Logowanie
+
 - FR-001: Użytkownik może zalogować się magic linkiem wysłanym na e-mail. Priority: must-have
   > Socrates: Counter-argument considered and rejected; it stands as written.
 - FR-002: Użytkownik może widzieć i zmieniać wyłącznie własne dane. Priority: must-have
   > Socrates: Counter-argument considered and rejected; it stands as written.
 
 ### Zrzut
+
 - FR-003: Użytkownik może wpisać lub wkleić zrzut w jedno pole na pierwszym ekranie, bez wybierania kategorii. Priority: must-have
   > Socrates: Counter-argument considered and rejected; it stands as written.
 - FR-004: Użytkownik może odzyskać niewysłany szkic zrzutu po utracie połączenia. Priority: must-have
@@ -73,6 +79,7 @@ Sięga po produkt rano przed startem dnia oraz w ciągu dnia, gdy wpadają nowe 
   > Socrates: Counter-argument considered and rejected; it stands as written.
 
 ### Propozycja
+
 - FR-006: Użytkownik może poprosić o uporządkowanie zrzutu i otrzymać propozycję: do 3 rzeczy na dziś, każda z pierwszym krokiem, oraz pozostałe w „Później”. Priority: must-have
   > Socrates: Counter-argument considered: "3 to za dużo w zły dzień — czasem nawet trzy rzeczy przytłaczają." Resolution: limit 3 zostaje bez zmian; to argument za „Nie ogarniam” (FR-016), nie za zmianą limitu.
 - FR-007: Użytkownik może przenosić pozycje między listami i zatwierdzić podział; przed zatwierdzeniem nic nie jest zapisane. Priority: must-have
@@ -83,6 +90,7 @@ Sięga po produkt rano przed startem dnia oraz w ciągu dnia, gdy wpadają nowe 
   > Socrates: Counter-argument considered: "pełny tryb ręczny to drugi produkt do zbudowania i testowania." Resolution: zawężone do zapisu zrzutu z ponowieniem później i ręcznego dodania do 3 pozycji na dziś.
 
 ### Dzisiaj
+
 - FR-010: Użytkownik może odhaczyć zrobioną pozycję w „Dzisiaj” i zobaczyć łagodny sygnał ukończenia (bez liczników i grywalizacji). Priority: must-have
   > Socrates: Counter-argument considered: "odhaczenie bez żadnej reakcji jest płaskie." Resolution: dodany mały, łagodny sygnał ukończenia; nadal bez liczników, streaków i punktów.
 - FR-011: Użytkownik może cofnąć ostatnią akcję. Priority: must-have
@@ -91,6 +99,7 @@ Sięga po produkt rano przed startem dnia oraz w ciągu dnia, gdy wpadają nowe 
   > Socrates: Counter-argument considered: "czysta kartka gubi rozpoczętą pracę." Resolution: dodana łagodna propozycja powrotu do rzeczy rozpoczętych wczoraj, bez wstydu i bez oznaczeń zaległości. Granica dnia 4:00 bez zmian.
 
 ### Później i prywatność
+
 - FR-013: Użytkownik może przejrzeć „Później”, domyślnie zwinięte i bez licznika; pozycje są archiwizowane po 14 dniach. Priority: must-have
   > Socrates: Counter-argument considered: "14 dni to arbitralny próg." Resolution: 14 dni zostaje na MVP; próg trafia do Open Questions do weryfikacji na testerach.
 - FR-014: Użytkownik może usunąć wszystkie swoje dane jednym przyciskiem, z jednym potwierdzeniem. Priority: must-have
@@ -99,6 +108,7 @@ Sięga po produkt rano przed startem dnia oraz w ciągu dnia, gdy wpadają nowe 
   > Socrates: Counter-argument considered and rejected; it stands as written.
 
 ### Zakres dodatkowy (po rdzeniu)
+
 - FR-016: Użytkownik może wybrać „Nie ogarniam” i dostać jedną rzecz z jednym krokiem. Priority: nice-to-have
   > Socrates: Counter-argument considered and rejected; it stands as written.
 - FR-017: Użytkownik może zainstalować aplikację na telefonie. Priority: nice-to-have
