@@ -17,7 +17,7 @@ export const DAILY_LIMIT = 20;
 export interface PlanStore {
   countRunsOn(day: string): Promise<number>;
   /** Do 30 tytułów aktywnych pozycji z „Później”, najnowsze najpierw. */
-  laterTitles(): Promise<string[]>;
+  laterTitles(day: string): Promise<string[]>;
   recordRun(run: AiRun): Promise<void>;
   createPlan(content: string, day: string, items: PlanItem[]): Promise<void>;
 }
@@ -110,7 +110,7 @@ export async function runProposal(input: unknown, deps: ProposalDeps): Promise<S
 
   let laterTitles: string[] = [];
   try {
-    laterTitles = await deps.store.laterTitles();
+    laterTitles = await deps.store.laterTitles(today);
   } catch (err) {
     // Tytuły tylko pomagają uniknąć duplikatów; bez nich propozycja nadal ma sens.
     logStoreError("plan.later_titles.failed", err);

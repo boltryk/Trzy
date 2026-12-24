@@ -26,12 +26,14 @@ class FakeStore implements PlanStore {
   failRecord = false;
   failCreate = false;
   titles: string[] = [];
+  titlesDay = "";
 
   countRunsOn(day: string) {
     if (this.failCount) return Promise.reject(new StoreError("PGRST301"));
     return Promise.resolve(this.runsBefore + this.runs.filter((r) => r.day_key === day).length);
   }
-  laterTitles() {
+  laterTitles(day: string) {
+    this.titlesDay = day;
     return Promise.resolve(this.titles);
   }
   recordRun(run: AiRun) {
@@ -182,6 +184,8 @@ describe("runProposal", () => {
     const propose = vi.spyOn(MockProvider.prototype, "propose");
     await runProposal({ dumpText: SAMPLE_DUMP }, deps(store));
     expect(propose).toHaveBeenCalledWith({ dumpText: SAMPLE_DUMP, laterTitles: ["Umówić dentystę"] });
+    // Magazyn dostaje bieżący dzień, bo pomija sprawy ukryte po 14 dniach (S-06).
+    expect(store.titlesDay).toBe(store.runs[0]?.day_key);
   });
 });
 

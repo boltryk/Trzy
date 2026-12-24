@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { freshLaterFilter } from "./later";
 import { StoreError, type AiRun, type PlanItem, type PlanStore } from "./plan-service";
 
 // Adapter PlanStore na kliencie Supabase z sesją użytkownika: każde zapytanie przechodzi przez RLS.
@@ -21,13 +22,16 @@ export function supabaseStore(db: SupabaseClient, userId: string): PlanStore {
       return count ?? 0;
     },
 
-    async laterTitles() {
+    // Tylko sprawy, które użytkownik jeszcze widzi (S-06): prompt każe modelowi nie tworzyć ponownie spraw
+    // z tej listy, więc ukryta po 14 dniach, a wpisana drugi raz, przepadłaby.
+    async laterTitles(day: string) {
       const { data, error } = await db
         .from("items")
         .select("title")
         .eq("user_id", userId)
         .eq("bucket", "later")
         .eq("status", "active")
+        .or(freshLaterFilter(day))
         .order("created_at", { ascending: false })
         .limit(30);
       if (error) fail(error);

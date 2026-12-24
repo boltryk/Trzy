@@ -1,12 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { ItemStatus } from "./item-status";
+import { freshLaterFilter, isFreshLater, laterCutoff } from "./later";
 import { MAX_TODAY } from "./proposal";
 
 /** Jeden plan ma najwyżej 30 pozycji (MAX_ITEMS w proposal.ts), więc 30 wierszy mieści całą grupę planu. */
 const MAX_PLAN_ROWS = 30;
 
-/** Najwięcej minionych terminów w sekcji (terminy na dziś bez limitu); więcej to sygnał do przeglądu „Później” (S-06). */
+/** Najwięcej minionych terminów w sekcji pod planem (terminy na dziś bez limitu); reszta jest w „Później” (S-06). */
 const MAX_DUE_ROWS = 20;
 
 // Widok dnia liczony przy odczycie (S-05, decyzje 2 i 3): bez crona i bez zapisu przy otwarciu /dzisiaj.
@@ -40,6 +41,8 @@ export interface DayView {
   plan: TodayItem[];
   due: TodayItem[];
   continuation: TodayItem[];
+  /** Zwinięte „Później”: wszystko aktywne, czego nie ma wyżej na stronie (S-06). */
+  later: TodayItem[];
 }
 
 const isShownStatus = (status: string): status is ItemStatus => status === "active" || status === "done";
@@ -100,6 +103,7 @@ const dueKey = (item: Pick<TodayItem, "title" | "due_date">) =>
 /**
  * Pozycje z „Później” (isLater) z twardym terminem na dziś lub minionym, bez tych, które już są w planie
  * dnia (ten sam tytuł i termin), bez duplikatów z różnych zrzutów; najwcześniejszy termin pierwszy.
+ * Minionych najwyżej MAX_DUE_ROWS; kolejne trafiają do „Później” (laterFrom), więc nic nie ginie (reguła 7).
  */
 export function dueFromLater(rows: DayRow[], day: string, plan: TodayItem[]): TodayItem[] {
   const planIds = new Set(plan.map((item) => item.id));
@@ -114,9 +118,11 @@ export function dueFromLater(rows: DayRow[], day: string, plan: TodayItem[]): To
         a.id.localeCompare(b.id),
     );
   const result: TodayItem[] = [];
+  let overdue = 0;
   for (const row of candidates) {
     const key = dueKey(row);
     if (seen.has(key)) continue;
+    if (row.due_date !== null && row.due_date < day && ++overdue > MAX_DUE_ROWS) continue;
     seen.add(key);
     result.push(toItem(row, "active"));
   }
@@ -141,13 +147,45 @@ export function continuationFrom(rows: DayRow[], day: string, due: TodayItem[]):
     .map((row) => toItem(row, "active"));
 }
 
-/** Plan, terminy i kandydaci do kontynuacji z jednego zbioru wierszy (duplikaty z kilku zapytań po id). */
+/**
+ * Zwinięte „Później” (S-06): aktywne sprawy, których nie ma w `shown` (plan, terminy, widoczna karta z wczoraj),
+ * młodsze niż 14 dni albo z ważnym terminem (isFreshLater); najnowszy zrzut pierwszy.
+ * Ta sama sprawa (tytuł i data) wpisana ponownie jest widoczna raz, w nowszej wersji (decyzja autora 24.12);
+ * starsza kopia nie wraca też po odhaczeniu nowszej, dlatego do porównania bierzemy również zrobione.
+ */
+export function laterFrom(rows: DayRow[], day: string, shown: TodayItem[]): TodayItem[] {
+  const shownIds = new Set(shown.map((item) => item.id));
+  const seen = new Set(shown.map(dueKey));
+  const result: TodayItem[] = [];
+  const newestFirst = rows
+    .filter((row) => isShownStatus(row.status) && !shownIds.has(row.id))
+    .sort(
+      (a, b) =>
+        toTime(b.created_at) - toTime(a.created_at) ||
+        a.dump_id.localeCompare(b.dump_id) ||
+        // W jednym zrzucie numeracja jest osobna dla „today” i „later”: najpierw sprawy, które były w planie.
+        b.bucket.localeCompare(a.bucket) ||
+        a.position - b.position,
+    );
+  for (const row of newestFirst) {
+    const key = dueKey(row);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (row.status === "active" && isFreshLater(row, day)) result.push(toItem(row, "active"));
+  }
+  return result;
+}
+
+/** Plan, terminy, kandydaci do kontynuacji i „Później” z jednego zbioru wierszy (duplikaty z kilku zapytań po id). */
 export function dayView(rows: DayRow[], day: string): DayView {
   const unique = [...new Map(rows.map((row) => [row.id, row])).values()];
   const plan = latestPlan(unique, day);
   const due = dueFromLater(unique, day, plan);
   const continuation = continuationFrom(unique, day, due);
-  return { plan, due, continuation };
+  // Karta z wczoraj jest na ekranie tylko przy pustym planie; w innym razie jej sprawy są w „Później”.
+  const shown = [...plan, ...due, ...(plan.length === 0 ? continuation : [])];
+  const later = laterFrom(unique, day, shown);
+  return { plan, due, continuation, later };
 }
 
 export class TodayReadError extends Error {
@@ -161,7 +199,7 @@ const DAY_ROW_COLUMNS =
 
 /** Klient z sesją użytkownika (RLS). Tylko odczyt. Z błędu przenosimy tylko `code` (reguła 6). */
 export async function loadDay(db: SupabaseClient, userId: string, day: string): Promise<DayView> {
-  const [today, dueToday, overdue, previous] = await Promise.all([
+  const [today, fresh, done, previous] = await Promise.all([
     db
       .from("items")
       .select(DAY_ROW_COLUMNS)
@@ -169,26 +207,26 @@ export async function loadDay(db: SupabaseClient, userId: string, day: string): 
       .eq("day_key", day)
       .order("planned_at", { ascending: false })
       .limit(MAX_PLAN_ROWS),
-    // Terminy na dziś osobno i bez limitu (F1 z przeglądu implementacji): zaległe nie mogą ich wypchnąć (reguła 7).
-    // Bez filtra bucket: termin ze starszego planu dnia albo z wczoraj też jest w „Później” (F2).
+    // Wszystko, co aktywne i widoczne (S-06): sprawy z 14 dni, z datą od dziś i minione twarde terminy.
+    // Bez limitu i bez filtra bucket: zaległe nie mogą wypchnąć terminu na dziś (F1 z przeglądu S-05, reguła 7),
+    // a sprawa ze starszego planu dnia albo z wczoraj też jest w „Później” (F2).
+    // Ten sam filtr ma laterTitles w plan-store.ts; tu błąd zapytania widać od razu, tam tylko w logu.
     db
       .from("items")
       .select(DAY_ROW_COLUMNS)
       .eq("user_id", userId)
       .eq("status", "active")
-      .eq("is_hard", true)
-      .eq("due_date", day),
-    // Minione terminy: najstarsze pierwsze, z limitem; id rozstrzyga remis, żeby wynik był stały.
-    db
-      .from("items")
-      .select(DAY_ROW_COLUMNS)
-      .eq("user_id", userId)
-      .eq("status", "active")
-      .eq("is_hard", true)
-      .lt("due_date", day)
+      .or(freshLaterFilter(day))
       .order("due_date")
-      .order("id")
-      .limit(MAX_DUE_ROWS),
+      .order("id"),
+    // Zrobione z 14 dni: nowsza zrobiona kopia zasłania starszą aktywną (laterFrom).
+    db
+      .from("items")
+      .select(DAY_ROW_COLUMNS)
+      .eq("user_id", userId)
+      .eq("status", "done")
+      .gte("day_key", laterCutoff(day))
+      .order("created_at", { ascending: false }),
     // Sortowanie trzyma grupę planu w jednym ciągu, a grupa ma najwyżej 30 wierszy.
     db
       .from("items")
@@ -201,11 +239,12 @@ export async function loadDay(db: SupabaseClient, userId: string, day: string): 
       .order("dump_id")
       .limit(MAX_PLAN_ROWS),
   ]);
-  for (const { error } of [today, dueToday, overdue, previous]) {
+  const results = [today, fresh, done, previous];
+  for (const { error } of results) {
     if (error) throw new TodayReadError(error.code);
   }
   return dayView(
-    [...(today.data ?? []), ...(dueToday.data ?? []), ...(overdue.data ?? []), ...(previous.data ?? [])] as DayRow[],
+    results.flatMap(({ data }) => (data ?? []) as DayRow[]),
     day,
   );
 }

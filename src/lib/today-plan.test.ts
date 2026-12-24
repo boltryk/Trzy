@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { freshLaterFilter, isFreshLater } from "./later";
 import {
   continuationFrom,
   dayView,
   dueFromLater,
   isLater,
+  laterFrom,
   latestPlan,
   loadDay,
   planOrder,
@@ -337,7 +339,60 @@ describe("continuationFrom", () => {
   });
 });
 
-// Atrapa PostgREST w pamięci: wykonuje eq/lt/lte/order/limit na tablicy wierszy, żeby test sprawdzał
+describe("laterFrom i „Później” w dayView (S-06)", () => {
+  const T1 = "2026-11-29T08:00:00Z";
+  const T2 = "2026-11-29T12:00:00Z";
+
+  it("każda aktywna sprawa jest dokładnie w jednym miejscu", () => {
+    const rows = [
+      row("nowy", 0, T2),
+      row("nowy", 0, T2, "later", "active", { id: "nowy-l0", title: "na potem" }),
+      row("nowy", 1, T2, "later", "active", { id: "nowy-l1", title: "bank", is_hard: true, due_date: DAY }),
+      row("rano", 0, T1),
+      row("wczoraj", 0, "2026-11-28T08:00:00Z", "today", "active", { day_key: YESTERDAY }),
+    ];
+    const view = dayView(rows, DAY);
+    expect(ids(view.plan)).toEqual(["nowy-0"]);
+    expect(ids(view.due)).toEqual(["nowy-l1"]);
+    // Plan nie jest pusty, więc karty z wczoraj nie widać i jej sprawa jest w „Później”.
+    expect(ids(view.later)).toEqual(["nowy-l0", "rano-0", "wczoraj-0"]);
+  });
+
+  it("przy pustym planie sprawy z karty „Z wczoraj” nie powtarzają się w „Później”", () => {
+    const rows = [
+      row("wczoraj", 0, "2026-11-28T08:00:00Z", "today", "active", { day_key: YESTERDAY }),
+      row("wczoraj", 1, "2026-11-28T08:00:00Z", "later", "active", { day_key: YESTERDAY }),
+    ];
+    const view = dayView(rows, DAY);
+    expect(ids(view.continuation)).toEqual(["wczoraj-0"]);
+    expect(ids(view.later)).toEqual(["wczoraj-1"]);
+  });
+
+  it("ta sama sprawa wpisana dwa razy jest widoczna raz, w nowszej wersji", () => {
+    const rows = [
+      row("stary", 0, T1, "later", "active", { title: "Kupić karmę" }),
+      row("nowy", 0, T2, "later", "active", { title: " kupić karmę " }),
+    ];
+    expect(ids(laterFrom(rows, DAY, []))).toEqual(["nowy-0"]);
+  });
+
+  it("starsza kopia nie wraca po odhaczeniu nowszej, a zrobiona starsza nie zasłania nowszej", () => {
+    const copy = (dump: string, at: string, status: string) =>
+      row(dump, 0, at, "later", status, { title: "Kupić karmę" });
+    expect(laterFrom([copy("stary", T1, "active"), copy("nowy", T2, "done")], DAY, [])).toEqual([]);
+    expect(ids(laterFrom([copy("stary", T1, "done"), copy("nowy", T2, "active")], DAY, []))).toEqual(["nowy-0"]);
+  });
+
+  it("ten sam tytuł z inną datą to osobna sprawa", () => {
+    const rows = [
+      row("a", 0, T1, "later", "active", { title: "Zapłacić czynsz", due_date: "2026-12-10" }),
+      row("b", 0, T2, "later", "active", { title: "Zapłacić czynsz", due_date: "2027-01-10" }),
+    ];
+    expect(ids(laterFrom(rows, DAY, []))).toEqual(["b-0", "a-0"]);
+  });
+});
+
+// Atrapa PostgREST w pamięci: wykonuje eq/lt/lte/gte/or/order/limit na tablicy wierszy, żeby test sprawdzał
 // zapytania loadDay (w tym limity), a nie tylko czystą funkcję dayView.
 type Cell = string | number | boolean | null;
 type Row = Record<string, Cell>;
@@ -353,6 +408,13 @@ function fakeDb(rows: DayRow[]): SupabaseClient {
       eq: (col: string, v: unknown) => (filters.push((r) => r[col] === v), builder),
       lt: (col: string, v: string) => (filters.push((r) => r[col] !== null && text(r[col]) < v), builder),
       lte: (col: string, v: string) => (filters.push((r) => r[col] !== null && text(r[col]) <= v), builder),
+      gte: (col: string, v: string) => (filters.push((r) => r[col] !== null && text(r[col]) >= v), builder),
+      // Tylko jeden filtr `or` w kodzie; inny napis ma wywrócić test, a nie przejść po cichu.
+      or: (filter: string) => {
+        expect(filter).toBe(freshLaterFilter(DAY));
+        filters.push((r) => isFreshLater(r as unknown as DayRow, DAY));
+        return builder;
+      },
       order: (col: string, opts?: { ascending?: boolean }) => (
         orders.push({ col, asc: opts?.ascending !== false }),
         builder
@@ -409,5 +471,29 @@ describe("loadDay", () => {
     expect(ids(view.due)).toContain("bank-0");
     // Strażnik (lekcja nr 7): zaległe też są widoczne, w granicy limitu.
     expect(view.due.filter((item) => item.id.startsWith("old"))).toHaveLength(20);
+    // S-06: zaległe ponad limit sekcji nie giną, są w „Później”, każdy raz.
+    expect(view.later.filter((item) => item.id.startsWith("old"))).toHaveLength(5);
+    expect(new Set([...ids(view.due), ...ids(view.later)]).size).toBe(view.due.length + view.later.length);
+  });
+
+  // S-06: zapytania muszą dowieźć „Później” spoza okna poprzedniego planu (30 wierszy) i starsze niż 14 dni z datą.
+  it("„Później” ma sprawy z 14 dni i stare z datą, bez starszych bez daty i bez odrzuconych", async () => {
+    const at = (dump: string, day: string, over: Partial<DayRow> = {}, status = "active") =>
+      row(dump, 0, `${day}T08:00:00Z`, "later", status, { day_key: day, ...over });
+    const yesterday = Array.from({ length: 30 }, (_, n) =>
+      row("y", n, "2026-11-28T08:00:00Z", "today", "done", { day_key: YESTERDAY }),
+    );
+    const view = await loadDay(
+      fakeDb([
+        ...yesterday,
+        at("swieza", "2026-11-15"),
+        at("stara", "2026-11-14"),
+        at("stara-z-data", "2026-10-01", { due_date: "2026-12-20" }),
+        at("odrzucona", "2026-11-27", {}, "dismissed"),
+      ]),
+      "u1",
+      DAY,
+    );
+    expect(ids(view.later)).toEqual(["swieza-0", "stara-z-data-0"]);
   });
 });
