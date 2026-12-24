@@ -38,7 +38,7 @@ Próg 14 dni sprawdzają testy automatyczne.
 1. **„Weź na dziś” z „Później”: nie w tej zmianie** (decyzja autora 24.12.2026), kandydat na następną. Funkcja `take_for_today` przyjmuje dziś tylko sprawy z ostatniego planu i tylko przy pustym planie dnia, więc wymaga migracji i nowej reguły dla limitu 3.
 2. **`CONSENT_VERSION` bez zmian** (decyzja autora 24.12.2026). Samo ograniczenie danych wysyłanych do modelu nie wymaga nowej zgody; wyjątek dopisany w `AGENTS.md`.
 3. **Ta sama sprawa wpisana dwa razy: widać tylko nowszą** (plan zaakceptowany przez autora 24.12.2026). Porównanie po tytule i dacie, jak w sekcji terminów (S-05, F2). Starsza kopia nie wraca po odhaczeniu nowszej i zostaje w historii. Podobne, ale inaczej nazwane sprawy nadal widać osobno.
-   **Doprecyzowanie po przeglądzie kodu (propozycja agenta, do potwierdzenia przez autora przed merge'em):** kopia to ta sama sprawa z **innego** zrzutu. Dwie sprawy o tym samym tytule w jednym zrzucie widać obie, żeby żadna nie zniknęła.
+   **Doprecyzowanie po przeglądzie kodu (potwierdzone przez autora 24.12.2026):** kopia to ta sama sprawa z **innego** zrzutu. Dwie sprawy o tym samym tytule w jednym zrzucie widać obie, żeby żadna nie zniknęła.
 
 ## Przegląd kodu (24.12.2026)
 
