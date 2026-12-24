@@ -23,7 +23,7 @@ Trzy to asystent dnia: „Masz dziś trzy rzeczy. Reszta może poczekać.” Uż
 
 ## Komendy
 
-Node 26 (`.nvmrc`). `npm run dev` (serwer na :4321), `npm run lint`, `npx astro check`, `npm run build`, `npm test` (testy jednostkowe, bez prawdziwego LLM), `npm run smoke` (logowanie, zrzut → propozycja → plan → `/dzisiaj` i izolacja drugiego użytkownika na działającym serwerze, `BASE_URL`; serwer musi mieć `AI_PROVIDER=mock`, a smoke wkleja `SAMPLE_DUMP`). Lokalny Supabase: `npx supabase start` (Docker). Produkcja: wdraża job `deploy` w CI po merge’u do `main`; ręcznie `npx wrangler deploy`, logi `npx wrangler tail trzy`. Pozostałe skrypty: `package.json`.
+Node 26 (`.nvmrc`). `npm run dev` (serwer na :4321), `npm run lint`, `npx astro check`, `npm run build`, `npm test` (testy jednostkowe, bez prawdziwego LLM), `npm run smoke` (logowanie, zrzut → propozycja → plan → `/dzisiaj` i izolacja drugiego użytkownika na działającym serwerze, `BASE_URL`; serwer musi mieć `AI_PROVIDER=mock`, a smoke wkleja `SAMPLE_DUMP`), `npm run e2e` (Playwright, klikanie w Chromium w rozmiarze telefonu; wymaga tego samego serwera co smoke). Lokalny Supabase: `npx supabase start` (Docker). Produkcja: wdraża job `deploy` w CI po merge’u do `main`; ręcznie `npx wrangler deploy`, logi `npx wrangler tail trzy`. Pozostałe skrypty: `package.json`.
 
 ## Struktura i konwencje
 
@@ -51,7 +51,7 @@ Node 26 (`.nvmrc`). `npm run dev` (serwer na :4321), `npm run lint`, `npx astro 
 
 ## Model danych i stack
 
-Model `items` (type oddzielony od bucket, `day_key` z granicą dnia 4:00 Europe/Warsaw): `context/research/idea-brief.md`. Warstwa AI jest za adapterem `AIProvider` (`src/lib/ai/provider.ts`; `propose` zwraca `unknown`, czyli dane niezaufane do walidacji). `MockProvider` z nazwanymi scenariuszami jest w `src/lib/ai/mock-provider.ts`; `OpenRouterProvider` w `src/lib/ai/openrouter-provider.ts`, wybór przez `getProvider()` (`src/lib/ai/index.ts`). Testy nie wołają prawdziwego LLM, tylko `MockProvider`. Testy jednostkowe (Vitest) leżą obok kodu jako `*.test.ts`. Playwright nie jest jeszcze zainstalowany — dodaj go przed pierwszym testem e2e.
+Model `items` (type oddzielony od bucket, `day_key` z granicą dnia 4:00 Europe/Warsaw): `context/research/idea-brief.md`. Warstwa AI jest za adapterem `AIProvider` (`src/lib/ai/provider.ts`; `propose` zwraca `unknown`, czyli dane niezaufane do walidacji). `MockProvider` z nazwanymi scenariuszami jest w `src/lib/ai/mock-provider.ts`; `OpenRouterProvider` w `src/lib/ai/openrouter-provider.ts`, wybór przez `getProvider()` (`src/lib/ai/index.ts`). Testy nie wołają prawdziwego LLM, tylko `MockProvider`. Testy jednostkowe (Vitest) leżą obok kodu jako `*.test.ts`. Testy klikania (Playwright, `e2e/*.spec.ts`) sprawdzają to, czego smoke nie widzi, czyli działanie wysp React; treść stron, RLS i izolację użytkowników sprawdza smoke. Każdy test loguje własnego użytkownika (`signIn` w `e2e/helpers.ts`); przed kliknięciem w wyspę poczekaj na `islandsReady`. Bez `trace`, nagrań i zrzutów w CI: repo jest publiczne, a zapis zawiera ciasteczko sesji.
 
 ## Poza zakresem
 
@@ -59,7 +59,7 @@ Wszystko z sekcji NOT NOW w `context/research/backlog.md` (integracje, powiadomi
 
 ## Praca z repozytorium
 
-- Zmiany przez gałąź i PR do `main`, jeden temat na PR. CI (`.github/workflows/ci.yml`): lint, `astro check`, testy jednostkowe, build oraz smoke na lokalnym Supabase — musi być zielone. Pre-commit (husky + lint-staged) uruchamia `eslint --fix` i `prettier`.
+- Zmiany przez gałąź i PR do `main`, jeden temat na PR. CI (`.github/workflows/ci.yml`): lint, `astro check`, testy jednostkowe, build oraz smoke i testy klikania na lokalnym Supabase — musi być zielone. Pre-commit (husky + lint-staged) uruchamia `eslint --fix` i `prettier`.
 - Commity po polsku, w trybie rozkazującym, bez prefiksów typu `feat:` (np. „Popraw cel wdrożenia na Cloudflare Workers”).
 - Sekretów (klucze OpenRouter, Supabase `service_role`) nie wolno commitować. Mają być w ustawieniach Cloudflare i w `.env` poza repozytorium.
 - Materiały kursu (`.claude/skills/`, `.claude/prompts/`, `CLAUDE.local.md`) nigdy nie trafiają do repozytorium (decyzja D14); są w `.gitignore`.
