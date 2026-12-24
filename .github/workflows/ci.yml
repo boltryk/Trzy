@@ -59,6 +59,14 @@ jobs:
           # DB_URL z supabase status: fixture „nowego dnia” w smoke przesuwa plan przez psql (S-05).
           source supabase.env
           BASE_URL=http://localhost:4321 SMOKE_DB_URL="$DB_URL" npm run smoke
+      # Wersja przeglądarki wynika z przypiętego @playwright/test.
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps --only-shell chromium
+      # Serwer z poprzedniego kroku nadal działa; ten sam lokalny Supabase i AI_PROVIDER=mock.
+      - name: Run browser tests (Playwright)
+        run: npm run e2e
+        env:
+          BASE_URL: http://localhost:4321
       - if: always()
         run: supabase stop --no-backup
 
