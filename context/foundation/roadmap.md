@@ -258,7 +258,7 @@ Zaakceptowany przez autora 24.12.2026 (decyzje D17, D18). Każdy wiersz to osobn
 | ID   | Change ID         | Outcome (user can …)                              | Prerequisites | Refs   | Uwaga                                                  |
 | ---- | ----------------- | ------------------------------------------------- | ------------- | ------ | ------------------------------------------------------ |
 | F-03 | page-shell        | (foundation) wspólny szkielet stron               | S-11          | FR-020 | ✅ PR #67, 25.12; `AppPage` i `AuthPage`               |
-| S-16 | desktop-layout    | wygodnie używać Trzy na komputerze                | F-03          | FR-020 | w toku; „Dzień i notatnik”, bez migracji i nowej zgody |
+| S-16 | desktop-layout    | wygodnie używać Trzy na komputerze                | F-03          | FR-020 | w toku; układ F, zastępuje „Dzień i notatnik” (PR #68) |
 | S-17 | desktop-shortcuts | używać skrótów klawiaturowych i przeciągania      | S-02, S-16    | FR-020 |                                                        |
 | S-20 | installable-app   | zainstalować aplikację na telefonie               | F-03          | FR-017 | sprawdzić logowanie z maila na iPhonie                 |
 | S-21 | one-thing-mode    | wybrać „Nie ogarniam” i dostać jedną rzecz        | S-12          | FR-016 | bez AI i bez migracji                                  |

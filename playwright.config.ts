@@ -24,7 +24,7 @@ export default defineConfig({
       use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } },
     },
     {
-      // Układ od 1024 px (S-16): boczna nawigacja i notatnik obok planu.
+      // Układ od 1024 px (S-16): górny pasek i pole koloru obok treści.
       name: "komputer",
       testMatch: "**/desktop.spec.ts",
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },

@@ -615,7 +615,7 @@ const steps = [
     { status: 409 },
   ],
   ["plan is saved", () => savePlan(), { status: 200 }],
-  // S-16: notatnik na komputerze nie wiedział o planie (np. z telefonu), więc serwer nie zastępuje go po cichu.
+  // S-16: strona nie wiedziała o planie (np. z drugiego urządzenia), więc serwer nie zastępuje go po cichu.
   [
     "unannounced replacement of today's plan is refused",
     planRefused((item) => item, 409, "plan_exists", { replaces_plan: false }),
