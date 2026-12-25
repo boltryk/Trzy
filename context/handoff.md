@@ -9,7 +9,9 @@ Punkt startowy dla nowej sesji agenta. Czytaj razem z `CLAUDE.md` (tryb nauki), 
 - **Kolejność (decyzja autora, zastępuje tę z 5.12):** porządki → S-06 → teksty po uwagach Karoliny → S-02 → B3 (godzina początku dnia), dalej według fal w roadmapie.
 - **Przed kolejnymi testerami:** polityka prywatności. Kod logowania jest ukryty w logach od PR #58 (`redact_query_string`); zostaje sprawdzenie w panelu Cloudflare, że `GET /auth/confirm` nie ma nic po `?`.
 - **S-06 `later-list-review` — zrobione i zarchiwizowane** (PR #60; archiwum: `context/archive/2026-12-24-later-list-review/`). Zwinięte „Później” na `/dzisiaj`, bez migracji, test na iPhonie ✅. Kopie tej samej sprawy z różnych zrzutów: widać nowszą; dwie sprawy o tym samym tytule w jednym zrzucie widać obie (decyzja autora). Do zrobienia po fakcie: porcje 2 i 3 przeglądu #60 oraz przegląd #57.
-- **F-02 Playwright:** PR #61, karta w `context/changes/e2e-playwright/` na jego gałęzi.
+- **F-02 Playwright (PR #61), S-10 teksty (PR #62), S-02 poprawianie propozycji (PR #63):** na produkcji. Karty w `context/changes/` (`e2e-playwright`, `tester-copy-fixes`, `adjust-proposal`) czekają na archiwum: S-10 i S-02 po teście autora na iPhonie. Przegląd #61, #62 i #63 do zrobienia po fakcie.
+- **Stan FR (25.12):** 15/15 koniecznych FR na produkcji (doszły FR-007, FR-008, FR-013).
+- **Następne:** G-2 (polityka prywatności, limit maili logowania, test 3.8), potem fala 3: B3 i S-14.
 - **Smoke:** do 24.12 kroki sprawdzające treść strony przechodziły zawsze; od PR #60 niepusta diagnostyka oblewa krok.
 - **Otwarte ręcznie:** test 3.8 S-05 na telefonie rano po 4:00 (karta „Z wczoraj możesz kontynuować”, `wrangler tail` przez hotspot).
 - **Biblioteki:** `npm audit fix` z wersjami sprzed co najmniej 7 dni. Zostaje 6 zgłoszeń z jednego źródła: `svgo` (zależność Astro) nie dopuszcza jeszcze poprawionych wersji głównych `css-what` i `domutils`. Paczek nie ma w `dist`; wrócić po nowym wydaniu `svgo`.

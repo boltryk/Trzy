@@ -39,18 +39,18 @@ Pracujący dorosły, który porzucił co najmniej dwa task managery, rano nie wi
 
 ## At a glance
 
-| ID   | Change ID                 | Outcome (user can …)                                                                                                                 | Prerequisites | PRD refs                                                                                          | Status   |
-| ---- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------- | -------- |
-| F-01 | test-harness-with-mock-ai | (foundation) testy jednostkowe działają w CI, a propozycję da się podstawić bez prawdziwego modelu                                   | —             | NFR prywatności, Business Logic                                                                   | done     |
-| S-01 | first-sorted-day          | wkleić zrzut, nacisnąć „Uporządkuj”, zatwierdzić „Biorę to” i zobaczyć do 3 rzeczy w „Dzisiaj”                                       | F-01          | US-01, FR-001, FR-002, FR-003, FR-006, NFR limitu zrzutu, NFR prywatności, NFR obsługi jedną ręką | done     |
-| S-02 | adjust-proposal           | przed zatwierdzeniem przenosić pozycje między listami; twardy termin trafia do „Później” tylko po potwierdzeniu                      | S-01          | US-01, FR-007, FR-008                                                                             | proposed |
-| S-03 | never-lose-dump           | nie stracić wpisanego tekstu: odzyskać szkic po utracie połączenia, a przy niedostępnym AI zapisać zrzut i ręcznie dodać do 3 rzeczy | S-01, F-01    | FR-004, FR-009                                                                                    | done     |
-| S-04 | today-done-and-undo       | odhaczyć zrobioną rzecz z łagodnym sygnałem i cofnąć ostatnią akcję                                                                  | S-01          | FR-010, FR-011                                                                                    | done     |
-| S-05 | new-day-reset             | zacząć nowy dzień z pustym „Dzisiaj”; niezrobione wracają do „Później”, rozpoczęte są łagodnie proponowane                           | S-04          | FR-012                                                                                            | done     |
-| S-06 | later-list-review         | przejrzeć zwinięte „Później” bez licznika; stare pozycje znikają po 14 dniach                                                        | S-01          | FR-013                                                                                            | done     |
-| S-07 | dump-history              | przeglądać, edytować i usuwać zapisane zrzuty                                                                                        | S-01          | FR-005                                                                                            | done     |
-| S-08 | delete-all-data           | usunąć wszystkie swoje dane jednym przyciskiem z jednym potwierdzeniem                                                               | S-01          | FR-014                                                                                            | done     |
-| S-09 | ai-consent                | przed pierwszym uporządkowaniem zobaczyć, jakie dane idą do zewnętrznego przetwarzania, i wyrazić zgodę                              | S-01          | FR-015                                                                                            | done     |
+| ID   | Change ID                 | Outcome (user can …)                                                                                                                 | Prerequisites | PRD refs                                                                                          | Status |
+| ---- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------- | ------ |
+| F-01 | test-harness-with-mock-ai | (foundation) testy jednostkowe działają w CI, a propozycję da się podstawić bez prawdziwego modelu                                   | —             | NFR prywatności, Business Logic                                                                   | done   |
+| S-01 | first-sorted-day          | wkleić zrzut, nacisnąć „Uporządkuj”, zatwierdzić „Biorę to” i zobaczyć do 3 rzeczy w „Dzisiaj”                                       | F-01          | US-01, FR-001, FR-002, FR-003, FR-006, NFR limitu zrzutu, NFR prywatności, NFR obsługi jedną ręką | done   |
+| S-02 | adjust-proposal           | przed zatwierdzeniem przenosić pozycje między listami; twardy termin trafia do „Później” tylko po potwierdzeniu                      | S-01          | US-01, FR-007, FR-008                                                                             | done   |
+| S-03 | never-lose-dump           | nie stracić wpisanego tekstu: odzyskać szkic po utracie połączenia, a przy niedostępnym AI zapisać zrzut i ręcznie dodać do 3 rzeczy | S-01, F-01    | FR-004, FR-009                                                                                    | done   |
+| S-04 | today-done-and-undo       | odhaczyć zrobioną rzecz z łagodnym sygnałem i cofnąć ostatnią akcję                                                                  | S-01          | FR-010, FR-011                                                                                    | done   |
+| S-05 | new-day-reset             | zacząć nowy dzień z pustym „Dzisiaj”; niezrobione wracają do „Później”, rozpoczęte są łagodnie proponowane                           | S-04          | FR-012                                                                                            | done   |
+| S-06 | later-list-review         | przejrzeć zwinięte „Później” bez licznika; stare pozycje znikają po 14 dniach                                                        | S-01          | FR-013                                                                                            | done   |
+| S-07 | dump-history              | przeglądać, edytować i usuwać zapisane zrzuty                                                                                        | S-01          | FR-005                                                                                            | done   |
+| S-08 | delete-all-data           | usunąć wszystkie swoje dane jednym przyciskiem z jednym potwierdzeniem                                                               | S-01          | FR-014                                                                                            | done   |
+| S-09 | ai-consent                | przed pierwszym uporządkowaniem zobaczyć, jakie dane idą do zewnętrznego przetwarzania, i wyrazić zgodę                              | S-01          | FR-015                                                                                            | done   |
 
 ## Streams
 
@@ -116,7 +116,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Przeniesienie do „Dzisiaj” musi respektować limit 3 tak samo jak propozycja z AI; reguła 7 (twardy termin) łatwo ucieka, jeśli potwierdzenie jest tylko w interfejsie.
-- **Status:** proposed
+- **Status:** done
 
 ### S-03: Nie tracę wpisanego tekstu
 
@@ -165,7 +165,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Unknowns:**
   - Czy archiwizacja „Później” po 14 dniach to właściwy próg? — Owner: autor. Block: no (MVP zostaje przy 14 dniach, weryfikacja na testerach).
 - **Risk:** Archiwizacja bez zadań w tle (według `tech-stack.md` przy pierwszym otwarciu) musi być przewidywalna i nie może wyglądać jak kara.
-- **Status:** proposed
+- **Status:** done
 
 ### S-07: Historia zrzutów
 
@@ -232,14 +232,14 @@ Zaakceptowany przez autora 24.12.2026 (decyzje D17, D18). Każdy wiersz to osobn
 
 ### M-1: dokończenie
 
-| ID   | Change ID          | Outcome (user can …)                                                            | Prerequisites | Refs            | Uwaga                                                                        |
-| ---- | ------------------ | ------------------------------------------------------------------------------- | ------------- | --------------- | ---------------------------------------------------------------------------- |
-| S-06 | later-list-review  | przejrzeć zwinięte „Później”                                                    | S-01          | FR-013          | zrobione 24.12 (PR #60)                                                      |
-| F-02 | e2e-playwright     | (foundation) kliknięcia w przeglądarce są sprawdzane w CI                       | —             | —               | przed S-02                                                                   |
-| S-10 | tester-copy-fixes  | rozumieć, że limit 3 jest celowy, i jak działa logowanie; potwierdzić „Wyloguj” | S-06          | backlog (5.12)  | teksty odsyłają do „Później”                                                 |
-| S-02 | adjust-proposal    | przenosić pozycje przed zatwierdzeniem                                          | S-10, F-02    | FR-007, FR-008  | zmiana API i walidatora: dziś serwer sam przywraca pilny termin do „Dzisiaj” |
-| G-1  | redact-login-token | (bramka testerów) kod logowania nie trafia do logów                             | —             | NFR prywatności | zrobione 24.12 (PR #58); do sprawdzenia w logach                             |
-| G-2  | privacy-policy     | (bramka testerów) przeczytać politykę prywatności                               | S-10          | NFR prywatności | razem z limitem maili logowania i testem 3.8                                 |
+| ID   | Change ID          | Outcome (user can …)                                                            | Prerequisites | Refs            | Uwaga                                            |
+| ---- | ------------------ | ------------------------------------------------------------------------------- | ------------- | --------------- | ------------------------------------------------ |
+| S-06 | later-list-review  | przejrzeć zwinięte „Później”                                                    | S-01          | FR-013          | zrobione 24.12 (PR #60)                          |
+| F-02 | e2e-playwright     | (foundation) kliknięcia w przeglądarce są sprawdzane w CI                       | —             | —               | zrobione 24.12 (PR #61)                          |
+| S-10 | tester-copy-fixes  | rozumieć, że limit 3 jest celowy, i jak działa logowanie; potwierdzić „Wyloguj” | S-06          | backlog (5.12)  | zrobione 24.12 (PR #62); zostaje test na iPhonie |
+| S-02 | adjust-proposal    | przenosić pozycje przed zatwierdzeniem                                          | S-10, F-02    | FR-007, FR-008  | zrobione 25.12 (PR #63); zostaje test na iPhonie |
+| G-1  | redact-login-token | (bramka testerów) kod logowania nie trafia do logów                             | —             | NFR prywatności | zrobione 24.12 (PR #58); do sprawdzenia w logach |
+| G-2  | privacy-policy     | (bramka testerów) przeczytać politykę prywatności                               | S-10          | NFR prywatności | razem z limitem maili logowania i testem 3.8     |
 
 ### M-2: Dzień po mojemu
 
@@ -312,4 +312,4 @@ Najwyżej dwie gałęzie z kodem aplikacji i jedna lekka naraz. Merge pojedynczo
 - **S-08: użytkownik może jednym przyciskiem, z jednym potwierdzeniem, usunąć wszystkie swoje dane.** — Archived 2026-12-02 → `context/archive/2026-12-01-delete-all-data/`. Lesson: Zastosuj migrację na produkcji przed merge'em zależnego kodu.
 - **S-04: użytkownik może odhaczyć zrobioną rzecz w „Dzisiaj”, zobaczyć łagodny sygnał ukończenia (bez liczników) i cofnąć ostatnią akcję.** — Archived 2026-12-03 → `context/archive/2026-12-02-today-done-and-undo/`. Lesson: —.
 - **S-05: użytkownik może zacząć nowy dzień (granica 4:00 czasu lokalnego) z pustym „Dzisiaj”; niezrobione rzeczy wracają do „Później” bez oznaczeń, a rozpoczęte wczoraj są łagodnie proponowane do kontynuacji.** — Archived 2026-12-05 → `context/archive/2026-12-03-new-day-reset/`. Lesson: Celowy błąd w dowodzie blokady musi przejść wszystkie kroki przed sprawdzaną kontrolą.
-- **S-06: użytkownik może przejrzeć zwinięte „Później” bez licznika; stare sprawy znikają po 14 dniach.** — Archived 2026-12-24 → `context/archive/2026-12-24-later-list-review/`. Lesson: —.
+- **S-06: użytkownik może przejrzeć zwinięte „Później” bez licznika; stare sprawy znikają po 14 dniach.** — Archived 2026-12-24 → `context/archive/2026-12-24-later-list-review/`. Lesson: Zobacz każdy nowy test na czerwono, zanim mu zaufasz.

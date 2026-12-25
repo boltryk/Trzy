@@ -82,12 +82,13 @@ Projekt powstał z agentem kodującym (Claude Code) według workflow kursu 10xDe
 
 | Poziom      | Narzędzie                        | Co sprawdza                                                                                            | Uruchomienie                                         |
 | ----------- | -------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| Jednostkowe | Vitest (289)                     | walidator, granica dnia, widok dnia, serwisy API, motyw, `lint:ui`                                     | `npm test`                                           |
-| Baza        | pgTAP (30)                       | trigger `done_at`, filtr statusu, `take_for_today` (limit 3, własność, błędy)                          | `npx supabase test db` (Docker)                      |
-| Użytkownik  | `scripts/smoke.mjs` (82 kroki)   | logowanie, AI (mock), plan, historia, odhaczanie, kontynuacja, izolacja użytkowników, usunięcie danych | `npm run smoke`                                      |
+| Jednostkowe | Vitest                           | walidator, granica dnia, widok dnia, serwisy API, motyw, `lint:ui`                                     | `npm test`                                           |
+| Baza        | pgTAP                            | trigger `done_at`, filtr statusu, `take_for_today` (limit 3, własność, błędy)                          | `npx supabase test db` (Docker)                      |
+| Użytkownik  | `scripts/smoke.mjs`              | logowanie, AI (mock), plan, historia, odhaczanie, kontynuacja, izolacja użytkowników, usunięcie danych | `npm run smoke`                                      |
+| Klikanie    | Playwright (`e2e/`)              | odhaczanie, „Cofnij”, przenoszenie spraw, szkic, wylogowanie w Chromium                                | `npm run e2e`                                        |
 | Statyczne   | ESLint, `astro check`, `lint:ui` | typy, styl, brak literalnych kolorów                                                                   | `npm run lint`, `npx astro check`, `npm run lint:ui` |
 
-**CI** (`.github/workflows/ci.yml`) przy każdym PR: job `ci` (lint, `lint:ui`, `astro check`, testy, build) i job `smoke` (lokalny Supabase → pgTAP → build → smoke na `astro preview`). **CD:** job `deploy` do Cloudflare Workers tylko po merge'u do `main` i tylko gdy oba joby są zielone. Migracje bazy autor stosuje na produkcji **przed** merge'em kodu, który ich używa.
+**CI** (`.github/workflows/ci.yml`) przy każdym PR: job `ci` (lint, `lint:ui`, `astro check`, testy, build) i job `smoke` (lokalny Supabase → pgTAP → build → smoke i testy klikania na `astro preview`). **CD:** job `deploy` do Cloudflare Workers tylko po merge'u do `main` i tylko gdy oba joby są zielone. Migracje bazy autor stosuje na produkcji **przed** merge'em kodu, który ich używa.
 
 ## Uruchomienie lokalne
 
@@ -142,10 +143,10 @@ context/foundation/ PRD, stack, infra, roadmapa,  context/archive/    zamknięte
 
 ## Znane ograniczenia MVP
 
-- **Gotowe 12 z 15 koniecznych wymagań** (`context/foundation/prd.md`). Brakuje: przenoszenia pozycji między listami przed zatwierdzeniem i jawnego potwierdzenia przeniesienia twardego terminu (FR-007, FR-008 — slice S-02) oraz **ekranu „Później”** z archiwizacją po 14 dniach (FR-013 — S-06). Do czasu S-06 pozycje w „Później” bez twardego terminu nie mają własnego widoku (widać je w karcie kontynuacji i w terminach).
+- **Gotowe wszystkie 15 koniecznych wymagań** (`context/foundation/prd.md`). Kolejne funkcje są w `context/foundation/roadmap.md`.
 - Granica dnia to stała 4:00 Europe/Warsaw (ustawiana przez użytkownika: następny slice w backlogu).
 - Układ jest mobilny (wąska kolumna); wersja na komputer jest w backlogu.
-- Brak testów e2e w przeglądarce (Playwright nie jest zainstalowany); ścieżki użytkownika pokrywa smoke przez HTTP na zbudowanej aplikacji.
+- Testy klikania (Playwright) działają tylko w Chromium w rozmiarze telefonu; Safari na iPhonie jest sprawdzane ręcznie.
 - Smoke używa modelu testowego (`MockProvider`) i lokalnej poczty (Mailpit); prawdziwy model i SMTP są sprawdzane ręcznie na produkcji.
 - Znane drobne ryzyka z przeglądów są opisane w `follow-ups/` archiwów (np. deduplikacja terminów o identycznym tytule i dacie — decyzja autora).
 - **Brak pełnej polityki prywatności** (wymagana przed pierwszymi zewnętrznymi testerami). Jest: ekran zgody z opisem danych wysyłanych do AI, wycofanie zgody, usunięcie wszystkich danych jednym przyciskiem, logi bez treści zrzutów, żądania do OpenRoutera z wymuszonym zero retencji (`zdr`, `data_collection: "deny"`). Do testów używaj fikcyjnych danych.
