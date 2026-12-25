@@ -299,6 +299,9 @@ async function nothingLeftAfterDelete() {
 const patchDump = (id, content) => request(`/api/dumps/${id}`, { method: "PATCH", json: { content } });
 const deleteDump = (id) => request(`/api/dumps/${id}`, { method: "DELETE", json: {} });
 
+// Bieżąca wersja zgody (src/lib/consent-text.ts); smoke celowo nie importuje kodu aplikacji.
+const CONSENT_VERSION = 2;
+
 // S-09: zgoda na AI. Odmowa ma być 403 z kodem consent_required (nie inny błąd), a stan zgody czytamy
 // z /zgoda (data-testid="consent-state"). Każda odmowa ma wcześniej pozytywnego strażnika (lekcja nr 7).
 async function proposalRefusedForConsent() {
@@ -314,6 +317,24 @@ const consentState = (expected) => async () => {
   const ok = response.status === 200 && state.startsWith(expected);
   return { status: ok ? 200 : response.status, location: ok ? "" : `state=${state}` };
 };
+
+// G-2: politykę prywatności da się przeczytać przed podaniem e-maila, więc strona i link do niej działają bez sesji.
+// Kontakt sprawdzamy w treści: 200 z pustym adresem to też porażka (lekcja nr 12).
+async function privacyPageForAnonymous() {
+  const response = await fetch(BASE_URL + "/prywatnosc", { redirect: "manual" });
+  const html = await response.text();
+  const problems = [
+    /<h1[^>]*>\s*Polityka prywatności\s*</.test(html) ? "" : "brak nagłówka",
+    /href="mailto:[^"@\s]+@[^"\s]+"/.test(html) ? "" : "brak adresu kontaktowego",
+  ].filter(Boolean);
+  return { status: response.status, location: problems.join(", ") };
+}
+
+async function signinLinksToPrivacy() {
+  const response = await fetch(BASE_URL + "/auth/signin", { redirect: "manual" });
+  const ok = (await response.text()).includes('href="/prywatnosc"');
+  return { status: response.status, location: ok ? "" : "brak linku do /prywatnosc" };
+}
 
 const withdrawConsent = () => request("/api/consent", { method: "DELETE", json: {} });
 
@@ -524,6 +545,8 @@ const steps = [
   ["consent page redirects anonymous user", () => request("/zgoda"), { status: 302, location: "/auth/signin" }],
   ["history redirects anonymous user", () => request("/historia"), { status: 302, location: "/auth/signin" }],
   ["signin page renders", () => request("/auth/signin"), { status: 200 }],
+  ["signin page links to privacy policy", () => signinLinksToPrivacy(), { status: 200 }],
+  ["privacy policy opens without session and has contact", () => privacyPageForAnonymous(), { status: 200 }],
   ["dev states page is hidden in production", () => request("/dev/dzisiaj-stany"), { status: 404 }],
   [
     "signin rejects invalid email",
@@ -551,7 +574,11 @@ const steps = [
   ["today renders for signed-in user", () => request("/dzisiaj"), { status: 200 }],
   // S-09: najpierw odmowa bez zgody; strażnikiem jest krok „proposal returns 3 items” po zgodzie (to samo żądanie → 200).
   ["proposal without consent is refused", () => proposalRefusedForConsent(), { status: 403 }],
-  ["user A gives AI consent", () => request("/api/consent", { method: "POST", json: { version: 1 } }), { status: 200 }],
+  [
+    "user A gives AI consent",
+    () => request("/api/consent", { method: "POST", json: { version: CONSENT_VERSION } }),
+    { status: 200 },
+  ],
   ["proposal returns 3 items for today", () => requestProposal(), { status: 200 }],
   // Pozytywny strażnik dla sprawdzeń B: /zgoda rozpoznaje stan „Zgoda wyrażona” (F2 z przeglądu planu).
   ["consent page shows consent of user A", consentState("Zgoda wyrażona"), { status: 200 }],
@@ -638,7 +665,7 @@ const steps = [
   ["taking the same item again is refused", asC(takeContinuationItem), { status: 404 }],
   [
     "user C gives AI consent",
-    asC(() => request("/api/consent", { method: "POST", json: { version: 1 } })),
+    asC(() => request("/api/consent", { method: "POST", json: { version: CONSENT_VERSION } })),
     { status: 200 },
   ],
   // Pozytywni strażnicy (lekcja nr 7): dane C istnieją i są widoczne tym samym sposobem, którym potem sprawdzamy brak.

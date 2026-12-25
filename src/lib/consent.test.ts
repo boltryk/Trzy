@@ -58,11 +58,27 @@ const ACCEPTED_TEXTS: Record<number, unknown> = {
       "Zgodę możesz wycofać w każdej chwili w „Co wysyłamy do AI”.",
     ],
   },
+  2: {
+    heading: "Zanim uporządkujemy Twój tekst",
+    intro: "Żeby zaproponować plan dnia, wysyłamy do modelu AI:",
+    sent: [
+      "tekst, który wpisujesz w pole,",
+      "dzisiejszą datę i godzinę (czas polski),",
+      "tytuły spraw z Twojej listy „Później”.",
+    ],
+    paragraphs: [
+      "Nie wysyłamy Twojego e-maila ani identyfikatorów konta.",
+      "Model to Claude firmy Anthropic, a pośrednikiem jest OpenRouter. Ich serwery mogą być poza Unią Europejską. Oba działają w trybie bez przechowywania danych: tekst służy tylko do tej jednej propozycji, nie jest zapisywany ani używany do trenowania modeli.",
+      "Jest jeden wyjątek: OpenRouter może automatycznie sprawdzać, czy tekst nie zawiera treści przedstawiających seksualne wykorzystywanie dzieci. Oznaczony tekst może zachować, dać do sprawdzenia człowiekowi i zgłosić, gdy wymaga tego prawo.",
+      "W tekście mogą się znaleźć informacje o zdrowiu albo o innych osobach. Wpisuj tylko to, czym chcesz się podzielić.",
+      "Zgodę możesz wycofać w każdej chwili w „Co wysyłamy do AI”.",
+    ],
+  },
 };
 
 describe("CONSENT_TEXT", () => {
   it("odpowiada zaakceptowanej treści swojej wersji (F4)", () => {
-    expect(CONSENT_VERSION).toBe(1);
+    expect(CONSENT_VERSION).toBe(2);
     expect(
       CONSENT_TEXT,
       "zmieniłeś treść zgody — podbij CONSENT_VERSION i dopisz nową treść do ACCEPTED_TEXTS",
@@ -84,6 +100,12 @@ describe("hasCurrentConsent", () => {
   it("false przy zgodzie na inną wersję treści", async () => {
     const store = new FakeConsent();
     store.version = CONSENT_VERSION + 1;
+    expect(await hasCurrentConsent(store)).toBe(false);
+  });
+
+  it("false przy zgodzie na wersję 1, sprzed dopisania wyjątku OpenRoutera (G-2)", async () => {
+    const store = new FakeConsent();
+    store.version = 1;
     expect(await hasCurrentConsent(store)).toBe(false);
   });
 

@@ -1,0 +1,186 @@
+---
+import Squiggle from "@/components/brand/Squiggle.astro";
+import Wordmark from "@/components/brand/Wordmark.astro";
+import Topbar from "@/components/Topbar.astro";
+import { buttonVariants } from "@/components/ui/button";
+import Layout from "@/layouts/Layout.astro";
+import { PRIVACY_CONTACT } from "@/lib/privacy-contact";
+
+// Polityka prywatności (G-2, art. 13 RODO). Publiczna: ma być dostępna, zanim ktoś poda e-mail, więc nie dopisuj jej
+// do PROTECTED_ROUTES. Opisuje stan faktyczny: nowa tabela z danymi, nowa usługa albo zmiana danych dla AI
+// wymaga poprawki tutaj i nowej daty. Co idzie do AI, opisuje dokładnie zgoda (src/lib/consent-text.ts).
+const UPDATED = "25 grudnia 2026";
+
+const user = Astro.locals.user;
+const link =
+  "rounded-sm text-link underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const card = "flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm";
+const heading = "text-xl font-semibold";
+const list = "flex list-disc flex-col gap-2 pl-5";
+
+const services = [
+  { name: "Supabase", role: "baza danych i logowanie", href: "https://supabase.com/privacy" },
+  { name: "Cloudflare", role: "serwer aplikacji", href: "https://www.cloudflare.com/privacypolicy/" },
+  { name: "Google (Gmail)", role: "wysyłka maili z linkiem", href: "https://policies.google.com/privacy" },
+  {
+    name: "OpenRouter i dostawca modelu Claude",
+    role: "układanie propozycji, tylko za Twoją zgodą",
+    href: "https://openrouter.ai/privacy",
+  },
+];
+---
+
+<Layout title="Polityka prywatności · Trzy">
+  <main class:list={["mx-auto max-w-md px-5 pt-5", user ? "pb-safe-32" : "pb-safe-4"]}>
+    {user ? (
+      <Topbar />
+    ) : (
+      <a
+        href="/auth/signin"
+        class="inline-flex min-h-11 items-center rounded-full pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <Wordmark />
+      </a>
+    )}
+    <p class="mt-8 text-xs font-semibold tracking-widest text-muted-foreground uppercase">Aktualizacja: {UPDATED}</p>
+    <h1 id="tresc" tabindex="-1" class="mt-2 text-3xl font-bold tracking-tight focus:outline-none">
+      Polityka prywatności
+    </h1>
+    <Squiggle />
+    <div class="mt-6 flex flex-col gap-4">
+      <section class="flex flex-col gap-3 rounded-2xl bg-sky-surface p-4 text-sky-ink">
+        <h2 class:list={heading}>W skrócie</h2>
+        <ul class:list={list}>
+          <li>Zbieramy tylko to, czego Trzy potrzebuje: Twój e-mail i to, co tu zapiszesz.</li>
+          <li>Tekst trafia do AI dopiero po Twojej zgodzie. Bez niej też możesz korzystać z Trzy.</li>
+          <li>Nie ma reklam, statystyk ani śledzenia. Danych nie sprzedajemy.</li>
+          <li>Wszystko możesz usunąć jednym przyciskiem.</li>
+        </ul>
+      </section>
+
+      <section class:list={card}>
+        <h2 class:list={heading}>Kto odpowiada za dane</h2>
+        <p>
+          Administratorem Twoich danych jest {PRIVACY_CONTACT.name}. W każdej sprawie o dane napisz na{" "}
+          <a href={`mailto:${PRIVACY_CONTACT.email}`} class:list={[link, "break-words"]}>
+            {PRIVACY_CONTACT.email}
+          </a>
+          .
+        </p>
+      </section>
+
+      <section class:list={card}>
+        <h2 class:list={heading}>Co zbieramy i po co</h2>
+        <ul class:list={list}>
+          <li>
+            <strong>E-mail i dane logowania</strong> (np. czas logowania, adres IP, rodzaj przeglądarki): żeby wysłać Ci
+            link i pokazać tylko Twoje sprawy.
+          </li>
+          <li>
+            <strong>Teksty i sprawy, które zapiszesz</strong>, z terminami i stanem „zrobione”: żeby ułożyć i pokazać
+            Twój dzień.
+          </li>
+          <li>
+            <strong>Twoja zgoda na AI</strong>: jej wersja i data.
+          </li>
+          <li>
+            <strong>Informacja o użyciu AI</strong>: kiedy, jaki model i czy się udało, bez treści. Pilnuje dziennego
+            limitu.
+          </li>
+          <li>
+            <strong>Logi serwera</strong>, np. adres IP i otwierana strona: żeby znaleźć błędy i chronić aplikację. Nie
+            ma w nich treści Twoich spraw.
+          </li>
+        </ul>
+        <p>
+          Podstawa prawna: e-mail, teksty i sprawy są potrzebne, żeby Trzy działało dla Ciebie (art. 6 ust. 1 lit. b
+          RODO). Tekst do AI wysyłamy za Twoją zgodą (art. 6 ust. 1 lit. a i art. 9 ust. 2 lit. a). Logi i limit AI to
+          nasz uzasadniony interes: bezpieczeństwo i koszty (art. 6 ust. 1 lit. f).
+        </p>
+        <p>
+          Podanie danych jest dobrowolne, ale bez e-maila nie da się zalogować. Nie musisz wpisywać informacji o zdrowiu
+          ani o innych osobach.
+        </p>
+      </section>
+
+      <section class:list={card}>
+        <h2 class:list={heading}>Kto nam pomaga</h2>
+        <p>Dane przetwarzają też firmy, z których usług korzysta Trzy:</p>
+        <ul class:list={list}>
+          {services.map(({ name, role, href }) => (
+            <li>
+              <a href={href} target="_blank" rel="noopener noreferrer" class:list={link}>
+                {name}
+              </a>
+              : {role}
+            </li>
+          ))}
+        </ul>
+        <p>
+          Baza danych jest w Europie. Te firmy mogą jednak przetwarzać część danych poza Unią Europejską, np. w USA. Jak
+          je wtedy chronią, opisują pod linkami powyżej.
+        </p>
+        <p>
+          Do AI idą tylko Twój tekst, data i godzina oraz tytuły z „Później”, bez e-maila. Pośrednik i dostawca modelu
+          nie przechowują tekstu ani nie uczą na nim modeli. Wyjątek: OpenRouter może automatycznie sprawdzać, czy tekst
+          nie zawiera treści przedstawiających seksualne wykorzystywanie dzieci. Oznaczony tekst może zachować, dać do
+          sprawdzenia człowiekowi i zgłosić, gdy wymaga tego prawo.
+        </p>
+        <p>AI tylko proponuje. O tym, co trafi do planu, decydujesz Ty.</p>
+      </section>
+
+      <section class:list={card}>
+        <h2 class:list={heading}>Jak długo</h2>
+        <ul class:list={list}>
+          <li>Konto, teksty i sprawy: dopóki ich nie usuniesz.</li>
+          <li>Logi serwera i kopie zapasowe bazy: najwyżej 7 dni.</li>
+          <li>
+            Twój e-mail może zostać dłużej w dzienniku logowań i we wysłanej poczcie z linkami. Napisz do nas, a
+            usuniemy go także stamtąd.
+          </li>
+        </ul>
+        <p>
+          Po zalogowaniu wszystkie dane usuniesz w{" "}
+          <a href="/zgoda#usun" class:list={link}>
+            „Usuń wszystkie dane”
+          </a>
+          . To usuwa też konto.
+        </p>
+      </section>
+
+      <section class:list={card}>
+        <h2 class:list={heading}>Twoje prawa</h2>
+        <p>
+          Możesz poprosić o dostęp do danych, ich poprawienie, usunięcie, przeniesienie albo ograniczenie ich
+          przetwarzania. Możesz też sprzeciwić się przetwarzaniu logów. Wystarczy mail do nas.
+        </p>
+        <p>
+          Zgodę na AI wycofasz w każdej chwili w{" "}
+          <a href="/zgoda" class:list={link}>
+            „Co wysyłamy do AI”
+          </a>
+          . Nie zmienia to oceny tego, co zostało wysłane wcześniej.
+        </p>
+        <p>
+          Możesz też złożyć skargę do{" "}
+          <a href="https://uodo.gov.pl" target="_blank" rel="noopener noreferrer" class:list={link}>
+            Prezesa Urzędu Ochrony Danych Osobowych
+          </a>
+          .
+        </p>
+      </section>
+
+      <section class:list={card}>
+        <h2 class:list={heading}>Pamięć przeglądarki</h2>
+        <p>
+          Używamy tylko ciasteczek potrzebnych do logowania. W przeglądarce zapisujemy też niedokończony tekst i wybrany
+          motyw. Nie śledzimy Cię, dlatego nie ma banera o ciasteczkach.
+        </p>
+      </section>
+
+      <a href={user ? "/zgoda" : "/auth/signin"} class:list={`${buttonVariants({ variant: "outline" })} w-full`}>
+        {user ? "Przejdź do „Co wysyłamy do AI”" : "Przejdź do logowania"}
+      </a>
+    </div>
+  </main>
+</Layout>
