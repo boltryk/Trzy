@@ -1,7 +1,7 @@
 ---
 change_id: day-start-setting
 title: Godzina początku dnia (B3, S-11)
-status: implementing
+status: implemented
 created: 2026-12-25
 updated: 2026-12-25
 ---
@@ -46,6 +46,7 @@ Przyjęte świadomie: plan ułożony przed godziną startu należy do poprzednie
 
 ## Otwarte
 
-- [ ] Migracja na produkcji **przed** merge'em (autor, SQL Editor).
+- [x] Migracja na produkcji **przed** merge'em (autor, SQL Editor, 25.12).
+- [x] Wdrożenie PR #66 sprawdzone zapytaniami do produkcji (25.12): `/ustawienia` i `/api/settings` wymagają logowania, polityka ma nowy punkt.
 - [ ] Test na iPhonie: lista godzin, zapis, „Dzisiaj” po zmianie.
 - [ ] Jedna propozycja nocą (po północy, przed początkiem dnia) na prawdziwym modelu.
