@@ -3,7 +3,6 @@ import { randomUUID } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
 
 import { SAMPLE_DUMP } from "../src/lib/ai/mock-provider";
-import { DESKTOP_QUERY } from "../src/lib/desktop";
 
 const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
 
@@ -13,14 +12,11 @@ export const LATER_TITLES = ["Umówić przegląd auta", "Przeczytać artykuł o 
 
 /**
  * Astro zdejmuje atrybut `ssr`, gdy wyspa React działa. Wcześniej kliknięcie trafia w sam HTML z serwera.
- * Notatnik (client:media) na telefonie nigdy nie startuje, więc liczy się tylko tam, gdzie pasuje szerokość.
  */
 export async function islandsReady(page: Page) {
   // Strona przychodzi w częściach: bez tego „zero czekających wysp” bywa prawdą, zanim wyspa jest w HTML.
   await page.waitForFunction(() => document.readyState === "complete");
-  const desktop = await page.evaluate((query) => window.matchMedia(query).matches, DESKTOP_QUERY);
-  const waiting = desktop ? "astro-island[ssr]" : 'astro-island[ssr]:not([client="media"])';
-  await expect(page.locator(waiting)).toHaveCount(0);
+  await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
 }
 
 /** Jednorazowy kod z najnowszego maila; pusty, dopóki mail nie przyszedł. */
@@ -63,10 +59,7 @@ export async function sortDump(page: Page) {
 }
 
 export async function takePlan(page: Page) {
-  // Na komputerze adres się nie zmienia (notatnik jest na /dzisiaj), więc czekamy na samo wczytanie strony.
-  const loaded = page.waitForEvent("load");
   await page.getByRole("button", { name: "Biorę to" }).click();
-  await loaded;
   await expect(page).toHaveURL(/\/dzisiaj$/);
   await islandsReady(page);
 }
