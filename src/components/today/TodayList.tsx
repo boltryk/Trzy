@@ -100,7 +100,7 @@ export function ItemCard({
             onChange={(e) => {
               onToggle(e.target.checked ? "done" : "active");
             }}
-            className="peer border-input bg-card checked:border-mint-ink checked:bg-mint-ink disabled:not-checked:border-border disabled:not-checked:bg-muted focus-visible:outline-ring size-7 cursor-pointer appearance-none rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait"
+            className="peer border-input bg-card checked:border-mint-ink checked:bg-mint-ink disabled:not-checked:border-border disabled:not-checked:bg-muted focus-visible:outline-ring size-7 cursor-pointer appearance-none rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait lg:scroll-mb-20"
           />
           <Check
             aria-hidden="true"
@@ -173,7 +173,7 @@ export default function TodayList({
       ) : null}
       {laterItems.length > 0 ? (
         <details className="group mt-6" data-testid="later-section">
-          <summary className="bg-card border-border focus-visible:outline-ring flex min-h-12 cursor-pointer list-none items-center justify-between rounded-2xl border px-4 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2">
+          <summary className="bg-card border-border focus-visible:outline-ring flex min-h-12 cursor-pointer list-none items-center justify-between rounded-2xl border px-4 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 lg:scroll-mb-20">
             <h2 className="text-base font-semibold">Później</h2>
             <ChevronDown
               aria-hidden="true"

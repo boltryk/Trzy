@@ -42,6 +42,12 @@ class FakeStore implements PlanStore {
     this.runs.push(run);
     return Promise.resolve();
   }
+  existing = false;
+  failHas = false;
+  hasPlan(_day: string) {
+    if (this.failHas) return Promise.reject(new StoreError("PGRST301"));
+    return Promise.resolve(this.existing);
+  }
   createPlan(content: string, day: string, items: PlanItem[]) {
     if (this.failCreate) return Promise.reject(new StoreError("22023"));
     this.plans.push({ content, day, items });
@@ -311,6 +317,38 @@ describe("runPlan", () => {
     const result = await runPlan({ dumpText: SAMPLE_DUMP, items: forged }, { store, clock: DEFAULT_CLOCK, now: NOW });
     expect(result).toEqual({ status: 422, body: { error: MESSAGES.tooMany, code: "too_many_today" } });
     expect(store.plans).toHaveLength(0);
+  });
+
+  // S-16: notatnik nie pokazał zdania o zastąpieniu, bo plan powstał później, np. na telefonie.
+  describe("plan, o którym ekran nie wiedział (S-16)", () => {
+    const save = async (store: FakeStore, extra: object) =>
+      runPlan(
+        { dumpText: SAMPLE_DUMP, items: await proposalItems(), ...extra },
+        { store, clock: DEFAULT_CLOCK, now: NOW },
+      );
+
+    it("409 i nic nie zapisane, a po zgodzie na zastąpienie zapis przechodzi", async () => {
+      const store = new FakeStore();
+      store.existing = true;
+      expect(await save(store, { replaces_plan: false })).toEqual({
+        status: 409,
+        body: { error: MESSAGES.planExists, code: "plan_exists" },
+      });
+      expect(store.plans).toHaveLength(0);
+      expect((await save(store, { replaces_plan: true })).status).toBe(200);
+      // Telefon nie wysyła pola: zachowanie bez zmian.
+      expect((await save(store, {})).status).toBe(200);
+      expect(store.plans).toHaveLength(2);
+    });
+
+    it("bez planu na dziś zapis przechodzi, a błąd odczytu to odmowa", async () => {
+      const store = new FakeStore();
+      expect((await save(store, { replaces_plan: false })).status).toBe(200);
+      vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      store.failHas = true;
+      expect((await save(store, { replaces_plan: false })).status).toBe(500);
+      expect(store.plans).toHaveLength(1);
+    });
   });
 
   // S-02: 29.11 termin raportu z MockProvider jest „na dziś”.

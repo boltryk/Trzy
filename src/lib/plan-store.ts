@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { SWITCHABLE_STATUSES } from "./item-status";
 import { freshLaterFilter, withoutOlderCopies } from "./later";
 import { StoreError, type AiRun, type PlanItem, type PlanStore } from "./plan-service";
+import { hasTodayPlan, TodayReadError } from "./today-plan";
 
 // Adapter PlanStore na kliencie Supabase z sesją użytkownika: każde zapytanie przechodzi przez RLS.
 // Nigdy service_role (F3 z przeglądu fazy 1). Z błędów przenosimy tylko `code`.
@@ -49,6 +50,14 @@ export function supabaseStore(db: SupabaseClient, userId: string): PlanStore {
     async recordRun(run: AiRun) {
       const { error } = await db.from("ai_runs").insert(run);
       if (error) fail(error);
+    },
+
+    async hasPlan(day: string) {
+      try {
+        return await hasTodayPlan(db, userId, day);
+      } catch (error) {
+        return fail(error instanceof TodayReadError ? error : null);
+      }
     },
 
     async createPlan(content: string, day: string, items: PlanItem[]) {

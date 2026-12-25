@@ -183,17 +183,13 @@ interface DumpFlowProps {
   clock: DayClock;
   /** Id nagłówka, który nazywa pole: na „/” nagłówek strony, w notatniku obok planu (S-16) jego własny. */
   labelledBy?: string;
-  /** Na dziś jest już plan, a zapis go zastąpi: ekran mówi o tym nad przyciskiem. */
+  /** Tylko notatnik obok planu: czy na dziś jest już plan, który zapis zastąpi (zdanie nad przyciskiem). */
   replacesPlan?: boolean;
 }
 
-export default function DumpFlow({
-  hasConsent,
-  userId,
-  clock,
-  labelledBy = "tresc",
-  replacesPlan = false,
-}: DumpFlowProps) {
+export default function DumpFlow({ hasConsent, userId, clock, labelledBy = "tresc", replacesPlan }: DumpFlowProps) {
+  // Od wczytania strony plan mógł powstać gdzie indziej (telefon): serwer odmawia i dopiero wtedy jest `true`.
+  const [replaces, setReplaces] = useState(replacesPlan);
   const [text, setText] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
@@ -461,7 +457,11 @@ export default function DumpFlow({
   async function savePlan(items: (ProposalItem | PlanDraftItem)[], plan?: Proposal) {
     setStatus("saving");
     setMessage("");
-    const { ok, data } = await postJson("/api/plan", { dumpText: text, items });
+    const { ok, data } = await postJson("/api/plan", {
+      dumpText: text,
+      items,
+      replaces_plan: replaces === false ? false : undefined,
+    });
     if (ok) {
       // Plan zapisany: szkic jest już niepotrzebny. Przy błędzie zostaje, żeby tekst przetrwał przeładowanie.
       draftDone.current = true;
@@ -472,6 +472,7 @@ export default function DumpFlow({
       return;
     }
     setStatus("idle");
+    if (data.code === "plan_exists") setReplaces(true);
     // Godzina początku dnia zmieniona w innej karcie: dla serwera termin jest już na dziś, a tu jeszcze nie.
     // Pytamy z dniem serwera, bo sam komunikat zostawiłby użytkownika bez sposobu na potwierdzenie.
     const pending =
@@ -639,7 +640,7 @@ export default function DumpFlow({
         <ManualPick
           fragments={fragments}
           busy={busy}
-          replacesPlan={replacesPlan}
+          replacesPlan={replaces}
           onSave={(selected) => void saveManual(selected)}
         />
       ) : null}
@@ -715,11 +716,11 @@ export default function DumpFlow({
           </section>
 
           <div className={stickyAction}>
-            {replacesPlan ? <ReplacesPlanNote /> : null}
+            {replaces ? <ReplacesPlanNote /> : null}
             <Button
               type="button"
               disabled={busy}
-              aria-describedby={replacesPlan ? REPLACES_PLAN_ID : undefined}
+              aria-describedby={replaces ? REPLACES_PLAN_ID : undefined}
               onClick={() => void accept(proposal)}
               className={primaryPill}
             >

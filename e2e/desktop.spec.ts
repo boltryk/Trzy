@@ -51,6 +51,46 @@ test("drugi plan tego dnia mówi, że zastąpi obecny", async ({ page }) => {
   await expect(page.getByText(NOTE)).toBeInViewport();
 });
 
+test("plan z innego okna nie znika bez uprzedzenia", async ({ page, context }) => {
+  await signIn(page);
+  await sortDump(page);
+
+  // Druga karta zapisuje plan ze wspólnego szkicu; pierwsza dalej pokazuje pusty dzień.
+  const other = await context.newPage();
+  await other.goto("/dzisiaj");
+  await islandsReady(other);
+  await takePlan(other);
+  await other.getByRole("checkbox", { name: TODAY_TITLES[0] }).click();
+  await expect(other.getByRole("status").filter({ hasText: "Zrobione" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Biorę to" }).click();
+  await expect(page.getByText(NOTE)).toBeInViewport();
+  await expect(page.getByText("Na dziś jest już plan zapisany w innym oknie.")).toBeVisible();
+  await reload(other);
+  await expect(other.getByRole("checkbox", { name: TODAY_TITLES[0] })).toBeChecked();
+
+  // Drugie kliknięcie jest już świadome.
+  await takePlan(page);
+  await expect(page.getByTestId("today-item")).toHaveCount(3);
+  await expect(page.getByRole("checkbox", { name: TODAY_TITLES[0] })).not.toBeChecked();
+});
+
+test("pytanie z notatnika zostaje na ekranie po zwężeniu okna", async ({ page }) => {
+  await signIn(page);
+  await sortDump(page);
+  await page.getByRole("button", { name: `Na później: ${TODAY_TITLES[0]}` }).click();
+  const question = page.getByRole("dialog", { name: "Odłożyć mimo terminu?" });
+  await expect(question).toBeVisible();
+
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await expect(notebook(page)).toBeHidden();
+  await expect(question).toBeVisible();
+  await question.getByRole("button", { name: "Zostaw na dziś" }).click();
+  await expect(question).toHaveCount(0);
+  await page.getByRole("link", { name: "Wpisz", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
 test("szkic z notatnika przetrwa przejście do Historii i z powrotem", async ({ page }) => {
   await signIn(page);
   await box(page).fill("Zadzwonić do biblioteki");
@@ -119,4 +159,6 @@ test("cały dzień da się obsłużyć klawiaturą, w kolejności widocznej na e
     expect(visible, `fokus zasłonięty: ${await focused()}`).toBe(true);
   }
   await expect(page.getByRole("button", { name: "Biorę to" })).toBeFocused();
+  // Tab w notatniku nie przewija planu obok.
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });

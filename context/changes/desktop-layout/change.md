@@ -34,6 +34,19 @@ updated: 2026-12-25
 - Notatnik ma to samo tło co plan i linię między nimi, a nie szare tło: na szarym znikał nieaktywny przycisk „Uporządkuj”.
 - W kolumnie po lewej jest też przełącznik motywu, którego na szkicu nie było.
 
+## Przegląd (Sonnet 5.6, 25.12.2026)
+
+| Ustalenie                                                                    | Poprawka                                                                                   |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Otwarte pytanie i obrót iPada: ukryte okno blokowało całą stronę             | okno jest w `<body>`, nie w notatniku                                                      |
+| Plan zapisany na telefonie znikał bez zdania, bo komputer o nim nie wiedział | notatnik wysyła `replaces_plan: false`, serwer odmawia (409 `plan_exists`), zdanie wchodzi |
+| Tab w notatniku przewijał plan obok                                          | mniejszy odstęp przewijania na komputerze                                                  |
+| Fokus w połowie pod przyklejonym przyciskiem w niskim oknie                  | większy odstęp w kolumnie notatnika                                                        |
+| Testy mogły losowo padać przy wolnym serwerze                                | `islandsReady` czeka na całą stronę                                                        |
+| README i `AGENTS.md` mówiły tylko o telefonie                                | poprawione                                                                                 |
+
+Do backlogu (było wcześniej): tekst wpisany, zanim strona zacznie działać, znika; długie słowo bez spacji rozpycha ręczny wybór.
+
 ## Dowód, że telefon się nie zmienił
 
 60 zrzutów (15 widoków, dwa motywy, szerokości 390 i 1000 px) przed i po, z próbą kontrolną:
@@ -47,8 +60,8 @@ Różnice są tego samego rodzaju co w próbie kontrolnej: godzina zrzutu w Hist
 
 ## Testy
 
-- `e2e/desktop.spec.ts` (projekt `komputer`, 1280 px): plan i notatnik razem, zdanie o zastąpieniu także bez AI, szkic po zwężeniu okna, cała droga klawiaturą, fokus nie chowa się pod przyklejonym przyciskiem.
-- Jednostkowe: `readOrNull`.
+- `e2e/desktop.spec.ts` (projekt `komputer`, 1280 px): plan i notatnik razem, zdanie o zastąpieniu także bez AI, szkic po zwężeniu okna, cała droga klawiaturą, fokus nie chowa się pod przyklejonym przyciskiem, plan z innego okna, pytanie po zwężeniu okna. Okno po obrocie i przewijanie planu odtworzone testem po usunięciu poprawki.
+- Jednostkowe: `readOrNull`, `replaces_plan`; smoke: odmowa zastąpienia na prawdziwej bazie (tylko w CI).
 
 ## Otwarte
 

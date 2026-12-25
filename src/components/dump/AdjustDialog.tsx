@@ -1,9 +1,12 @@
 import { type ReactNode, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 
 import { Button } from "@/components/ui/button";
 
 // Okno pytania przy poprawianiu propozycji (S-02): <dialog> z przeglądarki, jak przy „Wyloguj” (Topbar.astro).
 // Sam blokuje tło, zamyka się klawiszem Esc i oddaje fokus przyciskowi, z którego się otworzył.
+// W <body>, a nie w notatniku: gdy okno zwęzi się poniżej 1024 px (obrót tabletu), notatnik znika (display: none),
+// a ukryte okno modalne dalej blokowałoby całą stronę.
 
 export interface DialogAction {
   label: string;
@@ -41,7 +44,7 @@ export default function AdjustDialog({
     };
   }, []);
 
-  return (
+  return createPortal(
     <dialog
       ref={dialog}
       aria-labelledby="adjust-heading"
@@ -81,6 +84,7 @@ export default function AdjustDialog({
           {cancelLabel}
         </Button>
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }

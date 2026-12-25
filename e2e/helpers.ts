@@ -16,6 +16,8 @@ export const LATER_TITLES = ["Umówić przegląd auta", "Przeczytać artykuł o 
  * Notatnik (client:media) na telefonie nigdy nie startuje, więc liczy się tylko tam, gdzie pasuje szerokość.
  */
 export async function islandsReady(page: Page) {
+  // Strona przychodzi w częściach: bez tego „zero czekających wysp” bywa prawdą, zanim wyspa jest w HTML.
+  await page.waitForFunction(() => document.readyState === "complete");
   const desktop = await page.evaluate((query) => window.matchMedia(query).matches, DESKTOP_QUERY);
   const waiting = desktop ? "astro-island[ssr]" : 'astro-island[ssr]:not([client="media"])';
   await expect(page.locator(waiting)).toHaveCount(0);

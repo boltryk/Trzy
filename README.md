@@ -25,7 +25,7 @@ Asystent dnia dla osób, którym trudno zacząć (często z ADHD). Wpisujesz wsz
 ### Jak sprawdzić w 5 minut (na produkcji)
 
 1. Wejdź na https://trzy.lukasz-boltryk.workers.dev, podaj e-mail, kliknij link z maila i „Tak, wchodzę”.
-2. Na ekranie **Wpisz** zgódź się na przetwarzanie przez AI (pokazujemy, co jest wysyłane) i wklej **fikcyjne dane** (nie wpisuj prawdziwych spraw osobistych), np.: _„jutro do 12 wysłać raport, odpisać Michałowi, zadzwonić do mechanika, kupić prezent dla mamy, posprzątać biurko”_.
+2. Na ekranie **Wpisz** (na komputerze: w polu obok planu) zgódź się na przetwarzanie przez AI (pokazujemy, co jest wysyłane) i wklej **fikcyjne dane** (nie wpisuj prawdziwych spraw osobistych), np.: _„jutro do 12 wysłać raport, odpisać Michałowi, zadzwonić do mechanika, kupić prezent dla mamy, posprzątać biurko”_.
 3. „Uporządkuj” → plan dnia: najwyżej 3 rzeczy z pierwszym krokiem, reszta w „Później” → „Biorę to”.
 4. **Dzisiaj**: odhacz pozycję, „Cofnij”. **Historia**: popraw tekst zrzutu, usuń zrzut. **Zgoda**: wycofanie zgody, „Usuń wszystkie dane”.
 
@@ -145,8 +145,8 @@ context/foundation/ PRD, stack, infra, roadmapa,  context/archive/    zamknięte
 
 - **Gotowe wszystkie 15 koniecznych wymagań** (`context/foundation/prd.md`). Kolejne funkcje są w `context/foundation/roadmap.md`.
 - Początek dnia można ustawić (0:00–8:00), ale strefa czasowa jest jedna: Europe/Warsaw.
-- Układ jest mobilny (wąska kolumna); wersja na komputer jest w backlogu.
-- Testy klikania (Playwright) działają tylko w Chromium w rozmiarze telefonu; Safari na iPhonie jest sprawdzane ręcznie.
+- Główny układ jest na telefon. Od 1024 px plan i pole do pisania są obok siebie; skróty klawiaturowe i przeciąganie są w planie.
+- Testy klikania (Playwright) działają tylko w Chromium, w rozmiarze telefonu i komputera; Safari na iPhonie jest sprawdzane ręcznie.
 - Smoke używa modelu testowego (`MockProvider`) i lokalnej poczty (Mailpit); prawdziwy model i SMTP są sprawdzane ręcznie na produkcji.
 - Znane drobne ryzyka z przeglądów są opisane w `follow-ups/` archiwów (np. deduplikacja terminów o identycznym tytule i dacie — decyzja autora).
 - Polityka prywatności jest na `/prywatnosc`, bez przeglądu prawnika. Do testów używaj fikcyjnych danych.
