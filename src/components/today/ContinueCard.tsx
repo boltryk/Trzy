@@ -87,7 +87,7 @@ export function ContinueCardView({
         >
           Weź na dziś
         </Button>
-        <a href="/" className={buttonVariants({ variant: "outline" })}>
+        <a href="/" className={`${buttonVariants({ variant: "outline" })} lg:hidden`}>
           Wpisz, co masz w głowie
         </a>
       </div>

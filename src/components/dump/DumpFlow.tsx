@@ -31,6 +31,7 @@ import type { PlanDraftItem, ProposalItem } from "@/lib/proposal";
 
 import AdjustDialog from "./AdjustDialog";
 import ManualPick from "./ManualPick";
+import ReplacesPlanNote, { REPLACES_PLAN_ID } from "./ReplacesPlanNote";
 
 // Ścieżka „zrzut → Uporządkuj → propozycja → Biorę to”. Nic nie jest zapisywane przed „Biorę to” (reguła 3),
 // a tekst zostaje w polu przy każdym błędzie (reguła 5). Bez liczników i czerwieni (reguła 2).
@@ -180,9 +181,19 @@ interface DumpFlowProps {
   userId?: string;
   /** Początek dnia użytkownika (Ustawienia): decyduje, czy szkic propozycji i termin są z dzisiaj. */
   clock: DayClock;
+  /** Id nagłówka, który nazywa pole: na „/” nagłówek strony, w notatniku obok planu (S-16) jego własny. */
+  labelledBy?: string;
+  /** Na dziś jest już plan, a zapis go zastąpi: ekran mówi o tym nad przyciskiem. */
+  replacesPlan?: boolean;
 }
 
-export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
+export default function DumpFlow({
+  hasConsent,
+  userId,
+  clock,
+  labelledBy = "tresc",
+  replacesPlan = false,
+}: DumpFlowProps) {
   const [text, setText] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
@@ -529,7 +540,7 @@ export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
         </div>
       ) : null}
       {view.textCollapsed ? (
-        <div data-testid="dump-collapsed" className="bg-muted rounded-2xl p-4">
+        <div data-testid="dump-collapsed" className="bg-muted lg:bg-card rounded-2xl p-4">
           <p className="text-muted-foreground line-clamp-2 text-sm break-words">{text}</p>
           <Button
             type="button"
@@ -538,7 +549,7 @@ export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
             onClick={() => {
               setEditing(true);
             }}
-            className="hover:bg-card mt-1 -ml-3"
+            className="hover:bg-card lg:hover:bg-muted mt-1 -ml-3"
           >
             <Pencil aria-hidden="true" />
             Popraw tekst
@@ -547,7 +558,7 @@ export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
       ) : (
         <textarea
           ref={textArea}
-          aria-labelledby="tresc"
+          aria-labelledby={labelledBy}
           value={text}
           maxLength={MAX_CHARS}
           rows={8}
@@ -625,7 +636,12 @@ export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
       ) : null}
 
       {fragments ? (
-        <ManualPick fragments={fragments} busy={busy} onSave={(selected) => void saveManual(selected)} />
+        <ManualPick
+          fragments={fragments}
+          busy={busy}
+          replacesPlan={replacesPlan}
+          onSave={(selected) => void saveManual(selected)}
+        />
       ) : null}
 
       {proposal ? (
@@ -699,7 +715,14 @@ export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
           </section>
 
           <div className={stickyAction}>
-            <Button type="button" disabled={busy} onClick={() => void accept(proposal)} className={primaryPill}>
+            {replacesPlan ? <ReplacesPlanNote /> : null}
+            <Button
+              type="button"
+              disabled={busy}
+              aria-describedby={replacesPlan ? REPLACES_PLAN_ID : undefined}
+              onClick={() => void accept(proposal)}
+              className={primaryPill}
+            >
               <Check aria-hidden="true" className="size-5" strokeWidth={2.5} />
               {status === "saving" ? "Zapisuję…" : "Biorę to"}
             </Button>
