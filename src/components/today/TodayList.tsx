@@ -186,7 +186,7 @@ export default function TodayList({
     <div ref={root}>
       {items.length > 0 ? <ol>{items.map((item, index) => card(item, "today-item", index, items.length))}</ol> : null}
       {dueItems.length > 0 ? (
-        <section className="mt-6" aria-labelledby={dueHeadingId}>
+        <section className="mt-6 lg:first:mt-0" aria-labelledby={dueHeadingId}>
           <h2 id={dueHeadingId} className="flex items-center gap-2 text-base font-semibold">
             <CalendarDays aria-hidden="true" className="text-peach-ink size-5" />Z terminem na dziś
           </h2>
@@ -194,7 +194,7 @@ export default function TodayList({
         </section>
       ) : null}
       {laterItems.length > 0 ? (
-        <details className="group mt-6 lg:mt-3" data-testid="later-section">
+        <details className="group mt-6 lg:mt-3 lg:first:mt-0" data-testid="later-section">
           <summary className="bg-card border-border focus-visible:outline-ring lg:bg-muted flex min-h-12 cursor-pointer list-none items-center justify-between rounded-2xl border px-4 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 lg:min-h-14 lg:border-transparent lg:px-6 lg:shadow-none">
             <h2 className="text-base font-semibold">Później</h2>
             <ChevronDown

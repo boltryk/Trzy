@@ -57,7 +57,7 @@ if (db && user) await readDay(db, user.id);
 
 const { weekday, date } = dayLabel(day);
 const empty = !unavailable && items.length === 0;
-// Dzień bez planu i bez żadnych spraw niżej: na komputerze samo pole koloru z przyciskiem (S-16).
+// Bez planu na komputerze (S-16) mówi o tym pole koloru z przyciskiem; gdy nie ma też żadnych spraw niżej, zostaje samo pole.
 const nothing = empty && continuation.length === 0 && dueItems.length === 0 && laterItems.length === 0;
 const allDone = items.length > 0 && [...items, ...dueItems].every((item) => item.status === "done");
 ---
@@ -68,12 +68,12 @@ const allDone = items.length > 0 && [...items, ...dueItems].every((item) => item
   heading="Twoje trzy na dziś"
   stage={nothing ? "empty" : allDone ? "done" : "start"}
   panelEyebrow={`${weekday}, ${date}`}
-  panelHeading={nothing ? "Na dziś nie masz jeszcze planu" : undefined}
+  panelHeading={empty ? "Na dziś nie masz jeszcze planu" : undefined}
   waves
 >
   <Fragment slot="panel">
-    {nothing ? (
-      <a href="/" class:list={cn(buttonVariants(), "mt-8 hidden min-h-14 px-8 text-lg lg:inline-flex")}>
+    {empty && continuation.length === 0 ? (
+      <a href="/" class:list={cn(buttonVariants(), "mt-8 hidden min-h-14 text-base lg:inline-flex xl:px-8 xl:text-lg")}>
         <PencilLine aria-hidden="true" className="size-5" />
         Wpisz, co masz w głowie
       </a>
@@ -84,7 +84,7 @@ const allDone = items.length > 0 && [...items, ...dueItems].every((item) => item
     )}
   </Fragment>
   {unavailable ? (
-    <div class="mt-6 flex lg:mt-0 flex-col items-start gap-4 rounded-2xl bg-peach-surface p-6">
+    <div class="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-peach-surface p-6 lg:mt-0">
       <p class="flex items-center gap-2 font-semibold text-peach-ink">
         <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
         Nie udało się wczytać planu. Odśwież stronę za chwilę.
@@ -98,7 +98,7 @@ const allDone = items.length > 0 && [...items, ...dueItems].every((item) => item
       <ContinueCard client:load candidates={continuation} />
     </div>
   ) : items.length === 0 ? (
-    <div class="mt-6 flex lg:mt-0 flex-col items-start gap-4 rounded-2xl bg-sky-surface p-6">
+    <div class="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-sky-surface p-6 lg:hidden">
       <p class="font-semibold text-sky-ink">Na dziś nie masz jeszcze planu.</p>
       <a href="/" class:list={buttonVariants()}>
         Wpisz, co masz w głowie
@@ -106,7 +106,7 @@ const allDone = items.length > 0 && [...items, ...dueItems].every((item) => item
     </div>
   ) : null}
   {!unavailable && (items.length > 0 || dueItems.length > 0 || laterItems.length > 0) ? (
-    <div class:list={["mt-6", !empty && "lg:mt-0"]}>
+    <div class:list={["mt-6", continuation.length === 0 && "lg:mt-0"]}>
       <TodayList client:load items={items} dueItems={dueItems} laterItems={laterItems} />
     </div>
   ) : null}
