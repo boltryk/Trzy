@@ -1,14 +1,12 @@
 ---
-import Squiggle from "@/components/brand/Squiggle.astro";
 import DumpFlow from "@/components/dump/DumpFlow";
-import Topbar from "@/components/Topbar.astro";
-import Layout from "@/layouts/Layout.astro";
 import { hasCurrentConsent } from "@/lib/consent";
 import { supabaseConsentStore } from "@/lib/consent-store";
 import { DEFAULT_CLOCK } from "@/lib/day";
 import { StoreError } from "@/lib/plan-service";
 import { supabaseSettingsStore } from "@/lib/settings-store";
 import { createClient } from "@/lib/supabase";
+import AppPage from "@/layouts/AppPage.astro";
 
 // Trasa chroniona w middleware. Zgodę na AI (S-09) czytamy tu, żeby „Uporządkuj” bez zgody od razu
 // pokazało kartę. Błąd odczytu → brak zgody (karta zamiast wysyłki), w logu tylko kod (reguła 6).
@@ -35,21 +33,8 @@ if (db && user) {
 }
 ---
 
-<Layout>
-  <!-- Koncepcja A · Agenda: etykieta, nagłówek z falką, pod spodem wyspa zrzutu.
-       pb-safe-32: treść i przyklejona główna akcja nie chowają się pod dolnym paskiem nawigacji (Topbar). -->
-  <main class="mx-auto min-h-screen max-w-md px-5 pt-5 pb-safe-32">
-    <Topbar />
-    <p class="mt-8 text-xs font-semibold tracking-widest text-muted-foreground uppercase">Wpisz</p>
-    <!-- Cel „Przejdź do treści” (Topbar). Osobny kontener, bo id="dump-heading" na h1 wskazuje pole zrzutu (DumpFlow). -->
-    <div id="tresc" tabindex="-1" class="focus:outline-none">
-      <h1 id="dump-heading" class="mt-2 text-3xl font-bold tracking-tight">
-        Co masz teraz w głowie?
-      </h1>
-    </div>
-    <Squiggle />
-    <div class="mt-6">
-      <DumpFlow client:load hasConsent={hasConsent} userId={user?.id} clock={clock} />
-    </div>
-  </main>
-</Layout>
+<AppPage eyebrow="Wpisz" heading="Co masz teraz w głowie?">
+  <div class="mt-6">
+    <DumpFlow client:load hasConsent={hasConsent} userId={user?.id} clock={clock} />
+  </div>
+</AppPage>
