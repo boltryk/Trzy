@@ -85,7 +85,7 @@ const proposalRequest = z.object({ dumpText });
 const planRequest = z.object({
   dumpText,
   items: z.array(z.unknown()).max(30),
-  // `false` wysyła notatnik (S-16), gdy nie pokazał zdania o zastąpieniu planu. Brak pola = bez sprawdzania (telefon).
+  // `false` = ekran nie pokazał zdania o zastąpieniu planu (S-16). Brak pola = strona otwarta przed tą zmianą, bez sprawdzania.
   replaces_plan: z.boolean().optional(),
 });
 
