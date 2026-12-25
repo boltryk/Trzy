@@ -216,7 +216,7 @@ export function ActionBar({
 }) {
   return (
     <div
-      className={`bottom-safe-24 sticky z-10 mt-6 flex items-center justify-between gap-3 ${
+      className={`bottom-safe-24 lg:bottom-safe-4 sticky z-10 mt-6 flex items-center justify-between gap-3 ${
         text ? "border-border bg-popover min-h-11 rounded-full border py-1.5 pr-1.5 pl-5 shadow-lg" : ""
       }`}
     >
