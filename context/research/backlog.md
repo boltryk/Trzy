@@ -333,6 +333,7 @@ Jako użytkownik chcę, żeby aplikacja działała bez zasięgu i mogła wysyła
 - **D2 · Powrót pod adres po logowaniu.** Middleware przekierowuje na `/auth/signin` bez parametru powrotu, więc link do `/dzisiaj` po zalogowaniu nie wraca na `/dzisiaj`. Szczegóły: `context/archive/2026-12-03-today-ui-contract/research.md` (D2).
 - **D3 · „Wyloguj” bez stanu w trakcie.** Dwa kliknięcia mogą wysłać formularz dwa razy; nieszkodliwe (wylogowanie jest idempotentne). Szczegóły: `context/archive/2026-12-03-today-ui-contract/research.md` (D3).
 - **D4 · Okno przed hydratacją na `/dzisiaj`.** Kliknięcie pola przed hydratacją (`client:load`) może zostać nadpisane przez Reacta; niezweryfikowane w przeglądarce. Szczegóły: `context/archive/2026-12-03-today-ui-contract/research.md` (D4).
+- **Ten sam termin widoczny dwa razy na `/dzisiaj` (przegląd kodu S-06, 24.12; błąd starszy niż S-06).** Gdy ta sama sprawa z terminem jest w dwóch zrzutach: (a) może być naraz w „Z terminem na dziś” i na karcie z wczoraj, bo `continuationFrom` wyklucza tylko po `id`; (b) odhaczenie jednej kopii terminu odsłania drugą po odświeżeniu. Kierunek: ta sama reguła kopii co w „Później” (`withoutOlderCopies` w `src/lib/later.ts`).
 
 ## Poza zakresem (świadomie nie robimy)
 

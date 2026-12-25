@@ -1,9 +1,10 @@
 ---
 change_id: later-list-review
 title: Ekran „Później” (S-06, FR-013)
-status: implemented
+status: archived
 created: 2026-12-24
 updated: 2026-12-24
+archived_at: 2026-12-24T22:31:20Z
 ---
 
 ## Karta (zaakceptowana przez autora 24.12.2026)
@@ -38,7 +39,7 @@ Próg 14 dni sprawdzają testy automatyczne.
 1. **„Weź na dziś” z „Później”: nie w tej zmianie** (decyzja autora 24.12.2026), kandydat na następną. Funkcja `take_for_today` przyjmuje dziś tylko sprawy z ostatniego planu i tylko przy pustym planie dnia, więc wymaga migracji i nowej reguły dla limitu 3.
 2. **`CONSENT_VERSION` bez zmian** (decyzja autora 24.12.2026). Samo ograniczenie danych wysyłanych do modelu nie wymaga nowej zgody; wyjątek dopisany w `AGENTS.md`.
 3. **Ta sama sprawa wpisana dwa razy: widać tylko nowszą** (plan zaakceptowany przez autora 24.12.2026). Porównanie po tytule i dacie, jak w sekcji terminów (S-05, F2). Starsza kopia nie wraca po odhaczeniu nowszej i zostaje w historii. Podobne, ale inaczej nazwane sprawy nadal widać osobno.
-   **Doprecyzowanie po przeglądzie kodu (propozycja agenta, do potwierdzenia przez autora przed merge'em):** kopia to ta sama sprawa z **innego** zrzutu. Dwie sprawy o tym samym tytule w jednym zrzucie widać obie, żeby żadna nie zniknęła.
+   **Doprecyzowanie po przeglądzie kodu (potwierdzone przez autora 24.12.2026):** kopia to ta sama sprawa z **innego** zrzutu. Dwie sprawy o tym samym tytule w jednym zrzucie widać obie, żeby żadna nie zniknęła.
 
 ## Przegląd kodu (24.12.2026)
 
@@ -46,10 +47,12 @@ Próg 14 dni sprawdzają testy automatyczne.
 - Starsza kopia sprawy z datą wracała po odhaczeniu nowszej, gdy nowsza miała ponad 14 dni. Zapytanie o zrobione ma teraz ten sam filtr co aktywne.
 - Nieświeża kopia zasłaniała świeżą. Porównywane są teraz tylko sprawy, które przechodzą próg.
 - Model dostawał tytuł sprawy ukrytej za zrobioną kopią. `laterTitles` i sekcja mają wspólną regułę (`withoutOlderCopies`).
-- Otwarte, starsze niż S-06: ten sam termin z dwóch zrzutów może być naraz w terminach i na karcie z wczoraj, a odhaczenie jednej kopii terminu odsłania drugą.
+- Otwarte, starsze niż S-06 (wpis w `context/research/backlog.md`): ten sam termin z dwóch zrzutów może być naraz w terminach i na karcie z wczoraj, a odhaczenie jednej kopii terminu odsłania drugą.
 
 ## Stan po wdrożeniu kodu
 
 - Minione twarde terminy ponad 20 są w „Później” (`follow-ups/review-fixes.md` z S-05 domknięte w tym punkcie).
-- Otwarte: F4 z S-05 (grupa planu starsza niż 14 dni) oraz ręczny test na iPhonie z karty.
+- PR #60 zmergowany i wdrożony 24.12.2026. Test na iPhonie z karty wykonany przez autora 24.12.
+- Przegląd PR: porcja 1 (dane) przed merge'em, porcje 2 (ekran) i 3 (testy) do zrobienia po fakcie.
+- Otwarte: F4 z S-05 (grupa planu starsza niż 14 dni) → S-15 w roadmapie.
 - Bez testu na prawdziwej bazie lokalnie (brak Dockera): filtr i zapytania sprawdza smoke w CI.
