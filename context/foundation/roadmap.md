@@ -255,15 +255,15 @@ Zaakceptowany przez autora 24.12.2026 (decyzje D17, D18). Każdy wiersz to osobn
 
 ### M-3: Zawsze pod ręką
 
-| ID   | Change ID         | Outcome (user can …)                              | Prerequisites | Refs   | Uwaga                                                 |
-| ---- | ----------------- | ------------------------------------------------- | ------------- | ------ | ----------------------------------------------------- |
-| F-03 | page-shell        | (foundation) wspólny szkielet stron               | S-11          | FR-020 | w toku; `AppPage` i `AuthPage`, bez zmian w wyglądzie |
-| S-16 | desktop-layout    | wygodnie używać Trzy na komputerze                | F-03          | FR-020 | kolumny i nawigacja boczna                            |
-| S-17 | desktop-shortcuts | używać skrótów klawiaturowych i przeciągania      | S-02, S-16    | FR-020 |                                                       |
-| S-20 | installable-app   | zainstalować aplikację na telefonie               | F-03          | FR-017 | sprawdzić logowanie z maila na iPhonie                |
-| S-21 | one-thing-mode    | wybrać „Nie ogarniam” i dostać jedną rzecz        | S-12          | FR-016 | bez AI i bez migracji                                 |
-| S-22 | gentle-day-close  | łagodnie zamknąć dzień                            | S-12          | US-004 | bez liczb i serii (reguła 2)                          |
-| S-23 | reply-section     | zobaczyć „Do odpisania” i dostać szkic odpowiedzi | S-02          | FR-018 | migracja (`items.type`), `CONSENT_VERSION`            |
+| ID   | Change ID         | Outcome (user can …)                              | Prerequisites | Refs   | Uwaga                                                  |
+| ---- | ----------------- | ------------------------------------------------- | ------------- | ------ | ------------------------------------------------------ |
+| F-03 | page-shell        | (foundation) wspólny szkielet stron               | S-11          | FR-020 | ✅ PR #67, 25.12; `AppPage` i `AuthPage`               |
+| S-16 | desktop-layout    | wygodnie używać Trzy na komputerze                | F-03          | FR-020 | w toku; „Dzień i notatnik”, bez migracji i nowej zgody |
+| S-17 | desktop-shortcuts | używać skrótów klawiaturowych i przeciągania      | S-02, S-16    | FR-020 |                                                        |
+| S-20 | installable-app   | zainstalować aplikację na telefonie               | F-03          | FR-017 | sprawdzić logowanie z maila na iPhonie                 |
+| S-21 | one-thing-mode    | wybrać „Nie ogarniam” i dostać jedną rzecz        | S-12          | FR-016 | bez AI i bez migracji                                  |
+| S-22 | gentle-day-close  | łagodnie zamknąć dzień                            | S-12          | US-004 | bez liczb i serii (reguła 2)                           |
+| S-23 | reply-section     | zobaczyć „Do odpisania” i dostać szkic odpowiedzi | S-02          | FR-018 | migracja (`items.type`), `CONSENT_VERSION`             |
 
 ### Przerwa: 2 tygodnie używania
 

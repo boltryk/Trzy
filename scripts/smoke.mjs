@@ -109,12 +109,14 @@ async function savePlan() {
 // S-02: podział ustala użytkownik, ale serwer nie wpuszcza 4 spraw na dziś (reguła 1) ani odłożonego terminu
 // na dziś bez potwierdzenia (reguła 7). Raport z mocka ma twardy termin 29.11.2026, więc jest miniony.
 // Strażnik: ten sam plan bez zmian zapisuje się w kroku „plan is saved”.
-const planRefused = (change, status, code) => async () => {
-  const items = [...(proposal?.today ?? []), ...(proposal?.later ?? [])].map(change);
-  const result = await request("/api/plan", { method: "POST", json: { dumpText: SAMPLE_DUMP, items } });
-  const ok = items.length === 5 && result.status === status && result.body?.code === code;
-  return { status: ok ? status : result.status || 0, location: ok ? "" : JSON.stringify(result.body) };
-};
+const planRefused =
+  (change, status, code, extra = {}) =>
+  async () => {
+    const items = [...(proposal?.today ?? []), ...(proposal?.later ?? [])].map(change);
+    const result = await request("/api/plan", { method: "POST", json: { dumpText: SAMPLE_DUMP, items, ...extra } });
+    const ok = items.length === 5 && result.status === status && result.body?.code === code;
+    return { status: ok ? status : result.status || 0, location: ok ? "" : JSON.stringify(result.body) };
+  };
 
 // Treść kart planu: <li data-testid="today-item" …>…</li>. Wyspa TodayList powtarza tytuły w atrybucie
 // `props` elementu <astro-island>, więc tytuły liczymy tylko w kartach (karta nie zawiera zagnieżdżonych <li>).
@@ -613,6 +615,12 @@ const steps = [
     { status: 409 },
   ],
   ["plan is saved", () => savePlan(), { status: 200 }],
+  // S-16: notatnik na komputerze nie wiedział o planie (np. z telefonu), więc serwer nie zastępuje go po cichu.
+  [
+    "unannounced replacement of today's plan is refused",
+    planRefused((item) => item, 409, "plan_exists", { replaces_plan: false }),
+    { status: 409 },
+  ],
   ["second plan the same day is saved", () => savePlan(), { status: 200 }],
   ["today shows 3 items, not 6 after two plans", () => todayShowsLatestPlan(), { status: 200 }],
   // S-06: „Później” na dole „Dzisiaj”. Najpierw strażnik (sprawy są i mają id), potem odhaczenie i cofnięcie.

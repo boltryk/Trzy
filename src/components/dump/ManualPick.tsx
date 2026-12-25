@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MAX_MANUAL } from "@/lib/fragments";
 
+import ReplacesPlanNote, { REPLACES_PLAN_ID } from "./ReplacesPlanNote";
+
 // Tryb bez AI (FR-009, reguła 5): użytkownik sam wybiera do 3 fragmentów swojego zrzutu na dziś.
 // Komponent tylko zbiera wybór; kiedy go pokazać i jak zapisać, decyduje DumpFlow.
 // Limit 3 pilnuje UI (czwarte pole zablokowane) i drugi raz serwer (walidator i create_plan, reguła 1).
@@ -15,9 +17,11 @@ interface Props {
   fragments: string[];
   onSave: (selected: string[]) => void;
   busy: boolean;
+  /** Na dziś jest już plan, a zapis go zastąpi (S-16). */
+  replacesPlan?: boolean;
 }
 
-export default function ManualPick({ fragments, onSave, busy }: Props) {
+export default function ManualPick({ fragments, onSave, busy, replacesPlan = false }: Props) {
   // Wybór po indeksie, żeby kolejność zapisu była kolejnością z tekstu, nie kolejnością kliknięć.
   const [selected, setSelected] = useState<number[]>([]);
   const full = selected.length >= MAX_MANUAL;
@@ -72,9 +76,11 @@ export default function ManualPick({ fragments, onSave, busy }: Props) {
           );
         })}
       </ul>
-      <div className="bottom-safe-24 sticky z-10">
+      <div className="bottom-safe-24 lg:bottom-safe-4 sticky z-10">
+        {replacesPlan ? <ReplacesPlanNote /> : null}
         <Button
           type="button"
+          aria-describedby={replacesPlan ? REPLACES_PLAN_ID : undefined}
           disabled={busy || selected.length === 0}
           onClick={() => {
             onSave(selected.map((i) => fragments[i]));

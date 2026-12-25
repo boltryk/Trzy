@@ -31,6 +31,7 @@ import type { PlanDraftItem, ProposalItem } from "@/lib/proposal";
 
 import AdjustDialog from "./AdjustDialog";
 import ManualPick from "./ManualPick";
+import ReplacesPlanNote, { REPLACES_PLAN_ID } from "./ReplacesPlanNote";
 
 // Ścieżka „zrzut → Uporządkuj → propozycja → Biorę to”. Nic nie jest zapisywane przed „Biorę to” (reguła 3),
 // a tekst zostaje w polu przy każdym błędzie (reguła 5). Bez liczników i czerwieni (reguła 2).
@@ -80,7 +81,7 @@ function draftStorage(): DraftStorage | null {
 
 // Koncepcja A · Agenda: tylko klasy tokenów. Główna akcja stanu (dump-view.ts) to pełna pigułka przyklejona
 // nad dolnym paskiem nawigacji; akcje drugorzędne to pigułki z obrysem albo bez tła.
-const stickyAction = "sticky bottom-safe-24 z-10";
+const stickyAction = "sticky bottom-safe-24 lg:bottom-safe-4 z-10";
 const primaryPill = "min-h-12 w-full text-base shadow-lg";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
@@ -180,9 +181,15 @@ interface DumpFlowProps {
   userId?: string;
   /** Początek dnia użytkownika (Ustawienia): decyduje, czy szkic propozycji i termin są z dzisiaj. */
   clock: DayClock;
+  /** Id nagłówka, który nazywa pole: na „/” nagłówek strony, w notatniku obok planu (S-16) jego własny. */
+  labelledBy?: string;
+  /** Tylko notatnik obok planu: czy na dziś jest już plan, który zapis zastąpi (zdanie nad przyciskiem). */
+  replacesPlan?: boolean;
 }
 
-export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
+export default function DumpFlow({ hasConsent, userId, clock, labelledBy = "tresc", replacesPlan }: DumpFlowProps) {
+  // Od wczytania strony plan mógł powstać gdzie indziej (telefon): serwer odmawia i dopiero wtedy jest `true`.
+  const [replaces, setReplaces] = useState(replacesPlan);
   const [text, setText] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
@@ -450,7 +457,11 @@ export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
   async function savePlan(items: (ProposalItem | PlanDraftItem)[], plan?: Proposal) {
     setStatus("saving");
     setMessage("");
-    const { ok, data } = await postJson("/api/plan", { dumpText: text, items });
+    const { ok, data } = await postJson("/api/plan", {
+      dumpText: text,
+      items,
+      replaces_plan: replaces === false ? false : undefined,
+    });
     if (ok) {
       // Plan zapisany: szkic jest już niepotrzebny. Przy błędzie zostaje, żeby tekst przetrwał przeładowanie.
       draftDone.current = true;
@@ -461,6 +472,7 @@ export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
       return;
     }
     setStatus("idle");
+    if (data.code === "plan_exists") setReplaces(true);
     // Godzina początku dnia zmieniona w innej karcie: dla serwera termin jest już na dziś, a tu jeszcze nie.
     // Pytamy z dniem serwera, bo sam komunikat zostawiłby użytkownika bez sposobu na potwierdzenie.
     const pending =
@@ -547,7 +559,7 @@ export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
       ) : (
         <textarea
           ref={textArea}
-          aria-labelledby="tresc"
+          aria-labelledby={labelledBy}
           value={text}
           maxLength={MAX_CHARS}
           rows={8}
@@ -625,7 +637,12 @@ export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
       ) : null}
 
       {fragments ? (
-        <ManualPick fragments={fragments} busy={busy} onSave={(selected) => void saveManual(selected)} />
+        <ManualPick
+          fragments={fragments}
+          busy={busy}
+          replacesPlan={replaces}
+          onSave={(selected) => void saveManual(selected)}
+        />
       ) : null}
 
       {proposal ? (
@@ -699,7 +716,14 @@ export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
           </section>
 
           <div className={stickyAction}>
-            <Button type="button" disabled={busy} onClick={() => void accept(proposal)} className={primaryPill}>
+            {replaces ? <ReplacesPlanNote /> : null}
+            <Button
+              type="button"
+              disabled={busy}
+              aria-describedby={replaces ? REPLACES_PLAN_ID : undefined}
+              onClick={() => void accept(proposal)}
+              className={primaryPill}
+            >
               <Check aria-hidden="true" className="size-5" strokeWidth={2.5} />
               {status === "saving" ? "Zapisuję…" : "Biorę to"}
             </Button>

@@ -19,6 +19,8 @@ export interface PlanStore {
   /** Do 30 tytułów aktywnych pozycji z „Później”, najnowsze najpierw. */
   laterTitles(day: string): Promise<string[]>;
   recordRun(run: AiRun): Promise<void>;
+  /** Czy na ten dzień jest już plan, który „Dzisiaj” pokazuje. */
+  hasPlan(day: string): Promise<boolean>;
   createPlan(content: string, day: string, items: PlanItem[]): Promise<void>;
 }
 
@@ -72,6 +74,7 @@ export const MESSAGES = {
   nothingToSave: "Nie ma czego zapisać. Uporządkuj tekst jeszcze raz.",
   tooMany: "Na dziś mieszczą się trzy sprawy. Odłóż jedną i spróbuj jeszcze raz.",
   deadline: "W „Później” jest sprawa z terminem na dziś. Weź ją na dziś albo odłóż jeszcze raz.",
+  planExists: "Na dziś jest już plan zapisany w innym oknie. Na razie nic się nie zmieniło.",
   saveFailed: "Nie udało się zapisać planu. Spróbuj jeszcze raz.",
   failed: "Coś poszło nie tak. Twój tekst zostaje w polu — spróbuj jeszcze raz.",
   consentRequired: CONSENT_REQUIRED_MESSAGE,
@@ -79,7 +82,12 @@ export const MESSAGES = {
 
 const dumpText = z.string().trim().min(1).max(5000);
 const proposalRequest = z.object({ dumpText });
-const planRequest = z.object({ dumpText, items: z.array(z.unknown()).max(30) });
+const planRequest = z.object({
+  dumpText,
+  items: z.array(z.unknown()).max(30),
+  // `false` wysyła notatnik (S-16), gdy nie pokazał zdania o zastąpieniu planu. Brak pola = bez sprawdzania (telefon).
+  replaces_plan: z.boolean().optional(),
+});
 
 const error = (status: number, message: string): ServiceResult => ({ status, body: { error: message } });
 
@@ -168,6 +176,7 @@ export async function runProposal(input: unknown, deps: ProposalDeps): Promise<S
 /**
  * „Biorę to”: dane z przeglądarki są niezaufane, więc walidujemy je ponownie, z bieżącym dniem.
  * Podział ustalił użytkownik (S-02): serwer go nie poprawia, tylko odmawia, gdy łamie regułę 1 albo 7.
+ * Tak samo odmawia, gdy ekran nie wiedział o planie na dziś (np. z telefonu), a zapis by go zastąpił (S-16).
  * Odmowa z powodu terminu podaje `day`, bo przeglądarka mogła liczyć dzień ze starej godziny (B3).
  */
 export async function runPlan(input: unknown, deps: PlanDeps): Promise<ServiceResult> {
@@ -188,6 +197,9 @@ export async function runPlan(input: unknown, deps: PlanDeps): Promise<ServiceRe
     ...plan.later.map((item, position) => ({ ...item, position })),
   ];
   try {
+    if (parsed.data.replaces_plan === false && (await deps.store.hasPlan(today))) {
+      return { status: 409, body: { error: MESSAGES.planExists, code: "plan_exists" } };
+    }
     await deps.store.createPlan(parsed.data.dumpText, today, items);
   } catch (err) {
     logStoreError("plan.create.failed", err);

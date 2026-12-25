@@ -38,6 +38,12 @@ export function laterNote(todayCount: number, laterCount: number): string {
   return todayCount >= MAX_MANUAL ? "Na dziś trzy, reszta poczeka w „Później”." : "Reszta poczeka w „Później”.";
 }
 
+/**
+ * Zdanie nad „Biorę to” i „Biorę te rzeczy”, gdy na dziś jest już plan (S-16, decyzja autora 25.12):
+ * nowy plan zastępuje cały poprzedni (latestPlan w today-plan.ts), więc mówimy o tym przed zapisem.
+ */
+export const REPLACES_PLAN_NOTE = "Ten plan zastąpi obecny. Niezrobione sprawy poczekają w „Później”.";
+
 export function dumpView(state: DumpViewState): DumpView {
   // Karta zgody: jej przycisk jest jedyną główną akcją, drugi „Uporządkuj” pod nią znika (uwaga 1).
   if (state.askConsent) return { primary: "consent", sortButton: "hidden", textCollapsed: false };

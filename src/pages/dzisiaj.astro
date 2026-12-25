@@ -1,11 +1,17 @@
 ---
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { CircleAlert } from "lucide-react";
 
+import DumpFlow from "@/components/dump/DumpFlow";
 import ContinueCard from "@/components/today/ContinueCard";
 import TodayList from "@/components/today/TodayList";
 import { buttonVariants } from "@/components/ui/button";
+import { hasCurrentConsent } from "@/lib/consent";
+import { supabaseConsentStore } from "@/lib/consent-store";
 import { DEFAULT_CLOCK, dayKey } from "@/lib/day";
+import { DESKTOP_QUERY } from "@/lib/desktop";
 import { StoreError } from "@/lib/plan-service";
+import { readOrNull } from "@/lib/read-or-null";
 import { supabaseSettingsStore } from "@/lib/settings-store";
 import { createClient } from "@/lib/supabase";
 import { loadDay, TodayReadError, type TodayItem } from "@/lib/today-plan";
@@ -14,6 +20,8 @@ import AppPage from "@/layouts/AppPage.astro";
 // Trasa chroniona w middleware, więc user jest ustawiony. Odczyt przez RLS, bez liczników (reguła 2).
 // Odczyt, brak planu i błąd wczytania (karta peach z „Odśwież”, bez czerwieni) zostają tu; listy z odhaczaniem renderuje wyspa TodayList (S-04).
 // Kompozycja A · Agenda: etykieta z datą, nagłówek z falką, oś 1–2–3 w wyspie.
+// Na komputerze (S-16) obok planu stoi notatnik: ta sama wyspa DumpFlow co na „/”. Na telefonie jest ukryty,
+// a client:media nie pobiera i nie uruchamia jego kodu.
 const user = Astro.locals.user;
 const db = createClient(Astro.request.headers, Astro.cookies);
 let items: TodayItem[] = [];
@@ -26,14 +34,18 @@ let laterItems: TodayItem[] = [];
 let unavailable = !db || !user;
 // Jeden klucz dnia (początek dnia z Ustawień, domyślnie 4:00) dla odczytu i etykiety z datą.
 const now = new Date();
-let day = dayKey(now, DEFAULT_CLOCK);
+let clock = DEFAULT_CLOCK;
+let day = dayKey(now, clock);
+// Zgoda na AI dla notatnika. Błąd odczytu → brak zgody (karta zamiast wysyłki), jak na „/”.
+let hasConsent = false;
 
-if (db && user) {
+async function readDay(db: SupabaseClient, userId: string) {
   try {
     // Bez ustawienia nie wiemy, który dzień trwa: błąd odczytu to karta „Odśwież”, a nie plan z innego dnia.
-    day = dayKey(now, await supabaseSettingsStore(db, user.id).readClock());
+    clock = await supabaseSettingsStore(db, userId).readClock();
+    day = dayKey(now, clock);
     // Tylko odczyt: „Później” i nowy dzień liczy widok przy odczycie, bez zapisu przy otwarciu (S-05).
-    const { plan, due, continuation: candidates, later } = await loadDay(db, user.id, day);
+    const { plan, due, continuation: candidates, later } = await loadDay(db, userId, day);
     items = plan;
     dueItems = due;
     continuation = candidates;
@@ -44,6 +56,14 @@ if (db && user) {
     // eslint-disable-next-line no-console -- celowy log samego kodu błędu do wrangler tail (reguła 6)
     console.error("today.read.failed", { code: error.code });
   }
+}
+
+if (db && user) {
+  const [consent] = await Promise.all([
+    readOrNull(hasCurrentConsent(supabaseConsentStore(db, user.id)), "consent.read.failed"),
+    readDay(db, user.id),
+  ]);
+  hasConsent = consent ?? false;
 }
 
 // Etykieta „Piątek · 4 grudnia”: klucz dnia w południe UTC, więc strefa nie przesunie daty.
@@ -76,7 +96,8 @@ const dateLabel = `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} · ${pa
   ) : items.length === 0 ? (
     <div class="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-sky-surface p-6">
       <p class="font-semibold text-sky-ink">Na dziś nie masz jeszcze planu.</p>
-      <a href="/" class:list={buttonVariants()}>
+      <p class="hidden text-sm text-sky-ink lg:block">Wpisz obok, co masz w głowie.</p>
+      <a href="/" class:list={[buttonVariants(), "lg:hidden"]}>
         Wpisz, co masz w głowie
       </a>
     </div>
@@ -86,4 +107,17 @@ const dateLabel = `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} · ${pa
       <TodayList client:load items={items} dueItems={dueItems} laterItems={laterItems} />
     </div>
   ) : null}
+  <aside slot="aside" aria-labelledby="notatnik" data-testid="notebook">
+    <h2 id="notatnik" class="mb-4 text-xl font-bold tracking-tight">
+      Co masz teraz w głowie?
+    </h2>
+    <DumpFlow
+      client:media={DESKTOP_QUERY}
+      hasConsent={hasConsent}
+      userId={user?.id}
+      clock={clock}
+      labelledBy="notatnik"
+      replacesPlan={items.length > 0}
+    />
+  </aside>
 </AppPage>

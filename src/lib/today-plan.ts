@@ -187,16 +187,27 @@ export class TodayReadError extends Error {
 const DAY_ROW_COLUMNS =
   "id, dump_id, title, next_action, is_hard, due_date, position, created_at, bucket, status, day_key, planned_at";
 
+/** Wiersze dnia, najnowszy plan pierwszy: z nich `latestPlan` wybiera plan. */
+const rowsOf = (db: SupabaseClient, userId: string, day: string) =>
+  db
+    .from("items")
+    .select(DAY_ROW_COLUMNS)
+    .eq("user_id", userId)
+    .eq("day_key", day)
+    .order("planned_at", { ascending: false })
+    .limit(MAX_PLAN_ROWS);
+
+/** Czy „Dzisiaj” pokazuje teraz jakiś plan (S-16): ten sam odczyt i ta sama reguła co na stronie. */
+export async function hasTodayPlan(db: SupabaseClient, userId: string, day: string): Promise<boolean> {
+  const { data, error } = await rowsOf(db, userId, day);
+  if (error) throw new TodayReadError(error.code);
+  return latestPlan(data, day).length > 0;
+}
+
 /** Klient z sesją użytkownika (RLS). Tylko odczyt. Z błędu przenosimy tylko `code` (reguła 6). */
 export async function loadDay(db: SupabaseClient, userId: string, day: string): Promise<DayView> {
   const [today, fresh, done, previous] = await Promise.all([
-    db
-      .from("items")
-      .select(DAY_ROW_COLUMNS)
-      .eq("user_id", userId)
-      .eq("day_key", day)
-      .order("planned_at", { ascending: false })
-      .limit(MAX_PLAN_ROWS),
+    rowsOf(db, userId, day),
     // Wszystko, co aktywne i widoczne (S-06): sprawy z 14 dni, z datą od dziś i minione twarde terminy.
     // Bez własnego limitu (PostgREST oddaje do 1000 wierszy) i bez filtra bucket: zaległe nie mogą wypchnąć
     // terminu na dziś (F1 z przeglądu S-05, reguła 7), a sprawa ze starszego planu dnia albo z wczoraj też jest
