@@ -78,3 +78,10 @@
 - **Problem**: W PR #47 pierwszy commit z celowym literałem `text-blue-100` dał czerwone CI, ale padł na wcześniejszym kroku `npm run lint` (prettier: za długa linia), więc `lint:ui` w ogóle się nie uruchomił. Czerwony wynik wyglądał jak dowód, a niczego nie dowodził. Druga próba (`b508732`) przeszła `lint` i padła dopiero na `lint:ui`.
 - **Rule**: Przed wypchnięciem celowego błędu uruchom lokalnie wszystkie kroki joba poprzedzające sprawdzaną kontrolę i upewnij się, że przechodzą. Po wyniku CI sprawdź w logu, który krok padł i z jakim komunikatem; dowód liczy się tylko wtedy, gdy wcześniejsze kroki są zielone, a komunikat wskazuje celowy błąd. Rozszerza lekcję o pozytywnym strażniku: czerwony test musi być czerwony z właściwego powodu.
 - **Applies to**: implement, impl-review
+
+## Zobacz każdy nowy test na czerwono, zanim mu zaufasz
+
+- **Context**: Każdy nowy test, krok smoke i zmiana w programie, który uruchamia testy.
+- **Problem**: Od 28.11 smoke porównywał tylko status odpowiedzi. Kroki sprawdzające treść wykrywały problem, ale strona zwracała 200, więc wynik i tak był PASS. Dotyczyło to też sprawdzenia, czy użytkownik B nie widzi danych A. Błąd wyszedł dopiero w przeglądzie S-06.
+- **Rule**: Po napisaniu testu celowo zepsuj to, co sprawdza, i upewnij się, że wynik jest czerwony. Niepusty opis problemu zawsze oznacza porażkę.
+- **Applies to**: plan, implement, impl-review
