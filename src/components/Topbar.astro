@@ -1,10 +1,10 @@
 ---
-// Nawigacja dla zalogowanych (/, /dzisiaj, /historia i /zgoda chroni middleware) — koncepcja A · Agenda:
-// u góry logo i „Wyloguj”, na dole pływający pasek-pigułka z trzema zakładkami (wygodny kciukiem na telefonie).
+// Nawigacja dla zalogowanych (strony chroni middleware) — koncepcja A · Agenda:
+// u góry logo, motyw, „Ustawienia” i „Wyloguj”, na dole pływający pasek-pigułka z trzema zakładkami (wygodny kciukiem na telefonie).
 // Strona z paskiem potrzebuje dolnego odstępu (pb-safe-32), żeby treść nie chowała się pod nim.
 // „Wyloguj” czyści też szkice zrzutu w tej przeglądarce (S-03): na współdzielonym telefonie nic nie zostaje.
 // Dlatego najpierw pytanie w oknie <dialog> (uwaga Karoliny, 5.12). Bez JavaScriptu przycisk wylogowuje od razu.
-import { History, LogOut, Moon, PencilLine, Sun } from "lucide-react";
+import { History, LogOut, Moon, PencilLine, Settings, Sun } from "lucide-react";
 
 import Wordmark from "@/components/brand/Wordmark.astro";
 import { buttonVariants } from "@/components/ui/button";
@@ -62,6 +62,20 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
         </button>
       ))}
     </div>
+    <a
+      href="/ustawienia"
+      aria-label="Ustawienia"
+      aria-current={path === "/ustawienia" ? "page" : undefined}
+      class:list={[
+        "flex size-11 items-center justify-center rounded-full",
+        path === "/ustawienia"
+          ? "bg-primary text-primary-foreground shadow-sm"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+        focus,
+      ]}
+    >
+      <Settings aria-hidden="true" className="size-5" />
+    </a>
     <form method="POST" action="/api/auth/signout" data-signout>
       <button
         type="submit"

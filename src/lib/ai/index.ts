@@ -1,5 +1,6 @@
 import { AI_PROVIDER, OPENROUTER_API_KEY, OPENROUTER_MODEL } from "astro:env/server";
 
+import type { DayClock } from "../day";
 import { MockProvider } from "./mock-provider";
 import { OpenRouterProvider } from "./openrouter-provider";
 import { AIProviderError, type AIProvider } from "./provider";
@@ -15,9 +16,9 @@ export function describeProvider(): { providerName: string; model: string | null
   return { providerName: "openrouter", model: OPENROUTER_MODEL ?? null };
 }
 
-/** Dostawca propozycji dla endpointów, wybrany z konfiguracji (`AI_PROVIDER`). */
-export function getProvider(): AIProvider {
+/** Dostawca propozycji dla endpointów, wybrany z konfiguracji (`AI_PROVIDER`). `clock`: początek dnia użytkownika. */
+export function getProvider(clock: DayClock): AIProvider {
   if (AI_PROVIDER === "mock") return new MockProvider("valid");
   if (!OPENROUTER_API_KEY || !OPENROUTER_MODEL) return unconfigured;
-  return new OpenRouterProvider({ apiKey: OPENROUTER_API_KEY, model: OPENROUTER_MODEL });
+  return new OpenRouterProvider({ apiKey: OPENROUTER_API_KEY, model: OPENROUTER_MODEL, clock });
 }

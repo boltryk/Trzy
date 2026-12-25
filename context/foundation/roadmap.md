@@ -239,13 +239,13 @@ Zaakceptowany przez autora 24.12.2026 (decyzje D17, D18). Każdy wiersz to osobn
 | S-10 | tester-copy-fixes  | rozumieć, że limit 3 jest celowy, i jak działa logowanie; potwierdzić „Wyloguj” | S-06          | backlog (5.12)  | zrobione 24.12 (PR #62); zostaje test na iPhonie |
 | S-02 | adjust-proposal    | przenosić pozycje przed zatwierdzeniem                                          | S-10, F-02    | FR-007, FR-008  | zrobione 25.12 (PR #63); zostaje test na iPhonie |
 | G-1  | redact-login-token | (bramka testerów) kod logowania nie trafia do logów                             | —             | NFR prywatności | zrobione 24.12 (PR #58); do sprawdzenia w logach |
-| G-2  | privacy-policy     | (bramka testerów) przeczytać politykę prywatności                               | S-10          | NFR prywatności | razem z limitem maili logowania i testem 3.8     |
+| G-2  | privacy-policy     | (bramka testerów) przeczytać politykę prywatności                               | S-10          | NFR prywatności | zrobione 25.12 (PR #65); zostaje test 3.8        |
 
 ### M-2: Dzień po mojemu
 
 | ID   | Change ID             | Outcome (user can …)                                                   | Prerequisites | Refs                | Uwaga                                                                            |
 | ---- | --------------------- | ---------------------------------------------------------------------- | ------------- | ------------------- | -------------------------------------------------------------------------------- |
-| S-11 | day-start-setting     | ustawić godzinę początku dnia                                          | S-02          | FR-012, B3          | migracja; ocenić zgodę, bo godzina wpływa na prompt                              |
+| S-11 | day-start-setting     | ustawić godzinę początku dnia                                          | S-02          | FR-012, B3          | w toku; migracja `user_settings`, bez zmiany zgody                               |
 | S-12 | take-from-later       | wziąć na dziś sprawę z „Później” i odłożyć sprawę z „Dzisiaj”          | S-11          | US-004              | migracja: plan dnia to dziś grupa `(day_key, dump_id)`, musi łączyć różne zrzuty |
 | S-13 | history-item-status   | zobaczyć w historii, co jest w planie, w „Później” i zrobione          | S-06          | backlog (5.12)      | bez liczników (reguła 2)                                                         |
 | S-14 | manual-split-by-comma | wybrać rzeczy bez AI także z tekstu z przecinkami                      | S-02          | FR-009              | warianty A i B z backlogu                                                        |

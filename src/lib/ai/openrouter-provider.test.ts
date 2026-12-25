@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { DEFAULT_CLOCK } from "../day";
 import { SAMPLE_DUMP } from "./mock-provider";
 import { OpenRouterProvider } from "./openrouter-provider";
 import { AIProviderError } from "./provider";
@@ -12,7 +13,14 @@ const fail = (status: number) =>
   new Response(JSON.stringify({ error: { code: status, message: `echo: ${SAMPLE_DUMP}` } }), { status });
 
 function provider(fetchMock: typeof fetch, timeoutMs?: number) {
-  return new OpenRouterProvider({ apiKey: "test-key", model: "test/model", fetch: fetchMock, timeoutMs, now: NOW });
+  return new OpenRouterProvider({
+    apiKey: "test-key",
+    model: "test/model",
+    clock: DEFAULT_CLOCK,
+    fetch: fetchMock,
+    timeoutMs,
+    now: NOW,
+  });
 }
 
 afterEach(() => {
@@ -50,13 +58,30 @@ describe("OpenRouterProvider: treść żądania", () => {
     const night = new OpenRouterProvider({
       apiKey: "test-key",
       model: "test/model",
+      clock: DEFAULT_CLOCK,
       fetch: fetchMock,
       now: () => new Date("2026-11-28T02:30:00Z"),
     });
     await night.propose(input);
 
     const body = JSON.parse(fetchMock.mock.calls[0]?.[1]?.body as string) as { messages: { content: string }[] };
-    expect(body.messages[1]?.content).toMatch(/^Data dnia: 2026-11-27, godzina w Warszawie: 03:30\n/);
+    expect(body.messages[1]?.content).toMatch(/^Data dnia: 2026-11-27, godzina w Warszawie: 03:30 \(noc: /);
+  });
+
+  it("data dnia idzie za początkiem dnia użytkownika, ale sama godzina startu nie trafia do modelu (B3)", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(() => Promise.resolve(ok('{"items":[]}')));
+    const at = async (dayStart: number, iso: string) => {
+      const clock = { dayStart, notBefore: null };
+      const options = { apiKey: "test-key", model: "test/model", clock, fetch: fetchMock, now: () => new Date(iso) };
+      await new OpenRouterProvider(options).propose(input);
+      const body = JSON.parse(fetchMock.mock.lastCall?.[1]?.body as string) as { messages: { content: string }[] };
+      return body.messages[1]?.content.split("\n")[0];
+    };
+    // 5:30 w Warszawie: przy 6:00 dzień jeszcze trwa, przy 0:00 to zwykły ranek.
+    expect(await at(6, "2026-11-28T04:30:00Z")).toBe(
+      "Data dnia: 2026-11-27, godzina w Warszawie: 05:30 (noc: dzień jeszcze trwa, data kalendarzowa to 2026-11-28)",
+    );
+    expect(await at(0, "2026-11-28T04:30:00Z")).toBe("Data dnia: 2026-11-28, godzina w Warszawie: 05:30");
   });
 
   it("zwraca surową treść odpowiedzi jako dane do walidacji", async () => {

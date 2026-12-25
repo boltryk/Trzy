@@ -96,7 +96,7 @@ Sięga po produkt rano przed startem dnia oraz w ciągu dnia, gdy wpadają nowe 
 - FR-011: Użytkownik może cofnąć ostatnią akcję. Priority: must-have
   > Socrates: Counter-argument considered and rejected; it stands as written.
 - FR-012: Użytkownik może zacząć nowy dzień z pustym „Dzisiaj”; niezrobione pozycje wracają do „Później” bez oznaczeń zaległości, a rozpoczęte wczoraj mogą zostać łagodnie zaproponowane do kontynuacji. Priority: must-have
-  > Socrates: Counter-argument considered: "czysta kartka gubi rozpoczętą pracę." Resolution: dodana łagodna propozycja powrotu do rzeczy rozpoczętych wczoraj, bez wstydu i bez oznaczeń zaległości. Granica dnia 4:00 bez zmian.
+  > Socrates: Counter-argument considered: "czysta kartka gubi rozpoczętą pracę." Resolution: dodana łagodna propozycja powrotu do rzeczy rozpoczętych wczoraj, bez wstydu i bez oznaczeń zaległości. Granica dnia 4:00 bez zmian. Zmiana 25.12.2026 (B3): 4:00 to wartość domyślna, użytkownik może wybrać pełną godzinę od 0:00 do 8:00.
 
 ### Później i prywatność
 
@@ -132,7 +132,7 @@ Z dowolnego zrzutu Trzy wybiera najwyżej 3 rzeczy na dziś, każdą z pierwszym
 
 Dane wejściowe: swobodny tekst zrzutu wpisany przez użytkownika oraz tytuły pozycji, które już czekają w „Później” (do 30), żeby nie tworzyć duplikatów. Każda proponowana pozycja musi mieć pokrycie we fragmencie tekstu użytkownika; pozycja bez takiego pokrycia jest odrzucana, a „Dzisiaj” nigdy nie przekracza 3 pozycji, niezależnie od propozycji.
 
-Wynik: propozycja planu dnia (do 3 pozycji z pierwszym krokiem) i lista „Później”. Użytkownik spotyka regułę po naciśnięciu „Uporządkuj” i zatwierdza ją jedną decyzją „Biorę to”. Reguła działa też w czasie: na granicy dnia (4:00 czasu lokalnego) niezrobione pozycje wracają do „Później”, a pozycja z twardym terminem nie trafia tam bez jawnego potwierdzenia.
+Wynik: propozycja planu dnia (do 3 pozycji z pierwszym krokiem) i lista „Później”. Użytkownik spotyka regułę po naciśnięciu „Uporządkuj” i zatwierdza ją jedną decyzją „Biorę to”. Reguła działa też w czasie: na granicy dnia (domyślnie 4:00 czasu lokalnego, do zmiany w Ustawieniach) niezrobione pozycje wracają do „Później”, a pozycja z twardym terminem nie trafia tam bez jawnego potwierdzenia.
 
 ## Access Control
 

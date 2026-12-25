@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { DEFAULT_CLOCK } from "./day";
 import {
   clearAllDrafts,
   clearDraft,
@@ -68,59 +69,66 @@ const PROPOSAL: DraftProposal = {
 describe("saveDraft / loadDraft", () => {
   it("zapisuje i odczytuje tekst z propozycją pod kluczem użytkownika", () => {
     const storage = new MemoryStorage();
-    saveDraft(storage, USER, { text: TEXT, proposal: PROPOSAL }, MORNING);
+    saveDraft(storage, USER, { text: TEXT, proposal: PROPOSAL }, MORNING, DEFAULT_CLOCK);
 
     expect(storage.keys()).toEqual([`${DRAFT_PREFIX}${USER}`]);
-    expect(loadDraft(storage, USER, MORNING)).toEqual({ text: TEXT, proposal: PROPOSAL });
+    expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)).toEqual({ text: TEXT, proposal: PROPOSAL });
   });
 
   it("zapisuje sam tekst, gdy nie ma propozycji", () => {
     const storage = new MemoryStorage();
-    saveDraft(storage, USER, { text: TEXT, proposal: null }, MORNING);
+    saveDraft(storage, USER, { text: TEXT, proposal: null }, MORNING, DEFAULT_CLOCK);
 
-    expect(loadDraft(storage, USER, MORNING)).toEqual({ text: TEXT, proposal: null });
+    expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)).toEqual({ text: TEXT, proposal: null });
   });
 
   it("inny użytkownik nie widzi cudzego szkicu", () => {
     const storage = new MemoryStorage();
-    saveDraft(storage, USER, { text: TEXT, proposal: PROPOSAL }, MORNING);
+    saveDraft(storage, USER, { text: TEXT, proposal: PROPOSAL }, MORNING, DEFAULT_CLOCK);
 
     // Strażnik: szkic istnieje i jest czytelny dla właściciela.
-    expect(loadDraft(storage, USER, MORNING)?.text).toBe(TEXT);
-    expect(loadDraft(storage, OTHER, MORNING)).toBeNull();
+    expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)?.text).toBe(TEXT);
+    expect(loadDraft(storage, OTHER, MORNING, DEFAULT_CLOCK)).toBeNull();
   });
 
   it("propozycja wraca tylko dla dokładnie tego tekstu, z którego powstała", () => {
     const storage = new MemoryStorage();
-    saveDraft(storage, USER, { text: TEXT, proposal: PROPOSAL }, MORNING);
-    expect(loadDraft(storage, USER, MORNING)?.proposal).toEqual(PROPOSAL);
+    saveDraft(storage, USER, { text: TEXT, proposal: PROPOSAL }, MORNING, DEFAULT_CLOCK);
+    expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)?.proposal).toEqual(PROPOSAL);
 
     // Wpis z propozycją do innego tekstu (np. ręcznie zmieniony): wraca tylko tekst.
     const key = `${DRAFT_PREFIX}${USER}`;
     const stored = JSON.parse(storage.getItem(key) ?? "") as Record<string, unknown>;
     storage.setItem(key, JSON.stringify({ ...stored, text: `${TEXT} i kupić chleb` }));
 
-    expect(loadDraft(storage, USER, MORNING)).toEqual({ text: `${TEXT} i kupić chleb`, proposal: null });
+    expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)).toEqual({ text: `${TEXT} i kupić chleb`, proposal: null });
   });
 
   it("propozycja z 3:59 jest ważna jeszcze o 3:59, ale nie po 4:00 (nowy dzień Trzy)", () => {
     const storage = new MemoryStorage();
-    saveDraft(storage, USER, { text: TEXT, proposal: PROPOSAL }, BEFORE_FOUR);
+    saveDraft(storage, USER, { text: TEXT, proposal: PROPOSAL }, BEFORE_FOUR, DEFAULT_CLOCK);
 
-    expect(loadDraft(storage, USER, BEFORE_FOUR)).toEqual({ text: TEXT, proposal: PROPOSAL });
-    expect(loadDraft(storage, USER, AT_FOUR)).toEqual({ text: TEXT, proposal: null });
+    expect(loadDraft(storage, USER, BEFORE_FOUR, DEFAULT_CLOCK)).toEqual({ text: TEXT, proposal: PROPOSAL });
+    expect(loadDraft(storage, USER, AT_FOUR, DEFAULT_CLOCK)).toEqual({ text: TEXT, proposal: null });
+  });
+
+  it("początek dnia o 6:00: propozycja z 3:59 jest ważna także po 4:00", () => {
+    const six = { dayStart: 6, notBefore: null };
+    const storage = new MemoryStorage();
+    saveDraft(storage, USER, { text: TEXT, proposal: PROPOSAL }, BEFORE_FOUR, six);
+    expect(loadDraft(storage, USER, AT_FOUR, six)).toEqual({ text: TEXT, proposal: PROPOSAL });
   });
 
   it("pusty tekst nie tworzy szkicu, a zapis pustego usuwa istniejący", () => {
     const storage = new MemoryStorage();
-    saveDraft(storage, USER, { text: "   \n", proposal: null }, MORNING);
+    saveDraft(storage, USER, { text: "   \n", proposal: null }, MORNING, DEFAULT_CLOCK);
     expect(storage.length).toBe(0);
 
-    saveDraft(storage, USER, { text: TEXT, proposal: null }, MORNING);
+    saveDraft(storage, USER, { text: TEXT, proposal: null }, MORNING, DEFAULT_CLOCK);
     expect(storage.length).toBe(1);
-    saveDraft(storage, USER, { text: "", proposal: null }, MORNING);
+    saveDraft(storage, USER, { text: "", proposal: null }, MORNING, DEFAULT_CLOCK);
     expect(storage.length).toBe(0);
-    expect(loadDraft(storage, USER, MORNING)).toBeNull();
+    expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)).toBeNull();
   });
 
   it.each([
@@ -142,20 +150,20 @@ describe("saveDraft / loadDraft", () => {
     storage.setItem(key, raw);
     expect(storage.getItem(key)).toBe(raw);
 
-    expect(loadDraft(storage, USER, MORNING)).toBeNull();
+    expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)).toBeNull();
     expect(storage.getItem(key)).toBeNull();
   });
 
   it("clearDraft usuwa tylko szkic tego użytkownika", () => {
     const storage = new MemoryStorage();
-    saveDraft(storage, USER, { text: TEXT, proposal: null }, MORNING);
-    saveDraft(storage, OTHER, { text: "inny", proposal: null }, MORNING);
+    saveDraft(storage, USER, { text: TEXT, proposal: null }, MORNING, DEFAULT_CLOCK);
+    saveDraft(storage, OTHER, { text: "inny", proposal: null }, MORNING, DEFAULT_CLOCK);
     expect(storage.length).toBe(2);
 
     clearDraft(storage, USER);
 
-    expect(loadDraft(storage, USER, MORNING)).toBeNull();
-    expect(loadDraft(storage, OTHER, MORNING)?.text).toBe("inny");
+    expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)).toBeNull();
+    expect(loadDraft(storage, OTHER, MORNING, DEFAULT_CLOCK)?.text).toBe("inny");
   });
 });
 
@@ -163,9 +171,9 @@ describe("clearAllDrafts", () => {
   it("usuwa wszystkie szkice z prefiksem i zostawia obce klucze", () => {
     const storage = new MemoryStorage();
     storage.setItem("theme", "dark");
-    saveDraft(storage, USER, { text: TEXT, proposal: null }, MORNING);
+    saveDraft(storage, USER, { text: TEXT, proposal: null }, MORNING, DEFAULT_CLOCK);
     storage.setItem("trzy:inne", "x");
-    saveDraft(storage, OTHER, { text: "inny", proposal: null }, MORNING);
+    saveDraft(storage, OTHER, { text: "inny", proposal: null }, MORNING, DEFAULT_CLOCK);
     expect(storage.length).toBe(4);
 
     clearAllDrafts(storage);
@@ -195,12 +203,12 @@ describe("odporność na wyjątki magazynu", () => {
 
   it("żadna operacja nie rzuca wyjątku", () => {
     expect(() => {
-      saveDraft(throwing, USER, { text: TEXT, proposal: PROPOSAL }, MORNING);
+      saveDraft(throwing, USER, { text: TEXT, proposal: PROPOSAL }, MORNING, DEFAULT_CLOCK);
     }).not.toThrow();
     expect(() => {
-      saveDraft(throwing, USER, { text: "", proposal: null }, MORNING);
+      saveDraft(throwing, USER, { text: "", proposal: null }, MORNING, DEFAULT_CLOCK);
     }).not.toThrow();
-    expect(loadDraft(throwing, USER, MORNING)).toBeNull();
+    expect(loadDraft(throwing, USER, MORNING, DEFAULT_CLOCK)).toBeNull();
     expect(() => {
       clearDraft(throwing, USER);
     }).not.toThrow();
@@ -211,15 +219,15 @@ describe("odporność na wyjątki magazynu", () => {
 
   it("pełny magazyn przy zapisie nie psuje wcześniejszego szkicu", () => {
     const storage = new MemoryStorage();
-    saveDraft(storage, USER, { text: TEXT, proposal: null }, MORNING);
+    saveDraft(storage, USER, { text: TEXT, proposal: null }, MORNING, DEFAULT_CLOCK);
     storage.setItem = () => {
       throw new Error("QuotaExceededError");
     };
 
     expect(() => {
-      saveDraft(storage, USER, { text: `${TEXT} i więcej`, proposal: null }, MORNING);
+      saveDraft(storage, USER, { text: `${TEXT} i więcej`, proposal: null }, MORNING, DEFAULT_CLOCK);
     }).not.toThrow();
-    expect(loadDraft(storage, USER, MORNING)?.text).toBe(TEXT);
+    expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)?.text).toBe(TEXT);
   });
 });
 

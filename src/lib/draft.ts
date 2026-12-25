@@ -1,4 +1,4 @@
-import { dayKey } from "./day";
+import { dayKey, type DayClock } from "./day";
 import type { PlanDraftItem } from "./proposal";
 
 // Szkic zrzutu w przeglądarce (S-03, FR-004): tekst i propozycja przetrwają przeładowanie, przejście pod inny
@@ -85,7 +85,7 @@ function safeRemove(storage: DraftStorage, key: string): void {
 }
 
 /** Zapisuje szkic; pusty (same spacje) tekst usuwa szkic. Propozycja jest zapamiętana razem z tekstem i dniem. */
-export function saveDraft(storage: DraftStorage, userId: string, draft: Draft, now: Date): void {
+export function saveDraft(storage: DraftStorage, userId: string, draft: Draft, now: Date, clock: DayClock): void {
   if (draft.text.trim().length === 0) {
     clearDraft(storage, userId);
     return;
@@ -94,7 +94,7 @@ export function saveDraft(storage: DraftStorage, userId: string, draft: Draft, n
     text: draft.text,
     proposal: draft.proposal,
     proposalText: draft.proposal ? draft.text : null,
-    dayKey: dayKey(now),
+    dayKey: dayKey(now, clock),
   };
   try {
     storage.setItem(draftKey(userId), JSON.stringify(stored));
@@ -105,9 +105,9 @@ export function saveDraft(storage: DraftStorage, userId: string, draft: Draft, n
 
 /**
  * Odczytuje szkic użytkownika. Propozycja wraca tylko, gdy powstała z dokładnie tego tekstu i tego samego dnia
- * (granica 4:00, `dayKey`); inaczej wraca sam tekst. Uszkodzony wpis jest usuwany.
+ * (`dayKey` z początkiem dnia użytkownika); inaczej wraca sam tekst. Uszkodzony wpis jest usuwany.
  */
-export function loadDraft(storage: DraftStorage, userId: string, now: Date): Draft | null {
+export function loadDraft(storage: DraftStorage, userId: string, now: Date, clock: DayClock): Draft | null {
   const key = draftKey(userId);
   let raw: string | null;
   try {
@@ -129,7 +129,7 @@ export function loadDraft(storage: DraftStorage, userId: string, now: Date): Dra
   }
 
   const proposalValid =
-    parsed.proposal !== null && parsed.proposalText === parsed.text && parsed.dayKey === dayKey(now);
+    parsed.proposal !== null && parsed.proposalText === parsed.text && parsed.dayKey === dayKey(now, clock);
   return { text: parsed.text, proposal: proposalValid ? parsed.proposal : null };
 }
 
