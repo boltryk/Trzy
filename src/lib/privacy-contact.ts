@@ -3,6 +3,6 @@
  * Puste pole wywraca test (privacy-contact.test.ts), więc strona bez kontaktu nie wdroży się na produkcję.
  */
 export const PRIVACY_CONTACT = {
-  name: "",
-  email: "",
+  name: "Łukasz Bołtryk - TRZY",
+  email: "trzy.app@gmail.com",
 };

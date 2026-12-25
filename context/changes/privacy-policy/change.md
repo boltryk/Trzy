@@ -28,8 +28,8 @@ updated: 2026-12-25
 
 ## Otwarte
 
-- [ ] Dane w `src/lib/privacy-contact.ts` (bez nich `npm test` jest czerwone, więc nic się nie wdroży).
-- [ ] Panel Supabase: limit maili, region bazy w UE, Audit Logs.
+- [x] Kontakt w `src/lib/privacy-contact.ts` podany przez autora 25.12.2026.
+- [ ] Panel Supabase: limit maili, Audit Logs i dokładny region bazy. Autor potwierdził „Europa”; strona mówi „w Europie”, bo Supabase ma też regiony europejskie poza UE (Londyn, Zurych).
 - [ ] Gmail: czy „Wysłane” trzyma maile z linkami.
 - [ ] Test 3.8 z S-05.
 - [ ] Przed szerszym udostępnieniem: przegląd prawnika (podstawa dla informacji o zdrowiu zapisywanych bez AI, przekazywanie danych poza UE).
