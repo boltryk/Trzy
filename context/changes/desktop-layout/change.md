@@ -54,7 +54,7 @@ Do backlogu (było wcześniej): tekst wpisany, zanim strona zacznie działać, z
 | Porównanie            | Identyczne | Różne |
 | --------------------- | ---------- | ----- |
 | stara wersja dwa razy | 46         | 14    |
-| stara i nowa          | 45         | 15    |
+| stara i nowa          | 48         | 12    |
 
 Różnice są tego samego rodzaju co w próbie kontrolnej: godzina zrzutu w Historii i wygładzanie krawędzi (najwyżej 14 na 255). Żadna strona nie zmieniła rozmiaru. Na telefonie zmieniła się tylko kolejność Tab: zakładki są przed przyciskami motywu.
 
