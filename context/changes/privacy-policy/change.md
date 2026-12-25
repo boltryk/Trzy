@@ -17,7 +17,7 @@ updated: 2026-12-25
 ## Decyzje autora (25.12.2026)
 
 - Kontakt: imię i nazwisko oraz osobny adres e-mail (publiczne).
-- Zgoda na AI w wersji 2: dopisany wyjątek OpenRoutera (automatyczna kontrola treści przedstawiających seksualne wykorzystywanie dzieci, ogłoszona 27.10.2026). Każdy użytkownik zobaczy zgodę jeszcze raz. „Może sprawdzać”, bo strony OpenRoutera nie mówią wprost, czy kontrola już działa.
+- Zgoda na AI w wersji 2: dopisany wyjątek OpenRoutera (automatyczna kontrola treści przedstawiających seksualne wykorzystywanie dzieci, ogłoszona 27.10.2026). Każdy użytkownik zobaczy zgodę jeszcze raz. Brzmienie akapitu zaakceptowane przez autora 25.12.2026. „Może sprawdzać”, bo strony OpenRoutera nie mówią wprost, czy kontrola już działa.
 
 ## Ustalenia
 
