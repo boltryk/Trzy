@@ -12,8 +12,9 @@ Punkt startowy dla nowej sesji agenta. Czytaj razem z `CLAUDE.md` (tryb nauki), 
 - **F-02 Playwright (PR #61), S-10 teksty (PR #62), S-02 poprawianie propozycji (PR #63):** na produkcji. Karty w `context/changes/` (`e2e-playwright`, `tester-copy-fixes`, `adjust-proposal`) czekają na archiwum: S-10 i S-02 po teście autora na iPhonie. Przegląd #61, #62 i #63 do zrobienia po fakcie.
 - **Stan FR (25.12):** 15/15 koniecznych FR na produkcji (doszły FR-007, FR-008, FR-013).
 - **G-2 polityka prywatności (PR #65):** na produkcji 25.12, zgoda w wersji 2. Zostaje panel Supabase (Audit Logs, limit maili, region) i przegląd po fakcie.
-- **W toku: B3 / S-11** (`feat/poczatek-dnia`, karta `context/changes/day-start-setting/`). Migracja `user_settings` musi być na produkcji **przed** merge'em: bez tabeli „Uporządkuj”, „Biorę to” i `/dzisiaj` odmawiają.
-- **Następne (decyzja autora 25.12):** po B3 idzie F-03 (wspólny szkielet stron), potem S-16 w układzie „Dzień i notatnik”; S-14 w dowolnej chwili.
+- **B3 / S-11 godzina początku dnia (PR #66):** na produkcji 25.12, migracja `user_settings` przed merge'em. Zostaje test autora na iPhonie i jedna propozycja nocą na prawdziwym modelu (karta `context/changes/day-start-setting/`).
+- **W toku: F-03 wspólny szkielet stron** (`refactor/wspolny-szkielet`, karta `context/changes/page-shell/`): bez zmian w wyglądzie, bez migracji i bez nowej zgody.
+- **Następne (decyzja autora 25.12):** po F-03 idzie S-16 w układzie „Dzień i notatnik”; S-14 w dowolnej chwili.
 - **Smoke:** do 24.12 kroki sprawdzające treść strony przechodziły zawsze; od PR #60 niepusta diagnostyka oblewa krok.
 - **Otwarte ręcznie:** test 3.8 S-05 na telefonie rano po 4:00 (karta „Z wczoraj możesz kontynuować”, `wrangler tail` przez hotspot).
 - **Biblioteki:** `npm audit fix` z wersjami sprzed co najmniej 7 dni. Zostaje 6 zgłoszeń z jednego źródła: `svgo` (zależność Astro) nie dopuszcza jeszcze poprawionych wersji głównych `css-what` i `domutils`. Paczek nie ma w `dist`; wrócić po nowym wydaniu `svgo`.

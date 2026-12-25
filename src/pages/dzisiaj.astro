@@ -1,21 +1,19 @@
 ---
 import { CircleAlert } from "lucide-react";
 
-import Squiggle from "@/components/brand/Squiggle.astro";
-import Topbar from "@/components/Topbar.astro";
 import ContinueCard from "@/components/today/ContinueCard";
 import TodayList from "@/components/today/TodayList";
 import { buttonVariants } from "@/components/ui/button";
-import Layout from "@/layouts/Layout.astro";
 import { DEFAULT_CLOCK, dayKey } from "@/lib/day";
 import { StoreError } from "@/lib/plan-service";
 import { supabaseSettingsStore } from "@/lib/settings-store";
 import { createClient } from "@/lib/supabase";
 import { loadDay, TodayReadError, type TodayItem } from "@/lib/today-plan";
+import AppPage from "@/layouts/AppPage.astro";
 
 // Trasa chroniona w middleware, więc user jest ustawiony. Odczyt przez RLS, bez liczników (reguła 2).
 // Odczyt, brak planu i błąd wczytania (karta peach z „Odśwież”, bez czerwieni) zostają tu; listy z odhaczaniem renderuje wyspa TodayList (S-04).
-// Kompozycja A · Agenda: etykieta z datą, nagłówek z falką, oś 1–2–3 w wyspie, dolny pasek z Topbar (stąd pb-safe-32).
+// Kompozycja A · Agenda: etykieta z datą, nagłówek z falką, oś 1–2–3 w wyspie.
 const user = Astro.locals.user;
 const db = createClient(Astro.request.headers, Astro.cookies);
 let items: TodayItem[] = [];
@@ -60,40 +58,32 @@ const weekday = part("weekday");
 const dateLabel = `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} · ${part("day")} ${part("month")}`;
 ---
 
-<Layout title="Dzisiaj · Trzy">
-  <main class="mx-auto min-h-screen max-w-md px-5 pt-5 pb-safe-32">
-    <Topbar />
-    <p class="mt-8 text-xs font-semibold tracking-widest text-muted-foreground uppercase">{dateLabel}</p>
-    <h1 id="tresc" tabindex="-1" class="mt-2 focus:outline-none text-3xl font-bold tracking-tight">
-      Twoje trzy na dziś
-    </h1>
-    <Squiggle />
-    {unavailable ? (
-      <div class="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-peach-surface p-6">
-        <p class="flex items-center gap-2 font-semibold text-peach-ink">
-          <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
-          Nie udało się wczytać planu. Odśwież stronę za chwilę.
-        </p>
-        <a href="/dzisiaj" class:list={buttonVariants({ variant: "outline" })}>
-          Odśwież
-        </a>
-      </div>
-    ) : items.length === 0 && continuation.length > 0 ? (
-      <div class="mt-6">
-        <ContinueCard client:load candidates={continuation} />
-      </div>
-    ) : items.length === 0 ? (
-      <div class="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-sky-surface p-6">
-        <p class="font-semibold text-sky-ink">Na dziś nie masz jeszcze planu.</p>
-        <a href="/" class:list={buttonVariants()}>
-          Wpisz, co masz w głowie
-        </a>
-      </div>
-    ) : null}
-    {!unavailable && (items.length > 0 || dueItems.length > 0 || laterItems.length > 0) ? (
-      <div class="mt-6">
-        <TodayList client:load items={items} dueItems={dueItems} laterItems={laterItems} />
-      </div>
-    ) : null}
-  </main>
-</Layout>
+<AppPage title="Dzisiaj · Trzy" eyebrow={dateLabel} heading="Twoje trzy na dziś">
+  {unavailable ? (
+    <div class="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-peach-surface p-6">
+      <p class="flex items-center gap-2 font-semibold text-peach-ink">
+        <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
+        Nie udało się wczytać planu. Odśwież stronę za chwilę.
+      </p>
+      <a href="/dzisiaj" class:list={buttonVariants({ variant: "outline" })}>
+        Odśwież
+      </a>
+    </div>
+  ) : items.length === 0 && continuation.length > 0 ? (
+    <div class="mt-6">
+      <ContinueCard client:load candidates={continuation} />
+    </div>
+  ) : items.length === 0 ? (
+    <div class="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-sky-surface p-6">
+      <p class="font-semibold text-sky-ink">Na dziś nie masz jeszcze planu.</p>
+      <a href="/" class:list={buttonVariants()}>
+        Wpisz, co masz w głowie
+      </a>
+    </div>
+  ) : null}
+  {!unavailable && (items.length > 0 || dueItems.length > 0 || laterItems.length > 0) ? (
+    <div class="mt-6">
+      <TodayList client:load items={items} dueItems={dueItems} laterItems={laterItems} />
+    </div>
+  ) : null}
+</AppPage>

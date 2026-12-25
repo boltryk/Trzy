@@ -1,9 +1,6 @@
 ---
+import AuthPage from "@/layouts/AuthPage.astro";
 import { z } from "astro/zod";
-import Layout from "@/layouts/Layout.astro";
-import Wordmark from "@/components/brand/Wordmark.astro";
-import Squiggle from "@/components/brand/Squiggle.astro";
-import BlocksIllustration from "@/components/brand/BlocksIllustration.astro";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -21,40 +18,28 @@ const parsed = ConfirmSchema.safeParse({
 });
 ---
 
-<Layout title="Potwierdź, że to Ty">
+<AuthPage title="Potwierdź, że to Ty">
   <meta slot="head" name="referrer" content="no-referrer" />
   <meta slot="head" name="robots" content="noindex" />
-  <main class="mx-auto flex min-h-screen max-w-md flex-col">
-    <!-- Ta sama kompozycja co logowanie (koncepcja A · Agenda). -->
-    <section class="rounded-b-4xl bg-sky-surface px-6 pt-6 pb-8">
-      <Wordmark class="text-2xl text-sky-ink" />
-      <div class="mt-6 flex justify-center">
-        <BlocksIllustration />
-      </div>
-    </section>
-    <section class="flex flex-1 flex-col px-6 pt-8 pb-10">
-      <h1 class="text-3xl leading-tight font-bold tracking-tight">Potwierdź, że to Ty</h1>
-      <Squiggle class="mt-2 h-3 w-32 text-rose-ink" />
-      {parsed.success ? (
-        <form method="POST" action="/api/auth/confirm" class="mt-6 space-y-4">
-          <input type="hidden" name="token_hash" value={parsed.data.token_hash} />
-          <input type="hidden" name="type" value={parsed.data.type} />
-          <p class="text-foreground">Jedno kliknięcie i jesteś w Trzy.</p>
-          <button type="submit" class:list={cn(buttonVariants(), "min-h-12 w-full text-base")}>
-            Tak, wchodzę
-          </button>
-        </form>
-      ) : (
-        <div class="mt-6 space-y-2">
-          <p class="text-foreground">Ten link jest niepełny. Poproś o nowy.</p>
-          <a
-            href="/auth/signin"
-            class="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            Wróć do logowania
-          </a>
-        </div>
-      )}
-    </section>
-  </main>
-</Layout>
+  <Fragment slot="heading">Potwierdź, że to Ty</Fragment>
+  {parsed.success ? (
+    <form method="POST" action="/api/auth/confirm" class="mt-6 space-y-4">
+      <input type="hidden" name="token_hash" value={parsed.data.token_hash} />
+      <input type="hidden" name="type" value={parsed.data.type} />
+      <p class="text-foreground">Jedno kliknięcie i jesteś w Trzy.</p>
+      <button type="submit" class:list={cn(buttonVariants(), "min-h-12 w-full text-base")}>
+        Tak, wchodzę
+      </button>
+    </form>
+  ) : (
+    <div class="mt-6 space-y-2">
+      <p class="text-foreground">Ten link jest niepełny. Poproś o nowy.</p>
+      <a
+        href="/auth/signin"
+        class="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        Wróć do logowania
+      </a>
+    </div>
+  )}
+</AuthPage>

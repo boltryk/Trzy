@@ -1,0 +1,45 @@
+---
+import Squiggle from "@/components/brand/Squiggle.astro";
+import Wordmark from "@/components/brand/Wordmark.astro";
+import Topbar from "@/components/Topbar.astro";
+import Layout from "@/layouts/Layout.astro";
+
+// Szkielet stron aplikacji (F-03): szerokość treści i nagłówek są tylko tutaj, treść strony idzie w <slot />.
+// Dolny pasek ma własne max-w-md w Topbar.astro: szerokość zmieniaj w obu miejscach.
+// Koncepcja A · Agenda: etykieta, nagłówek z falką, pod spodem treść.
+interface Props {
+  /** Tytuł karty przeglądarki; bez niego samo „Trzy” (Layout). */
+  title?: string;
+  /** Mała etykieta nad nagłówkiem. */
+  eyebrow: string;
+  heading: string;
+}
+
+const { title, eyebrow, heading } = Astro.props;
+// Trasy z PROTECTED_ROUTES zawsze mają użytkownika. Bez niego zostają strony publiczne (/prywatnosc):
+// samo logo prowadzące do logowania i zwykły dolny odstęp, bo nie ma pływającego paska.
+const user = Astro.locals.user;
+---
+
+<Layout title={title}>
+  <!-- pb-safe-32: treść i przyklejona główna akcja nie chowają się pod dolnym paskiem nawigacji (Topbar). -->
+  <main class:list={["mx-auto min-h-screen max-w-md px-5 pt-5", user ? "pb-safe-32" : "pb-safe-4"]}>
+    {user ? (
+      <Topbar />
+    ) : (
+      <a
+        href="/auth/signin"
+        class="inline-flex min-h-11 items-center rounded-full pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <Wordmark />
+      </a>
+    )}
+    <p class="mt-8 text-xs font-semibold tracking-widest text-muted-foreground uppercase">{eyebrow}</p>
+    <!-- id="tresc": cel „Przejdź do treści” (Topbar), fokusu po usunięciu zrzutu (DumpHistory) i etykieta pola zrzutu (DumpFlow). -->
+    <h1 id="tresc" tabindex="-1" class="mt-2 text-3xl font-bold tracking-tight focus:outline-none">
+      {heading}
+    </h1>
+    <Squiggle />
+    <slot />
+  </main>
+</Layout>

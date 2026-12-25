@@ -547,7 +547,7 @@ export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
       ) : (
         <textarea
           ref={textArea}
-          aria-labelledby="dump-heading"
+          aria-labelledby="tresc"
           value={text}
           maxLength={MAX_CHARS}
           rows={8}
