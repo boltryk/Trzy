@@ -15,11 +15,11 @@ const { title = "Trzy" } = Astro.props;
 // do tego czasu motyw idzie za ustawieniem urządzenia.
 // scroll-pb-safe-40: przewijanie do elementu z fokusem zostawia go nad pływającym paskiem nawigacji i przyklejonym
 // paskiem akcji (WCAG 2.2, 2.4.11 — fokus nie może być zasłonięty).
-// Na komputerze (lg, S-16) nie ma dolnego paska: duży odstęp przewijałby plan przy każdym Tab w notatniku obok.
+// Na komputerze (lg, S-16) nie ma dolnego paska, więc odstęp jest mniejszy: tylko na przyklejone „Biorę to”.
 ---
 
 <!doctype html>
-<html lang="pl" class="scroll-pb-safe-40 lg:scroll-pb-safe-8">
+<html lang="pl" class="scroll-pb-safe-40 lg:scroll-pb-safe-28">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

@@ -1,23 +1,23 @@
 ---
 // Nawigacja dla zalogowanych (strony chroni middleware) — koncepcja A · Agenda:
 // u góry logo, motyw, „Ustawienia” i „Wyloguj”, na dole pływający pasek-pigułka z trzema zakładkami (wygodny kciukiem na telefonie).
-// Od 1024 px (lg, S-16) te same elementy tworzą kolumnę po lewej: logo, zakładki, na dole motyw, „Ustawienia”, „Wyloguj”.
+// Od 1024 px (lg, S-16) te same elementy stoją w jednym wierszu u góry: logo, zakładki, motyw, „Ustawienia”, „Wyloguj”.
 // Na telefonie strona z paskiem potrzebuje dolnego odstępu (pb-safe-32), żeby treść nie chowała się pod nim.
 // „Wyloguj” czyści też szkice zrzutu w tej przeglądarce (S-03): na współdzielonym telefonie nic nie zostaje.
 // Dlatego najpierw pytanie w oknie <dialog> (uwaga Karoliny, 5.12). Bez JavaScriptu przycisk wylogowuje od razu.
 import { History, LogOut, Moon, PencilLine, Settings, Sun } from "lucide-react";
 
+import Squiggle from "@/components/brand/Squiggle.astro";
 import Wordmark from "@/components/brand/Wordmark.astro";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 // Bieżąca strona: bez końcowego „/” (trailingSlash nieustawione), „/” tylko dokładnie (F5 z przeglądu planu).
 const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
-// „Wpisz” tylko na telefonie: na komputerze pole zrzutu stoi obok planu na „Dzisiaj” (S-16).
 const tabs = [
-  { href: "/", label: "Wpisz", Icon: PencilLine, phoneOnly: true },
-  { href: "/dzisiaj", label: "Dzisiaj", Icon: Sun, phoneOnly: false },
-  { href: "/historia", label: "Historia", Icon: History, phoneOnly: false },
+  { href: "/", label: "Wpisz", Icon: PencilLine },
+  { href: "/dzisiaj", label: "Dzisiaj", Icon: Sun },
+  { href: "/historia", label: "Historia", Icon: History },
 ];
 // Przełącznik motywu: nazwa każdego przycisku mówi, co robi (lekcja „nazywaj element jego akcją”);
 // wciśnięty jest motyw widoczny teraz (aria-pressed="true", wygląd z wariantu aria-pressed:). Dopóki nikt nie kliknie,
@@ -29,8 +29,11 @@ const themes = [
   { value: "dark", label: "Motyw ciemny", Icon: Moon },
 ];
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-// Na komputerze przyciski z ikoną stają się wierszami z podpisem, jak zakładki nad nimi.
-const sideItem = "lg:w-full lg:justify-start lg:gap-3 lg:px-4 lg:text-sm lg:font-medium";
+// Na komputerze przyciski z ikoną mają też podpis, a bieżące miejsce to pogrubienie i falka zamiast pełnej pigułki:
+// jedyny pełny przycisk na ekranie to główna akcja strony.
+const barItem = "lg:w-auto lg:gap-2 lg:px-3 lg:text-sm lg:font-medium";
+const barCurrent = "lg:bg-transparent lg:font-bold lg:text-foreground lg:shadow-none";
+const currentLine = "absolute top-full left-0 hidden h-auto w-full text-rose-ink lg:block";
 ---
 
 <!-- „Przejdź do treści” (WCAG 2.4.1, F2 z przeglądu): pierwszy przystanek Tab, widoczny dopiero po fokusie.
@@ -45,17 +48,17 @@ const sideItem = "lg:w-full lg:justify-start lg:gap-3 lg:px-4 lg:text-sm lg:font
   Przejdź do treści
 </a>
 
-<header class="flex items-center justify-between lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:w-56 lg:flex-col lg:items-stretch lg:justify-start lg:overflow-y-auto lg:border-r lg:border-border lg:bg-card lg:px-3 lg:py-6">
-  <a href="/dzisiaj" class:list={`flex min-h-11 items-center rounded-full pr-2 lg:px-4 ${focus}`}>
+<header class="flex items-center justify-between lg:h-20 lg:justify-start">
+  <a href="/dzisiaj" class:list={`flex min-h-11 items-center rounded-full pr-2 ${focus}`}>
     <Wordmark />
   </a>
-  <!-- Zakładki są w kodzie między logo a przyciskami, żeby kolejność Tab zgadzała się z kolumną na komputerze.
+  <!-- Zakładki są w kodzie między logo a przyciskami, żeby kolejność Tab zgadzała się z wierszem na komputerze.
        Na telefonie pasek jest przyklejony do dołu (fixed), więc nie zajmuje miejsca w nagłówku. -->
   <nav
     aria-label="Główna nawigacja"
-    class="fixed inset-x-4 bottom-safe-4 z-20 mx-auto flex max-w-md gap-1 rounded-full border border-border bg-popover p-1.5 shadow-lg lg:static lg:mx-0 lg:mt-6 lg:max-w-none lg:flex-col lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+    class="fixed inset-x-4 bottom-safe-4 z-20 mx-auto flex max-w-md gap-1 rounded-full border border-border bg-popover p-1.5 shadow-lg lg:static lg:mx-0 lg:ml-6 lg:max-w-none lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
   >
-    {tabs.map(({ href, label, Icon, phoneOnly }) => {
+    {tabs.map(({ href, label, Icon }) => {
       const current = href === path;
       // Bieżąca zakładka: oprócz wypełnienia pogrubiona etykieta (wskazówka niezależna od koloru).
       return (
@@ -63,22 +66,24 @@ const sideItem = "lg:w-full lg:justify-start lg:gap-3 lg:px-4 lg:text-sm lg:font
           href={href}
           aria-current={current ? "page" : undefined}
           class:list={[
-            "flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-xs lg:min-h-11 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-sm",
-            phoneOnly && "lg:hidden",
+            "flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-xs lg:min-h-11 lg:flex-none lg:px-4 lg:text-base",
             current
-              ? "bg-primary font-semibold text-primary-foreground shadow-sm"
+              ? `bg-primary font-semibold text-primary-foreground shadow-sm ${barCurrent}`
               : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
             focus,
           ]}
         >
-          <Icon aria-hidden="true" className="size-5" />
-          {label}
+          <Icon aria-hidden="true" className="size-5 lg:hidden" />
+          <span class="relative">
+            {label}
+            {current ? <Squiggle class:list={currentLine} /> : null}
+          </span>
         </a>
       );
     })}
   </nav>
-  <div class="flex items-center gap-1 lg:mt-auto lg:flex-col lg:items-stretch lg:pt-6">
-    <div role="group" aria-label="Motyw" class="flex rounded-full bg-muted p-0.5 lg:mb-2 lg:self-start">
+  <div class="flex items-center gap-1 lg:-mr-3 lg:ml-auto lg:gap-2">
+    <div role="group" aria-label="Motyw" class="flex rounded-full bg-muted p-0.5 lg:mr-2">
       {themes.map(({ value, label, Icon }) => (
         <button
           type="button"
@@ -100,15 +105,18 @@ const sideItem = "lg:w-full lg:justify-start lg:gap-3 lg:px-4 lg:text-sm lg:font
       aria-current={path === "/ustawienia" ? "page" : undefined}
       class:list={[
         "flex size-11 items-center justify-center rounded-full",
-        sideItem,
+        barItem,
         path === "/ustawienia"
-          ? "bg-primary text-primary-foreground shadow-sm"
+          ? `bg-primary text-primary-foreground shadow-sm ${barCurrent}`
           : "text-muted-foreground hover:bg-muted hover:text-foreground",
         focus,
       ]}
     >
       <Settings aria-hidden="true" className="size-5" />
-      <span class="hidden lg:inline">Ustawienia</span>
+      <span class="relative hidden lg:inline">
+        Ustawienia
+        {path === "/ustawienia" ? <Squiggle class:list={currentLine} /> : null}
+      </span>
     </a>
     <form method="POST" action="/api/auth/signout" data-signout>
       <button
@@ -116,7 +124,7 @@ const sideItem = "lg:w-full lg:justify-start lg:gap-3 lg:px-4 lg:text-sm lg:font
         aria-label="Wyloguj"
         class:list={[
           "flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground",
-          sideItem,
+          barItem,
           focus,
         ]}
       >
