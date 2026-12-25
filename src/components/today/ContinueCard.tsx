@@ -52,7 +52,7 @@ export function ContinueCardView({
               data-item-id={item.id}
               className="bg-card border-border flex items-start gap-3 rounded-2xl border p-4 shadow-sm lg:rounded-3xl lg:p-6"
             >
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 wrap-anywhere">
                 <p id={titleId} className="font-semibold lg:text-xl lg:tracking-tight lg:text-pretty 2xl:text-2xl">
                   {item.title}
                 </p>

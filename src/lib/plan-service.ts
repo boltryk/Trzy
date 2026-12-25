@@ -74,7 +74,7 @@ export const MESSAGES = {
   nothingToSave: "Nie ma czego zapisać. Uporządkuj tekst jeszcze raz.",
   tooMany: "Na dziś mieszczą się trzy sprawy. Odłóż jedną i spróbuj jeszcze raz.",
   deadline: "W „Później” jest sprawa z terminem na dziś. Weź ją na dziś albo odłóż jeszcze raz.",
-  planExists: "Na dziś jest już plan zapisany w innym oknie. Na razie nic się nie zmieniło.",
+  planExists: "Na dziś jest już zapisany plan. Na razie nic się nie zmieniło.",
   saveFailed: "Nie udało się zapisać planu. Spróbuj jeszcze raz.",
   failed: "Coś poszło nie tak. Twój tekst zostaje w polu — spróbuj jeszcze raz.",
   consentRequired: CONSENT_REQUIRED_MESSAGE,

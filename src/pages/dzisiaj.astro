@@ -71,6 +71,7 @@ const allDone = items.length > 0 && [...items, ...dueItems].every((item) => item
   panelHeading={empty ? "Na dziś nie masz jeszcze planu" : undefined}
   waves
 >
+  <!-- Region statusu jest w DOM od początku, więc czytnik ekranu ogłosi zdanie, gdy pokaże je etap „done”. -->
   <Fragment slot="panel">
     {empty && continuation.length === 0 ? (
       <a href="/" class:list={cn(buttonVariants(), "mt-8 hidden min-h-14 text-base lg:inline-flex xl:px-8 xl:text-lg")}>
@@ -78,9 +79,11 @@ const allDone = items.length > 0 && [...items, ...dueItems].every((item) => item
         Wpisz, co masz w głowie
       </a>
     ) : (
-      <p class="mt-5 hidden text-lg font-medium text-balance lg:stage-done:block">
-        Na dziś zrobione. Reszta może poczekać.
-      </p>
+      <div role="status" class="hidden lg:block">
+        <p class="mt-5 hidden text-lg font-medium text-balance lg:stage-done:block">
+          Na dziś zrobione. Reszta może poczekać.
+        </p>
+      </div>
     )}
   </Fragment>
   {unavailable ? (

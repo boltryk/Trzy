@@ -610,9 +610,9 @@ export default function DumpFlow({ hasConsent, userId, clock, replacesPlan }: Du
       )}
       {/* „Uporządkuj” jako główna akcja jest przyklejone nad paskiem; „Uporządkuj ponownie” (obrys) zostaje w treści,
           bo wtedy główną akcją jest zapis wyniku (dump-view.ts, jedna główna akcja naraz). */}
-      <div className="contents lg:flex lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-6 lg:empty:hidden">
+      <div className="contents">
         {view.sortButton !== "hidden" ? (
-          <div className={view.sortButton === "primary" ? stickyAction : undefined}>
+          <div className={`lg:self-end ${view.sortButton === "primary" ? stickyAction : ""}`}>
             <Button
               type="button"
               variant={view.sortButton === "primary" ? "default" : "outline"}
@@ -635,7 +635,7 @@ export default function DumpFlow({ hasConsent, userId, clock, replacesPlan }: Du
             href="/zgoda"
             target="_blank"
             rel="noopener"
-            className={`text-link -mt-2 inline-flex min-h-11 items-center gap-2 self-start rounded-full text-sm underline underline-offset-4 lg:mt-0 lg:self-center ${focus}`}
+            className={`text-link -mt-2 inline-flex min-h-11 items-center gap-2 self-start rounded-full text-sm underline underline-offset-4 lg:self-end ${focus}`}
           >
             <Info aria-hidden="true" className="size-4 shrink-0" />
             Co wysyłamy do AI

@@ -28,7 +28,7 @@ test("od pustego dnia do planu: pole koloru mówi, na jakim jesteś etapie", asy
   await sortDump(page);
   await expect(stage(page, "proposal")).toBeVisible();
   await expect(h1(page, "Propozycja na dziś")).toBeVisible();
-  await expect(page.getByTestId("dump-collapsed")).toContainText("Kupić karmę dla Sadika");
+  await expect(page.locator("[data-stage-slot]").getByTestId("dump-collapsed")).toContainText("Kupić karmę dla Sadika");
   // Pierwszy plan niczego nie zastępuje.
   await expect(page.getByText(NOTE)).toHaveCount(0);
 
@@ -46,9 +46,13 @@ test("od pustego dnia do planu: pole koloru mówi, na jakim jesteś etapie", asy
 test("zdanie na koniec dnia pojawia się dopiero, gdy wszystko jest zrobione", async ({ page }) => {
   await signIn(page);
   await sortDump(page);
+  // Raport z terminem na dziś idzie poza plan: „wszystko zrobione” liczy też „Z terminem na dziś”.
+  await page.getByRole("button", { name: `Na później: ${TODAY_TITLES[0]}` }).click();
+  await page.getByRole("button", { name: "Odłóż", exact: true }).click();
   await takePlan(page);
+  await expect(page.getByTestId("today-item")).toHaveCount(2);
 
-  for (const title of TODAY_TITLES) {
+  for (const title of [...TODAY_TITLES].reverse()) {
     await expect(page.getByText(DONE)).toBeHidden();
     const check = page.getByRole("checkbox", { name: title });
     await check.click();
@@ -59,7 +63,7 @@ test("zdanie na koniec dnia pojawia się dopiero, gdy wszystko jest zrobione", a
   await reload(page);
   await expect(page.getByText(DONE)).toBeVisible();
 
-  await page.getByRole("checkbox", { name: TODAY_TITLES[0] }).click();
+  await page.getByRole("checkbox", { name: TODAY_TITLES[1] }).click();
   await expect(page.getByText(DONE)).toBeHidden();
 });
 
@@ -107,11 +111,11 @@ test("plan z innego okna nie znika bez uprzedzenia", async ({ page, context }) =
   await islandsReady(other);
   await takePlan(other);
   await other.getByRole("checkbox", { name: TODAY_TITLES[0] }).click();
-  await expect(other.getByRole("status").filter({ hasText: "Zrobione" })).toBeVisible();
+  await expect(other.getByRole("status").filter({ hasText: /Zrobione/ })).toBeVisible();
 
   await page.getByRole("button", { name: "Biorę to" }).click();
   await expect(page.getByText(NOTE)).toBeInViewport();
-  await expect(page.getByText("Na dziś jest już plan zapisany w innym oknie.")).toBeVisible();
+  await expect(page.getByText("Na dziś jest już zapisany plan.")).toBeVisible();
   await reload(other);
   await expect(other.getByRole("checkbox", { name: TODAY_TITLES[0] })).toBeChecked();
 
@@ -182,7 +186,8 @@ test("cały dzień da się obsłużyć klawiaturą, w kolejności widocznej na e
   await reload(page);
   expect(await tab(BAR.length + 1)).toEqual([...BAR, "Co masz teraz w głowie?"]);
   await page.keyboard.insertText(SAMPLE_DUMP);
-  await page.keyboard.press("Tab");
+  expect(await tab(2)).toEqual(["Uporządkuj", "Co wysyłamy do AI"]);
+  await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Zgadzam się i porządkuj" }).press("Enter");
   await expect(page.getByRole("heading", { name: "Dzisiaj" })).toBeFocused();

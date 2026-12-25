@@ -13,3 +13,7 @@ export function useStage(ref: RefObject<HTMLElement | null>, stage: Stage) {
     if (root) root.dataset.stage = stage;
   }, [ref, stage]);
 }
+
+/** Kolor pola na komputerze zależnie od etapu (AppPage i strona stanów /dev/dzisiaj-stany). */
+export const STAGE_SURFACE =
+  "lg:bg-sky-surface lg:text-sky-ink lg:transition-colors lg:duration-300 lg:stage-proposal:bg-lavender-surface lg:stage-proposal:text-lavender-ink lg:stage-done:bg-mint-surface lg:stage-done:text-mint-ink lg:motion-reduce:transition-none";

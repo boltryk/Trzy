@@ -71,7 +71,7 @@ export default function ManualPick({ fragments, onSave, busy, replacesPlan }: Pr
                     className="text-primary-foreground pointer-events-none absolute inset-0 m-auto hidden size-4 peer-checked:block"
                   />
                 </span>
-                <span className="break-words">{fragment}</span>
+                <span className="min-w-0 wrap-anywhere">{fragment}</span>
               </label>
             </li>
           );

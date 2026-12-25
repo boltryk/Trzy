@@ -86,7 +86,7 @@ export function ItemCard({
             {slot}
           </span>
         ) : null}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 wrap-anywhere">
           <p
             id={titleId}
             className={`font-semibold lg:text-xl lg:tracking-tight lg:text-pretty 2xl:text-2xl ${done ? "lg:text-mint-ink lg:font-medium" : ""} ${strike}`}

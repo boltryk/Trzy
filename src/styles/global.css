@@ -4,6 +4,8 @@
 /* Etap dnia w polu koloru na komputerze (src/lib/stage.ts): atrybut data-stage na szkielecie strony (AppPage). */
 @custom-variant stage-proposal (&:where([data-stage="proposal"] *));
 @custom-variant stage-done (&:where([data-stage="done"] *));
+/* Okno dość wysokie, żeby pole koloru zmieściło się w nim całe; w niższym nie może być przyklejone (WCAG 2.4.11). */
+@custom-variant tall (@media (min-height: 36rem));
 
 /* TRZY Joyful: context/archive/2026-12-03-today-ui-contract/tokens-joyful.md */
 :root,
