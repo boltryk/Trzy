@@ -319,7 +319,7 @@ describe("runPlan", () => {
     expect(store.plans).toHaveLength(0);
   });
 
-  // S-16: notatnik nie pokazał zdania o zastąpieniu, bo plan powstał później, np. na telefonie.
+  // S-16: ekran nie pokazał zdania o zastąpieniu, bo plan powstał później, np. na telefonie.
   describe("plan, o którym ekran nie wiedział (S-16)", () => {
     const save = async (store: FakeStore, extra: object) =>
       runPlan(

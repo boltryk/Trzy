@@ -1,27 +1,24 @@
 ---
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, PencilLine } from "lucide-react";
 
-import DumpFlow from "@/components/dump/DumpFlow";
 import ContinueCard from "@/components/today/ContinueCard";
 import TodayList from "@/components/today/TodayList";
 import { buttonVariants } from "@/components/ui/button";
-import { hasCurrentConsent } from "@/lib/consent";
-import { supabaseConsentStore } from "@/lib/consent-store";
 import { DEFAULT_CLOCK, dayKey } from "@/lib/day";
-import { DESKTOP_QUERY } from "@/lib/desktop";
+import { dayLabel } from "@/lib/day-label";
 import { StoreError } from "@/lib/plan-service";
-import { readOrNull } from "@/lib/read-or-null";
 import { supabaseSettingsStore } from "@/lib/settings-store";
 import { createClient } from "@/lib/supabase";
 import { loadDay, TodayReadError, type TodayItem } from "@/lib/today-plan";
+import { cn } from "@/lib/utils";
 import AppPage from "@/layouts/AppPage.astro";
 
 // Trasa chroniona w middleware, więc user jest ustawiony. Odczyt przez RLS, bez liczników (reguła 2).
 // Odczyt, brak planu i błąd wczytania (karta peach z „Odśwież”, bez czerwieni) zostają tu; listy z odhaczaniem renderuje wyspa TodayList (S-04).
 // Kompozycja A · Agenda: etykieta z datą, nagłówek z falką, oś 1–2–3 w wyspie.
-// Na komputerze (S-16) obok planu stoi notatnik: ta sama wyspa DumpFlow co na „/”. Na telefonie jest ukryty,
-// a client:media nie pobiera i nie uruchamia jego kodu.
+// Na komputerze (S-16) data i nagłówek są w polu koloru po lewej, a karty po prawej. Gdy wszystko na dziś jest zrobione,
+// TodayList zmienia etap na „done”: pole robi się miętowe i pojawia się zdanie z zamknięciem dnia.
 const user = Astro.locals.user;
 const db = createClient(Astro.request.headers, Astro.cookies);
 let items: TodayItem[] = [];
@@ -36,8 +33,6 @@ let unavailable = !db || !user;
 const now = new Date();
 let clock = DEFAULT_CLOCK;
 let day = dayKey(now, clock);
-// Zgoda na AI dla notatnika. Błąd odczytu → brak zgody (karta zamiast wysyłki), jak na „/”.
-let hasConsent = false;
 
 async function readDay(db: SupabaseClient, userId: string) {
   try {
@@ -58,29 +53,41 @@ async function readDay(db: SupabaseClient, userId: string) {
   }
 }
 
-if (db && user) {
-  const [consent] = await Promise.all([
-    readOrNull(hasCurrentConsent(supabaseConsentStore(db, user.id)), "consent.read.failed"),
-    readDay(db, user.id),
-  ]);
-  hasConsent = consent ?? false;
-}
+if (db && user) await readDay(db, user.id);
 
-// Etykieta „Piątek · 4 grudnia”: klucz dnia w południe UTC, więc strefa nie przesunie daty.
-const dateParts = new Intl.DateTimeFormat("pl-PL", {
-  timeZone: "Europe/Warsaw",
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-}).formatToParts(new Date(`${day}T12:00:00Z`));
-const part = (type: Intl.DateTimeFormatPartTypes) => dateParts.find((p) => p.type === type)?.value ?? "";
-const weekday = part("weekday");
-const dateLabel = `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} · ${part("day")} ${part("month")}`;
+const { weekday, date } = dayLabel(day);
+const empty = !unavailable && items.length === 0;
+// Bez planu na komputerze (S-16) mówi o tym pole koloru z przyciskiem; gdy nie ma też żadnych spraw niżej, zostaje samo pole.
+const nothing = empty && continuation.length === 0 && dueItems.length === 0 && laterItems.length === 0;
+const allDone = items.length > 0 && [...items, ...dueItems].every((item) => item.status === "done");
 ---
 
-<AppPage title="Dzisiaj · Trzy" eyebrow={dateLabel} heading="Twoje trzy na dziś">
+<AppPage
+  title="Dzisiaj · Trzy"
+  eyebrow={`${weekday} · ${date}`}
+  heading="Twoje trzy na dziś"
+  stage={nothing ? "empty" : allDone ? "done" : "start"}
+  panelEyebrow={`${weekday}, ${date}`}
+  panelHeading={empty ? "Na dziś nie masz jeszcze planu" : undefined}
+  waves
+>
+  <!-- Region statusu jest w DOM od początku, więc czytnik ekranu ogłosi zdanie, gdy pokaże je etap „done”. -->
+  <Fragment slot="panel">
+    {empty && continuation.length === 0 ? (
+      <a href="/" class:list={cn(buttonVariants(), "mt-8 hidden min-h-14 text-base lg:inline-flex xl:px-8 xl:text-lg")}>
+        <PencilLine aria-hidden="true" className="size-5" />
+        Wpisz, co masz w głowie
+      </a>
+    ) : (
+      <div role="status" class="hidden lg:block">
+        <p class="mt-5 hidden text-lg font-medium text-balance lg:stage-done:block">
+          Na dziś zrobione. Reszta może poczekać.
+        </p>
+      </div>
+    )}
+  </Fragment>
   {unavailable ? (
-    <div class="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-peach-surface p-6">
+    <div class="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-peach-surface p-6 lg:mt-0">
       <p class="flex items-center gap-2 font-semibold text-peach-ink">
         <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
         Nie udało się wczytać planu. Odśwież stronę za chwilę.
@@ -90,34 +97,20 @@ const dateLabel = `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} · ${pa
       </a>
     </div>
   ) : items.length === 0 && continuation.length > 0 ? (
-    <div class="mt-6">
+    <div class="mt-6 lg:mt-0">
       <ContinueCard client:load candidates={continuation} />
     </div>
   ) : items.length === 0 ? (
-    <div class="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-sky-surface p-6">
+    <div class="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-sky-surface p-6 lg:hidden">
       <p class="font-semibold text-sky-ink">Na dziś nie masz jeszcze planu.</p>
-      <p class="hidden text-sm text-sky-ink lg:block">Wpisz obok, co masz w głowie.</p>
-      <a href="/" class:list={[buttonVariants(), "lg:hidden"]}>
+      <a href="/" class:list={buttonVariants()}>
         Wpisz, co masz w głowie
       </a>
     </div>
   ) : null}
   {!unavailable && (items.length > 0 || dueItems.length > 0 || laterItems.length > 0) ? (
-    <div class="mt-6">
+    <div class:list={["mt-6", continuation.length === 0 && "lg:mt-0"]}>
       <TodayList client:load items={items} dueItems={dueItems} laterItems={laterItems} />
     </div>
   ) : null}
-  <aside slot="aside" aria-labelledby="notatnik" data-testid="notebook">
-    <h2 id="notatnik" class="mb-4 text-xl font-bold tracking-tight">
-      Co masz teraz w głowie?
-    </h2>
-    <DumpFlow
-      client:media={DESKTOP_QUERY}
-      hasConsent={hasConsent}
-      userId={user?.id}
-      clock={clock}
-      labelledBy="notatnik"
-      replacesPlan={items.length > 0}
-    />
-  </aside>
 </AppPage>

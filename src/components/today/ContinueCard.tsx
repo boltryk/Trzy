@@ -36,9 +36,9 @@ export function ContinueCardView({
     <section
       data-testid="continuation-card"
       aria-labelledby={headingId}
-      className="bg-sky-surface flex flex-col gap-4 rounded-2xl p-6"
+      className="bg-sky-surface flex flex-col gap-4 rounded-2xl p-6 lg:bg-transparent lg:p-0"
     >
-      <h2 id={headingId} className="text-sky-ink font-semibold">
+      <h2 id={headingId} className="text-sky-ink font-semibold lg:text-xl">
         Z wczoraj możesz kontynuować
       </h2>
       <ul className="flex flex-col gap-3">
@@ -50,28 +50,28 @@ export function ContinueCardView({
               key={item.id}
               data-testid="continuation-item"
               data-item-id={item.id}
-              className="bg-card border-border flex items-start gap-3 rounded-2xl border p-4 shadow-sm"
+              className="bg-card border-border flex items-start gap-3 rounded-2xl border p-4 shadow-sm lg:rounded-3xl lg:p-6"
             >
-              <div className="min-w-0 flex-1">
-                <p id={titleId} className="font-semibold">
+              <div className="min-w-0 flex-1 wrap-anywhere">
+                <p id={titleId} className="font-semibold lg:text-xl lg:tracking-tight lg:text-pretty 2xl:text-2xl">
                   {item.title}
                 </p>
-                <p className="text-muted-foreground mt-1 text-sm">{item.next_action}</p>
+                <p className="text-muted-foreground mt-1 text-sm lg:text-base">{item.next_action}</p>
               </div>
               {/* Cel dotyku 44 px i te same klasy pola co w ItemCard (TodayList.tsx); nazwa z tytułu karty. */}
-              <label className="relative -my-2 -mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center">
+              <label className="relative -my-2 -mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center lg:m-0">
                 <input
                   type="checkbox"
                   aria-labelledby={titleId}
                   checked={checked}
                   disabled={pending || (atLimit && !checked)}
                   onChange={() => onToggle?.(item.id)}
-                  className={`peer border-input bg-card checked:border-mint-ink checked:bg-mint-ink disabled:not-checked:border-border disabled:not-checked:bg-muted focus-visible:outline-ring size-7 cursor-pointer appearance-none rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 ${pending ? "disabled:cursor-wait" : "disabled:cursor-not-allowed"}`}
+                  className={`peer border-input bg-card checked:border-mint-ink checked:bg-mint-ink disabled:not-checked:border-border disabled:not-checked:bg-muted focus-visible:outline-ring size-7 cursor-pointer appearance-none rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 lg:size-10 ${pending ? "disabled:cursor-wait" : "disabled:cursor-not-allowed"}`}
                 />
                 <Check
                   aria-hidden="true"
                   strokeWidth={3}
-                  className="text-mint-surface pointer-events-none absolute hidden size-4 peer-checked:block"
+                  className="text-mint-surface pointer-events-none absolute hidden size-4 peer-checked:block lg:size-5"
                 />
               </label>
             </li>
@@ -87,7 +87,7 @@ export function ContinueCardView({
         >
           Weź na dziś
         </Button>
-        <a href="/" className={`${buttonVariants({ variant: "outline" })} lg:hidden`}>
+        <a href="/" className={buttonVariants({ variant: "outline" })}>
           Wpisz, co masz w głowie
         </a>
       </div>

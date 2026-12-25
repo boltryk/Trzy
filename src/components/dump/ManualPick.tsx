@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { MAX_MANUAL } from "@/lib/fragments";
 
 import ReplacesPlanNote, { REPLACES_PLAN_ID } from "./ReplacesPlanNote";
+import { DESKTOP_PILL, SAVE_BAR } from "./save-bar";
 
 // Tryb bez AI (FR-009, reguła 5): użytkownik sam wybiera do 3 fragmentów swojego zrzutu na dziś.
 // Komponent tylko zbiera wybór; kiedy go pokazać i jak zapisać, decyduje DumpFlow.
@@ -18,10 +19,10 @@ interface Props {
   onSave: (selected: string[]) => void;
   busy: boolean;
   /** Na dziś jest już plan, a zapis go zastąpi (S-16). */
-  replacesPlan?: boolean;
+  replacesPlan: boolean;
 }
 
-export default function ManualPick({ fragments, onSave, busy, replacesPlan = false }: Props) {
+export default function ManualPick({ fragments, onSave, busy, replacesPlan }: Props) {
   // Wybór po indeksie, żeby kolejność zapisu była kolejnością z tekstu, nie kolejnością kliknięć.
   const [selected, setSelected] = useState<number[]>([]);
   const full = selected.length >= MAX_MANUAL;
@@ -70,13 +71,13 @@ export default function ManualPick({ fragments, onSave, busy, replacesPlan = fal
                     className="text-primary-foreground pointer-events-none absolute inset-0 m-auto hidden size-4 peer-checked:block"
                   />
                 </span>
-                <span className="break-words">{fragment}</span>
+                <span className="min-w-0 wrap-anywhere">{fragment}</span>
               </label>
             </li>
           );
         })}
       </ul>
-      <div className="bottom-safe-24 lg:bottom-safe-4 sticky z-10">
+      <div className={SAVE_BAR}>
         {replacesPlan ? <ReplacesPlanNote /> : null}
         <Button
           type="button"
@@ -85,7 +86,7 @@ export default function ManualPick({ fragments, onSave, busy, replacesPlan = fal
           onClick={() => {
             onSave(selected.map((i) => fragments[i]));
           }}
-          className="min-h-12 w-full text-base shadow-lg"
+          className={`min-h-12 w-full text-base shadow-lg ${DESKTOP_PILL}`}
         >
           {busy ? "Zapisuję…" : "Biorę te rzeczy"}
         </Button>

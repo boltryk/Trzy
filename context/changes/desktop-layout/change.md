@@ -1,69 +1,68 @@
 ---
 change_id: desktop-layout
-title: Układ na komputer „Dzień i notatnik” (S-16)
+title: Układ na komputer, układ F (S-16)
 status: implementing
 created: 2026-12-25
 updated: 2026-12-25
 ---
 
+Pierwszy układ („Dzień i notatnik”, PR #68) wszedł na produkcję 25.12, ale nie spodobał się autorowi. Zastępuje go układ F. Stary plan i jego dowody są w historii tego pliku w gicie.
+
 ## Plan (zaakceptowany przez autora 25.12.2026)
 
-1. Nawigacja po lewej od 1024 px: te same przyciski, w kolumnie i z podpisami, bez „Wpisz”.
-2. „Dzisiaj” w dwóch kolumnach: plan na środku, notatnik z propozycją i „Biorę to” po prawej. Na komputerze `/` przenosi na `/dzisiaj`, także po logowaniu.
-3. Historia, Ustawienia, Zgoda i Polityka: szersza kolumna.
-4. Testy: klikanie w oknie 1280 px, sama klawiatura, zrzuty telefonu przed i po.
-5. **Nie wchodzi:** skróty i przeciąganie (S-17), strony logowania, migracje, nowa zgoda.
+1. Górny pasek (Wpisz, Dzisiaj, Historia) zamiast bocznej kolumny. Historia, Ustawienia, Zgoda i Polityka: pasek i spokojna kolumna, bez pola koloru.
+2. „Dzisiaj”: pole koloru i duże karty, notatnik znika. Mięta i „Na dziś zrobione. Reszta może poczekać.” dopiero, gdy zrobione jest wszystko z planu i „Z terminem na dziś”.
+3. „Wpisz”: bez przenoszenia na `/dzisiaj`; po „Uporządkuj” pole robi się lawendowe i pokazuje wpisany tekst.
+4. Testy komputera od nowa, kontrast, zrzuty telefonu przed i po, przegląd Sonnetem.
+5. Dokumenty i zasada pilnowania PR-ów w `AGENTS.md`.
 
-**Decyzja autora:** drugie „Biorę to” tego samego dnia zastępuje cały plan, więc nad przyciskiem stoi zdanie „Ten plan zastąpi obecny. Niezrobione sprawy poczekają w »Później«.” Dokładanie do planu to S-12.
+**Nie wchodzi:** migracje, nowa zgoda, zmiany danych dla AI, skróty (S-17), dokładanie do planu (S-12).
+
+**Decyzja autora (wariant A):** zdanie „Ten plan zastąpi obecny. Niezrobione sprawy poczekają w »Później«.” i ochrona przed cichym zastąpieniem działają też na telefonie.
 
 ## Jak to działa
 
-| Element              | Telefon i okno poniżej 1024 px           | Od 1024 px                                   |
-| -------------------- | ---------------------------------------- | -------------------------------------------- |
-| nawigacja            | logo i ikony u góry, pasek na dole       | kolumna po lewej, te same elementy           |
-| `/`                  | „Wpisz”                                  | przeniesienie na `/dzisiaj`                  |
-| `/dzisiaj`           | sam plan; kod notatnika się nie pobiera  | plan i notatnik (`DumpFlow`, `client:media`) |
-| zdanie o zastąpieniu | nie ma go, ekran „Wpisz” nie czyta planu | gdy na dziś jest już plan                    |
+| Etap dnia            | Strona     | Pole po lewej                         | Po prawej                      |
+| -------------------- | ---------- | ------------------------------------- | ------------------------------ |
+| wpisywanie           | `/`        | błękit, „Co masz teraz w głowie?”     | duże pole tekstowe             |
+| propozycja           | `/`        | lawenda, „Propozycja na dziś” i tekst | karty i „Biorę to”             |
+| plan                 | `/dzisiaj` | błękit, „Twoje trzy na dziś”, fale    | karty do odhaczania, „Później” |
+| wszystko zrobione    | `/dzisiaj` | mięta, zdanie na koniec, fale cichną  | te same karty                  |
+| dzień bez planu      | `/dzisiaj` | błękit na całą szerokość i przycisk   | nic                            |
+| Historia, Ustawienia | bez zmian  | nie ma                                | jedna kolumna na środku        |
 
-- Próg jest w `src/lib/desktop.ts` (`DESKTOP_QUERY`) i w klasach `lg:`.
-- Szkic jest ten sam na `/` i w notatniku (`localStorage`), więc zwężenie okna nie gubi tekstu.
-- Kolejność Tab zgadza się z kolejnością na ekranie; dlatego zakładki są w kodzie między logo a przyciskami.
-
-## Inaczej niż w szkicu
-
-- Notatnik ma to samo tło co plan i linię między nimi, a nie szare tło: na szarym znikał nieaktywny przycisk „Uporządkuj”.
-- W kolumnie po lewej jest też przełącznik motywu, którego na szkicu nie było.
+- Etap to atrybut `data-stage` na szkielecie strony. Ustawia go serwer, potem zmienia wyspa React (`src/lib/stage.ts`).
+- Zwinięty tekst jest rysowany w polu tylko od 1024 px; stan zostaje w tej samej wyspie, więc zwężenie okna nic nie gubi.
+- Strona „Wpisz” czyta teraz, czy na dziś jest plan. Gdy odczyt się nie uda, serwer odmawia cichego zastąpienia (409 `plan_exists`).
 
 ## Przegląd (Sonnet 5.6, 25.12.2026)
 
-| Ustalenie                                                                    | Poprawka                                                                                   |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Otwarte pytanie i obrót iPada: ukryte okno blokowało całą stronę             | okno jest w `<body>`, nie w notatniku                                                      |
-| Plan zapisany na telefonie znikał bez zdania, bo komputer o nim nie wiedział | notatnik wysyła `replaces_plan: false`, serwer odmawia (409 `plan_exists`), zdanie wchodzi |
-| Tab w notatniku przewijał plan obok                                          | mniejszy odstęp przewijania na komputerze                                                  |
-| Fokus w połowie pod przyklejonym przyciskiem w niskim oknie                  | większy odstęp w kolumnie notatnika                                                        |
-| Testy mogły losowo padać przy wolnym serwerze                                | `islandsReady` czeka na całą stronę                                                        |
-| README i `AGENTS.md` mówiły tylko o telefonie                                | poprawione                                                                                 |
+Werdykt: można scalić, bez błędów, które gubią dane. Poprawione przed PR-em:
 
-Do backlogu (było wcześniej): tekst wpisany, zanim strona zacznie działać, znika; długie słowo bez spacji rozpycha ręczny wybór.
+| Ustalenie                                                                         | Poprawka                                                |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Testy nie wykrywały zepsutego pola z tekstem ani mięty przy niezrobionym terminie | dwie asercje; po celowym zepsuciu kodu oba testy padają |
+| W niskim oknie „Popraw tekst” był poza ekranem                                    | pole przykleja się tylko w oknie, w którym się mieści   |
+| Tab pod polem tekstowym szedł od prawej do lewej                                  | „Co wysyłamy do AI” jest pod przyciskiem, nie obok      |
+| Zdania na koniec dnia nie słyszał czytnik ekranu                                  | stały region statusu                                    |
+| „Plan zapisany w innym oknie” także wtedy, gdy zapisało go to samo okno           | „Na dziś jest już zapisany plan.”                       |
+| Długie słowo bez spacji wchodziło pod pole odhaczania                             | łamie się (też na telefonie)                            |
+| Nieaktualne opisy i brak nowych stanów na `/dev/dzisiaj-stany`                    | poprawione                                              |
 
-## Dowód, że telefon się nie zmienił
+Do backlogu (było wcześniej): wysoki kontrast, fokus po błędzie zapisu.
 
-60 zrzutów (15 widoków, dwa motywy, szerokości 390 i 1000 px) przed i po, z próbą kontrolną:
+## Dowody
 
-| Porównanie            | Identyczne | Różne |
-| --------------------- | ---------- | ----- |
-| stara wersja dwa razy | 46         | 14    |
-| stara i nowa          | 48         | 12    |
+- **Telefon się nie zmienił:** 60 zrzutów stron przed i po (15 widoków, dwa motywy, 390 i 1000 px): 48 identycznych, 12 różnych. Próba kontrolna, czyli stara wersja dwa razy: 44 i 16. Rodzaj różnic ten sam: godzina zrzutu w Historii i wygładzanie krawędzi. 30 zrzutów stanów „Wpisz” i propozycji: 23 identyczne, 7 z różnicą do 58 próbek na krawędzi dolnego paska.
+- **Kontrast w obu motywach:** tekst co najmniej 7,0:1, obrysy co najmniej 3,5:1.
+- **Obejrzane:** 1024, 1280 i 1920 px, niskie okno 560 px, oba motywy, długie tytuły, terminy, kontynuacja z wczoraj.
+- **Testy:** `e2e/desktop.spec.ts` (7) i zdanie o zastąpieniu na telefonie w `e2e/today.spec.ts`; lokalnie na atrapie bazy. Smoke i testy SQL tylko w CI.
 
-Różnice są tego samego rodzaju co w próbie kontrolnej: godzina zrzutu w Historii i wygładzanie krawędzi (najwyżej 14 na 255). Żadna strona nie zmieniła rozmiaru. Na telefonie zmieniła się tylko kolejność Tab: zakładki są przed przyciskami motywu.
+## Nie sprawdzone
 
-## Testy
-
-- `e2e/desktop.spec.ts` (projekt `komputer`, 1280 px): plan i notatnik razem, zdanie o zastąpieniu także bez AI, szkic po zwężeniu okna, cała droga klawiaturą, fokus nie chowa się pod przyklejonym przyciskiem, plan z innego okna, pytanie po zwężeniu okna. Okno po obrocie i przewijanie planu odtworzone testem po usunięciu poprawki.
-- Jednostkowe: `readOrNull`, `replaces_plan`; smoke: odmowa zastąpienia na prawdziwej bazie (tylko w CI).
+Safari i Firefox na komputerze, prawdziwy czytnik ekranu, powiększenie w samej przeglądarce.
 
 ## Otwarte
 
-- [ ] Test autora na komputerze: logowanie, propozycja, „Biorę to”, drugi plan tego dnia, oba motywy.
-- [ ] Test na iPhonie: „Wpisz” i „Dzisiaj” jak dotąd.
+- [ ] Test autora na komputerze: propozycja, „Biorę to”, drugi plan tego dnia, odhaczenie wszystkiego, oba motywy.
+- [ ] Test na iPhonie: zdanie o zastąpieniu planu, reszta jak dotąd.

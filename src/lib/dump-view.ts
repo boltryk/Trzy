@@ -39,7 +39,7 @@ export function laterNote(todayCount: number, laterCount: number): string {
 }
 
 /**
- * Zdanie nad „Biorę to” i „Biorę te rzeczy”, gdy na dziś jest już plan (S-16, decyzja autora 25.12):
+ * Zdanie przy „Biorę to” i „Biorę te rzeczy”, gdy na dziś jest już plan (S-16, decyzja autora 25.12):
  * nowy plan zastępuje cały poprzedni (latestPlan w today-plan.ts), więc mówimy o tym przed zapisem.
  */
 export const REPLACES_PLAN_NOTE = "Ten plan zastąpi obecny. Niezrobione sprawy poczekają w „Później”.";

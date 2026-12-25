@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import ConsentText from "@/components/consent/ConsentText";
 import { Button } from "@/components/ui/button";
@@ -24,14 +25,17 @@ import {
 } from "@/lib/adjust-proposal";
 import { CONSENT_REQUIRED_MESSAGE, CONSENT_VERSION } from "@/lib/consent-text";
 import { dayKey, type DayClock } from "@/lib/day";
+import { useDesktop } from "@/lib/desktop";
 import { dumpView, laterNote } from "@/lib/dump-view";
 import { clearDraft, createDirtyFlag, type DraftStorage, loadDraft, saveDraft, SIGNOUT_EVENT } from "@/lib/draft";
 import { manualItem, splitFragments } from "@/lib/fragments";
 import type { PlanDraftItem, ProposalItem } from "@/lib/proposal";
+import { useStage } from "@/lib/stage";
 
 import AdjustDialog from "./AdjustDialog";
 import ManualPick from "./ManualPick";
 import ReplacesPlanNote, { REPLACES_PLAN_ID } from "./ReplacesPlanNote";
+import { DESKTOP_PILL, SAVE_BAR } from "./save-bar";
 
 // Ścieżka „zrzut → Uporządkuj → propozycja → Biorę to”. Nic nie jest zapisywane przed „Biorę to” (reguła 3),
 // a tekst zostaje w polu przy każdym błędzie (reguła 5). Bez liczników i czerwieni (reguła 2).
@@ -44,6 +48,8 @@ import ReplacesPlanNote, { REPLACES_PLAN_ID } from "./ReplacesPlanNote";
 // do ramki z „Popraw tekst”, a przy karcie zgody „Uporządkuj” znika.
 // Poprawianie propozycji (S-02, FR-007, FR-008): „Na później” i „Na dziś” przy sprawach, reguły w src/lib/adjust-proposal.ts.
 // Zmiany są tylko w stanie i szkicu; zapis dalej wyłącznie po „Biorę to”.
+// Na komputerze (lg, S-16) gotowa propozycja zmienia etap strony: pole koloru robi się lawendowe i pokazuje tekst zrzutu,
+// a po prawej zostają same karty i „Biorę to”.
 
 interface Proposal {
   today: PlanDraftItem[];
@@ -82,7 +88,7 @@ function draftStorage(): DraftStorage | null {
 // Koncepcja A · Agenda: tylko klasy tokenów. Główna akcja stanu (dump-view.ts) to pełna pigułka przyklejona
 // nad dolnym paskiem nawigacji; akcje drugorzędne to pigułki z obrysem albo bez tła.
 const stickyAction = "sticky bottom-safe-24 lg:bottom-safe-4 z-10";
-const primaryPill = "min-h-12 w-full text-base shadow-lg";
+const primaryPill = `min-h-12 w-full text-base shadow-lg ${DESKTOP_PILL}`;
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /** `status` 0 oznacza brak odpowiedzi (błąd sieci); wtedy `data` jest puste. */
@@ -122,25 +128,29 @@ function StatusText({ text }: { text: string }) {
 /** Blok propozycji z lawendową krawędzią; numer 1–3 tylko dla pozycji „Dzisiaj”. */
 function ItemCard({ item, n, children }: { item: PlanDraftItem; n?: number; children?: ReactNode }) {
   return (
-    <li className="border-border bg-card relative flex items-start gap-3 overflow-hidden rounded-2xl border p-4 pl-5">
-      <span aria-hidden="true" className="bg-lavender-ink absolute inset-y-3 left-0 w-1.5 rounded-r-full" />
+    <li className="border-border bg-card relative flex items-start gap-3 overflow-hidden rounded-2xl border p-4 pl-5 lg:gap-5 lg:rounded-3xl lg:p-6 lg:shadow-sm">
+      <span aria-hidden="true" className="bg-lavender-ink absolute inset-y-3 left-0 w-1.5 rounded-r-full lg:hidden" />
       {n ? (
         <span
           aria-hidden="true"
-          className="bg-lavender-surface text-lavender-ink flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+          className="bg-lavender-surface text-lavender-ink flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold lg:h-auto lg:w-9 lg:justify-start lg:bg-transparent lg:text-5xl lg:leading-none lg:tracking-tighter"
         >
           {n}
         </span>
       ) : null}
-      <div className="min-w-0">
-        <p className="font-semibold break-words">{item.title}</p>
-        <p className="text-muted-foreground mt-1 text-sm break-words">{item.next_action}</p>
-        {item.is_hard && item.due_date ? (
-          <p className="bg-peach-surface text-peach-ink ring-peach-ink/20 mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1">
-            <CalendarDays aria-hidden="true" className="size-3.5 shrink-0" />
-            Termin: {formatDue(item.due_date)}
+      <div className="min-w-0 lg:flex lg:flex-1 lg:items-start lg:justify-between lg:gap-5">
+        <div className="contents lg:block lg:min-w-0">
+          <p className="font-semibold break-words lg:text-xl lg:tracking-tight lg:text-pretty 2xl:text-2xl">
+            {item.title}
           </p>
-        ) : null}
+          <p className="text-muted-foreground mt-1 text-sm break-words lg:text-base">{item.next_action}</p>
+          {item.is_hard && item.due_date ? (
+            <p className="bg-peach-surface text-peach-ink ring-peach-ink/20 mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1">
+              <CalendarDays aria-hidden="true" className="size-3.5 shrink-0" />
+              Termin: {formatDue(item.due_date)}
+            </p>
+          ) : null}
+        </div>
         {children}
       </div>
     </li>
@@ -168,7 +178,7 @@ function MoveButton({
       disabled={disabled}
       onClick={onClick}
       aria-label={`${label}: ${item.title}`}
-      className="mt-3"
+      className="mt-3 lg:mt-0"
     >
       <Icon aria-hidden="true" />
       {label}
@@ -181,13 +191,11 @@ interface DumpFlowProps {
   userId?: string;
   /** Początek dnia użytkownika (Ustawienia): decyduje, czy szkic propozycji i termin są z dzisiaj. */
   clock: DayClock;
-  /** Id nagłówka, który nazywa pole: na „/” nagłówek strony, w notatniku obok planu (S-16) jego własny. */
-  labelledBy?: string;
-  /** Tylko notatnik obok planu: czy na dziś jest już plan, który zapis zastąpi (zdanie nad przyciskiem). */
-  replacesPlan?: boolean;
+  /** Czy na dziś jest już plan, który zapis zastąpi (zdanie przy przycisku). `false` także, gdy nie wiadomo. */
+  replacesPlan: boolean;
 }
 
-export default function DumpFlow({ hasConsent, userId, clock, labelledBy = "tresc", replacesPlan }: DumpFlowProps) {
+export default function DumpFlow({ hasConsent, userId, clock, replacesPlan }: DumpFlowProps) {
   // Od wczytania strony plan mógł powstać gdzie indziej (telefon): serwer odmawia i dopiero wtedy jest `true`.
   const [replaces, setReplaces] = useState(replacesPlan);
   const [text, setText] = useState("");
@@ -460,11 +468,13 @@ export default function DumpFlow({ hasConsent, userId, clock, labelledBy = "tres
     const { ok, data } = await postJson("/api/plan", {
       dumpText: text,
       items,
-      replaces_plan: replaces === false ? false : undefined,
+      replaces_plan: replaces,
     });
     if (ok) {
       // Plan zapisany: szkic jest już niepotrzebny. Przy błędzie zostaje, żeby tekst przetrwał przeładowanie.
       draftDone.current = true;
+      // Po „Wstecz” strona może wrócić z pamięci przeglądarki: plan już wtedy jest.
+      setReplaces(true);
       const storage = draftStorage();
       if (storage && userId) clearDraft(storage, userId);
       // Stały adres zamiast data.redirect: odpowiedź serwera nie decyduje, dokąd przechodzi przeglądarka.
@@ -503,8 +513,40 @@ export default function DumpFlow({ hasConsent, userId, clock, labelledBy = "tres
   const note = proposal ? laterNote(proposal.today.length, proposal.later.length) : "";
   const view = dumpView({ askConsent, hasProposal: proposal !== null, hasFragments: fragments !== null, editing });
 
+  // Na komputerze zwinięty tekst idzie do pola koloru po lewej (AppPage), poza drzewo tej wyspy.
+  const root = useRef<HTMLDivElement>(null);
+  const desktop = useDesktop();
+  const [panel, setPanel] = useState<Element | null>(null);
+  useEffect(() => {
+    setPanel(root.current?.closest("[data-stage]")?.querySelector("[data-stage-slot]") ?? null);
+  }, []);
+  const inPanel = desktop && panel !== null;
+  // Lawenda tylko przy propozycji AI (nie przy ręcznym wyborze) i nie podczas „Popraw tekst”.
+  useStage(root, proposal && view.textCollapsed ? "proposal" : "start");
+
+  const collapsedText = (
+    <div data-testid="dump-collapsed" className={inPanel ? "mt-6" : "bg-muted rounded-2xl p-4"}>
+      {/* Margines wewnętrzny na zewnątrz akapitu: line-clamp odsłoniłby w nim kawałek następnego wiersza. */}
+      <div className={inPanel ? "bg-card text-foreground rounded-2xl px-5 py-4" : "text-muted-foreground text-sm"}>
+        <p className={inPanel ? "line-clamp-8 break-words whitespace-pre-line" : "line-clamp-2 break-words"}>{text}</p>
+      </div>
+      <Button
+        type="button"
+        variant={inPanel ? "outline" : "ghost"}
+        disabled={busy}
+        onClick={() => {
+          setEditing(true);
+        }}
+        className={inPanel ? "text-foreground mt-4" : "hover:bg-card mt-1 -ml-3"}
+      >
+        <Pencil aria-hidden="true" />
+        Popraw tekst
+      </Button>
+    </div>
+  );
+
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={root} className="flex flex-col gap-4">
       {askConsent ? (
         <section
           ref={consentCard}
@@ -514,13 +556,13 @@ export default function DumpFlow({ hasConsent, userId, clock, labelledBy = "tres
           className="bg-lavender-surface flex flex-col gap-4 rounded-3xl p-4 focus:outline-none"
         >
           <ConsentText headingId="consent-card-heading" />
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
             <div className={stickyAction}>
               <Button type="button" disabled={busy} onClick={() => void agreeAndSort()} className={primaryPill}>
                 {status === "consenting" ? "Zapisuję zgodę…" : "Zgadzam się i porządkuj"}
               </Button>
             </div>
-            <Button type="button" variant="outline" disabled={busy} onClick={notNow} className="w-full">
+            <Button type="button" variant="outline" disabled={busy} onClick={notNow} className="w-full lg:w-auto">
               Nie teraz
             </Button>
           </div>
@@ -541,25 +583,15 @@ export default function DumpFlow({ hasConsent, userId, clock, labelledBy = "tres
         </div>
       ) : null}
       {view.textCollapsed ? (
-        <div data-testid="dump-collapsed" className="bg-muted rounded-2xl p-4">
-          <p className="text-muted-foreground line-clamp-2 text-sm break-words">{text}</p>
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => {
-              setEditing(true);
-            }}
-            className="hover:bg-card mt-1 -ml-3"
-          >
-            <Pencil aria-hidden="true" />
-            Popraw tekst
-          </Button>
-        </div>
+        inPanel ? (
+          createPortal(collapsedText, panel)
+        ) : (
+          collapsedText
+        )
       ) : (
         <textarea
           ref={textArea}
-          aria-labelledby={labelledBy}
+          aria-labelledby="tresc"
           value={text}
           maxLength={MAX_CHARS}
           rows={8}
@@ -573,54 +605,57 @@ export default function DumpFlow({ hasConsent, userId, clock, labelledBy = "tres
             setProposal(null);
             setFragments(null);
           }}
-          className="border-input bg-card placeholder:text-muted-foreground focus:outline-ring w-full rounded-2xl border p-4 text-base focus:outline-2 focus:outline-offset-2"
+          className="border-input bg-card placeholder:text-muted-foreground focus:outline-ring w-full rounded-2xl border p-4 text-base focus:outline-2 focus:outline-offset-2 lg:min-h-96 lg:rounded-3xl lg:p-7 lg:text-xl lg:leading-relaxed"
         />
       )}
       {/* „Uporządkuj” jako główna akcja jest przyklejone nad paskiem; „Uporządkuj ponownie” (obrys) zostaje w treści,
           bo wtedy główną akcją jest zapis wyniku (dump-view.ts, jedna główna akcja naraz). */}
-      {view.sortButton !== "hidden" ? (
-        <div className={view.sortButton === "primary" ? stickyAction : undefined}>
-          <Button
-            type="button"
-            variant={view.sortButton === "primary" ? "default" : "outline"}
-            disabled={busy || text.trim().length === 0}
-            onClick={() => void sort()}
-            className={view.sortButton === "primary" ? primaryPill : "w-full"}
-          >
-            {status === "sorting"
-              ? "Porządkuję…"
-              : view.sortButton === "primary"
-                ? "Uporządkuj"
-                : "Uporządkuj ponownie"}
-          </Button>
-        </div>
-      ) : null}
-      {/* Nowa karta (zgłoszenie autora 30.11): przejście pod /zgoda nie przerywa pracy nad zrzutem.
+      <div className="contents">
+        {view.sortButton !== "hidden" ? (
+          <div className={`lg:self-end ${view.sortButton === "primary" ? stickyAction : ""}`}>
+            <Button
+              type="button"
+              variant={view.sortButton === "primary" ? "default" : "outline"}
+              disabled={busy || text.trim().length === 0}
+              onClick={() => void sort()}
+              className={view.sortButton === "primary" ? primaryPill : "w-full lg:w-auto"}
+            >
+              {status === "sorting"
+                ? "Porządkuję…"
+                : view.sortButton === "primary"
+                  ? "Uporządkuj"
+                  : "Uporządkuj ponownie"}
+            </Button>
+          </div>
+        ) : null}
+        {/* Nowa karta (zgłoszenie autora 30.11): przejście pod /zgoda nie przerywa pracy nad zrzutem.
           Tekst i propozycja i tak przetrwałyby przejście dzięki szkicowi (S-03, FR-004). */}
-      {!view.textCollapsed ? (
-        <a
-          href="/zgoda"
-          target="_blank"
-          rel="noopener"
-          className={`text-link -mt-2 inline-flex min-h-11 items-center gap-2 self-start rounded-full text-sm underline underline-offset-4 ${focus}`}
-        >
-          <Info aria-hidden="true" className="size-4 shrink-0" />
-          Co wysyłamy do AI
-        </a>
-      ) : null}
+        {!view.textCollapsed ? (
+          <a
+            href="/zgoda"
+            target="_blank"
+            rel="noopener"
+            className={`text-link -mt-2 inline-flex min-h-11 items-center gap-2 self-start rounded-full text-sm underline underline-offset-4 lg:self-end ${focus}`}
+          >
+            <Info aria-hidden="true" className="size-4 shrink-0" />
+            Co wysyłamy do AI
+          </a>
+        ) : null}
+      </div>
 
-      <p role="status" aria-live="polite" className="text-warning flex items-start gap-2 text-sm">
+      {/* Pusty region zostaje w DOM (czytnik ekranu), ale na komputerze nie odsuwa kart od górnej krawędzi pola. */}
+      <p role="status" aria-live="polite" className="text-warning flex items-start gap-2 text-sm lg:empty:-mt-4">
         <StatusText text={message} />
       </p>
 
       {canManual && !fragments ? (
-        <div data-testid="no-ai-options" className="flex flex-col gap-2">
+        <div data-testid="no-ai-options" className="flex flex-col gap-2 lg:flex-row">
           <Button
             type="button"
             variant="outline"
             disabled={busy || text.trim().length === 0}
             onClick={() => void sort()}
-            className="w-full"
+            className="w-full lg:w-auto"
           >
             Spróbuj ponownie
           </Button>
@@ -629,7 +664,7 @@ export default function DumpFlow({ hasConsent, userId, clock, labelledBy = "tres
             variant="outline"
             disabled={busy || text.trim().length === 0}
             onClick={pickManually}
-            className="w-full"
+            className="w-full lg:w-auto"
           >
             Wybierz sam do 3 rzeczy
           </Button>
@@ -647,20 +682,23 @@ export default function DumpFlow({ hasConsent, userId, clock, labelledBy = "tres
 
       {proposal ? (
         <>
-          <section className="bg-lavender-surface rounded-3xl p-4">
-            <p className="text-lavender-ink flex items-center gap-2 text-sm font-semibold">
+          {/* Na komputerze o propozycji mówi nagłówek w polu koloru, więc tu zostają same karty. */}
+          <section className={`bg-lavender-surface rounded-3xl p-4 ${editing ? "" : "lg:bg-transparent lg:p-0"}`}>
+            <p
+              className={`text-lavender-ink ${editing ? "" : "lg:hidden"} flex items-center gap-2 text-sm font-semibold`}
+            >
               <Sparkles aria-hidden="true" className="size-4 shrink-0" />
               Propozycja
             </p>
             <h2
               id="proposal-heading"
               tabIndex={-1}
-              className="mt-1 text-xl font-bold tracking-tight focus:outline-none"
+              className={`mt-1 text-xl font-bold tracking-tight focus:outline-none ${editing ? "" : "lg:sr-only"}`}
             >
               Dzisiaj
             </h2>
             {proposal.today.length > 0 ? (
-              <ul className="mt-3 flex flex-col gap-2">
+              <ul className={`mt-3 flex flex-col gap-2 lg:gap-3 ${editing ? "" : "lg:mt-0"}`}>
                 {proposal.today.map((item, index) => (
                   <ItemCard key={item.source_text + item.title} item={item} n={index + 1}>
                     <MoveButton
@@ -687,9 +725,9 @@ export default function DumpFlow({ hasConsent, userId, clock, labelledBy = "tres
 
             {/* „Później” bez licznika pozycji (reguła 2): zwijany wiersz. */}
             {proposal.later.length > 0 ? (
-              <details className="group bg-card mt-3 rounded-2xl px-4">
+              <details className="group bg-card lg:bg-muted mt-3 rounded-2xl px-4 lg:px-6">
                 <summary
-                  className={`flex min-h-12 cursor-pointer list-none items-center justify-between rounded-2xl font-medium ${focus}`}
+                  className={`flex min-h-12 cursor-pointer list-none items-center justify-between rounded-2xl font-medium lg:min-h-14 lg:font-semibold ${focus}`}
                 >
                   Później
                   <ChevronDown
@@ -715,7 +753,7 @@ export default function DumpFlow({ hasConsent, userId, clock, labelledBy = "tres
             ) : null}
           </section>
 
-          <div className={stickyAction}>
+          <div className={SAVE_BAR}>
             {replaces ? <ReplacesPlanNote /> : null}
             <Button
               type="button"

@@ -1,40 +1,58 @@
 ---
 import Squiggle from "@/components/brand/Squiggle.astro";
+import Waves from "@/components/brand/Waves.astro";
 import Wordmark from "@/components/brand/Wordmark.astro";
 import Topbar from "@/components/Topbar.astro";
 import Layout from "@/layouts/Layout.astro";
+import { STAGE_SURFACE, type Stage } from "@/lib/stage";
 
 // Szkielet stron aplikacji (F-03): szerokość treści i nagłówek są tylko tutaj, treść strony idzie w <slot />.
 // Dolny pasek ma własne max-w-md w Topbar.astro: szerokość zmieniaj w obu miejscach.
-// Od 1024 px (lg, S-16): kolumna nawigacji po lewej (lg:w-56 w Topbar, lg:pl-56 tutaj), szersza treść
-// i opcjonalny slot „aside” po prawej. Poniżej lg slot „aside” jest ukryty, a układ to telefon.
 // Koncepcja A · Agenda: etykieta, nagłówek z falką, pod spodem treść.
+// Od 1024 px (lg, S-16, układ F) strona z `stage` („Wpisz”, „Dzisiaj”) ma po lewej pole koloru z datą i nagłówkiem,
+// a po prawej jedno miejsce działania. Kolor pola to etap dnia: błękit plan i wpisywanie, lawenda propozycja, mięta
+// wszystko zrobione. Pozostałe strony mają zwykłą kolumnę bez pola, bo etapu dnia na nich nie ma.
 interface Props {
   /** Tytuł karty przeglądarki; bez niego samo „Trzy” (Layout). */
   title?: string;
   /** Mała etykieta nad nagłówkiem. */
   eyebrow: string;
   heading: string;
+  /** Etap dnia przy otwarciu strony; potem zmienia go wyspa (src/lib/stage.ts). Bez niego nie ma pola koloru. */
+  stage?: Stage;
+  /** Etykieta w polu koloru: data zwykłym zapisem. */
+  panelEyebrow?: string;
+  /** Nagłówek w polu, gdy na komputerze ma być inny niż na telefonie: na stałe albo tylko przy propozycji. */
+  panelHeading?: string;
+  proposalHeading?: string;
+  /** Fale na dole pola. */
+  waves?: boolean;
 }
 
-const { title, eyebrow, heading } = Astro.props;
+const { title, eyebrow, heading, stage, panelEyebrow, panelHeading, proposalHeading, waves = false } = Astro.props;
 // Trasy z PROTECTED_ROUTES zawsze mają użytkownika. Bez niego zostają strony publiczne (/prywatnosc):
 // samo logo prowadzące do logowania i zwykły dolny odstęp, bo nie ma pływającego paska.
 const user = Astro.locals.user;
-const hasAside = Astro.slots.has("aside");
+// Dzień bez planu: samo pole na całą szerokość, bo po prawej nie ma nic do zrobienia.
+const whole = stage === "empty";
 ---
 
 <Layout title={title}>
-  <slot name="head" slot="head" />
   <!-- pb-safe-32: treść i przyklejona główna akcja nie chowają się pod dolnym paskiem nawigacji (Topbar). -->
   <main
     class:list={[
-      "mx-auto min-h-screen max-w-md px-5 pt-5 lg:flex lg:max-w-none lg:p-0",
-      user ? "pb-safe-32 lg:pl-56" : "pb-safe-4",
+      "mx-auto min-h-screen max-w-md px-5 pt-5 lg:px-8 lg:pb-8",
+      user ? "pb-safe-32 lg:max-w-304 lg:pt-0 2xl:max-w-346" : "pb-safe-4 lg:max-w-2xl lg:pt-10",
     ]}
   >
     {user ? <Topbar /> : null}
-    <div class="lg:mx-auto lg:max-w-2xl lg:min-w-0 lg:flex-1 lg:px-8 lg:pt-10 lg:pb-16">
+    <div
+      data-stage={stage}
+      class:list={[
+        stage && !whole && "lg:flex lg:items-start lg:gap-7 xl:gap-11",
+        !stage && user && "lg:mx-auto lg:max-w-2xl lg:py-8",
+      ]}
+    >
       {user ? null : (
         <a
           href="/auth/signin"
@@ -43,20 +61,54 @@ const hasAside = Astro.slots.has("aside");
           <Wordmark />
         </a>
       )}
-      <p class:list={["mt-8 text-xs font-semibold tracking-widest text-muted-foreground uppercase", user && "lg:mt-0"]}>
-        {eyebrow}
-      </p>
-      <!-- id="tresc": cel „Przejdź do treści” (Topbar), fokusu po usunięciu zrzutu (DumpHistory) i etykieta pola zrzutu (DumpFlow). -->
-      <h1 id="tresc" tabindex="-1" class="mt-2 text-3xl font-bold tracking-tight focus:outline-none">
-        {heading}
-      </h1>
-      <Squiggle />
-      <slot />
-    </div>
-    {hasAside ? (
-      <div class="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:scroll-pb-52 lg:border-l lg:border-border lg:px-5 lg:pt-10 lg:pb-6 xl:w-104 xl:px-6">
-        <slot name="aside" />
+      <div
+        class:list={
+          stage && [
+            "lg:relative lg:min-h-stage lg:overflow-hidden lg:rounded-4xl lg:p-7 xl:p-9",
+            STAGE_SURFACE,
+            !whole && "lg:w-75 lg:tall:sticky lg:tall:top-8 lg:shrink-0 xl:w-96 2xl:w-115",
+          ]
+        }
+      >
+        <p
+          class:list={[
+            "mt-8 text-xs font-semibold tracking-widest text-muted-foreground uppercase",
+            stage ? "lg:hidden" : "lg:mt-0",
+          ]}
+        >
+          {eyebrow}
+        </p>
+        {stage ? <p class="hidden text-lg font-semibold lg:block">{panelEyebrow ?? eyebrow}</p> : null}
+        <!-- id="tresc": cel „Przejdź do treści” (Topbar), fokusu po usunięciu zrzutu (DumpHistory) i etykieta pola zrzutu (DumpFlow). -->
+        <h1
+          id="tresc"
+          tabindex="-1"
+          class:list={[
+            "mt-2 text-3xl font-bold tracking-tight focus:outline-none",
+            stage && "lg:max-w-lg lg:text-5xl lg:text-balance lg:tracking-tighter lg:text-foreground 2xl:text-6xl",
+          ]}
+        >
+          {panelHeading ? (
+            <>
+              <span class="lg:hidden">{heading}</span>
+              <span class="hidden lg:inline">{panelHeading}</span>
+            </>
+          ) : proposalHeading ? (
+            <>
+              <span class="lg:stage-proposal:hidden">{heading}</span>
+              <span class="hidden lg:stage-proposal:inline">{proposalHeading}</span>
+            </>
+          ) : (
+            heading
+          )}
+        </h1>
+        <Squiggle class:list={`mt-1 h-3 w-28 text-rose-ink ${stage ? "lg:hidden" : ""}`} />
+        {stage ? <slot name="panel" /> : null}
+        {waves ? <Waves /> : null}
       </div>
-    ) : null}
+      <div class:list={stage && (whole ? "lg:hidden" : "lg:min-w-0 lg:flex-1")}>
+        <slot />
+      </div>
+    </div>
   </main>
 </Layout>

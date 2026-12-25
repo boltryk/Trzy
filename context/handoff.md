@@ -14,7 +14,8 @@ Punkt startowy dla nowej sesji agenta. Czytaj razem z `CLAUDE.md` (tryb nauki), 
 - **G-2 polityka prywatności (PR #65):** na produkcji 25.12, zgoda w wersji 2. Zostaje panel Supabase (Audit Logs, limit maili, region) i przegląd po fakcie.
 - **B3 / S-11 godzina początku dnia (PR #66):** na produkcji 25.12, migracja `user_settings` przed merge'em. Zostaje test autora na iPhonie i jedna propozycja nocą na prawdziwym modelu (karta `context/changes/day-start-setting/`).
 - **F-03 wspólny szkielet stron (PR #67):** na produkcji 25.12, bez zmian w wyglądzie. Zostaje rzut oka na iPhonie (karta `context/changes/page-shell/`).
-- **W toku: S-16 układ na komputer** (`feat/uklad-komputer`, karta `context/changes/desktop-layout/`): bez migracji i nowej zgody. Telefon bez zmian.
+- **W toku: S-16 układ na komputer, układ F** (`feat/uklad-komputer-f`, karta `context/changes/desktop-layout/`): górny pasek i pole koloru zamiast bocznej kolumny i notatnika z PR #68. Bez migracji i nowej zgody. Na telefonie nowe jest tylko zdanie o zastąpieniu planu.
+- **Po wdrożeniu układu F:** instrukcja testów na telefonie dla Karoliny (dokument „Trzy: test na telefonie” u autora).
 - **Następne:** S-14 (dzielenie tekstu bez AI) i S-12 („Weź na dziś” z „Później”, dokładanie do planu, z migracją), każde z planem do akceptacji.
 - **Smoke:** do 24.12 kroki sprawdzające treść strony przechodziły zawsze; od PR #60 niepusta diagnostyka oblewa krok.
 - **Otwarte ręcznie:** test 3.8 S-05 na telefonie rano po 4:00 (karta „Z wczoraj możesz kontynuować”, `wrangler tail` przez hotspot).
