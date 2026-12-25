@@ -38,7 +38,7 @@ Asystent dnia dla osób, którym trudno zacząć (często z ADHD). Wpisujesz wsz
 Pełna lista z uzasadnieniem: [`AGENTS.md`](AGENTS.md#reguły-których-nie-wolno-łamać).
 
 1. **Najwyżej 3 pozycje w planie dnia („Dzisiaj”)** — walidator obcina propozycję; twarde terminy na dziś mają pierwszeństwo. Ten sam limit pilnuje funkcja SQL przy „Weź na dziś”. Dodatkowe twarde terminy (np. ze starszego planu) nie powiększają planu — są w osobnej sekcji „Z terminem na dziś” (reguła 7).
-2. **Brak winy** — żadnych liczników zaległości, czerwieni, streaków. Niezrobione wracają do „Później” po 4:00.
+2. **Brak winy** — żadnych liczników zaległości, czerwieni, streaków. Niezrobione wracają do „Później” z początkiem nowego dnia (domyślnie 4:00).
 3. **AI proponuje, człowiek zatwierdza** — jedyne zapisy to akcje użytkownika.
 4. **Odpowiedź modelu to dane niezaufane** — schemat, potem reguły; pozycja bez `source_text` w zrzucie jest odrzucana.
 5. **Działa bez LLM** — przy błędzie modelu zrzut zostaje, a użytkownik wybiera do 3 fragmentów ręcznie.
@@ -51,7 +51,7 @@ Pełna lista z uzasadnieniem: [`AGENTS.md`](AGENTS.md#reguły-których-nie-wolno
 flowchart LR
   U[Przeglądarka<br/>renderuje HTML, uruchamia wyspy React] -->|żądania stron, POST/PATCH JSON| W[Cloudflare Worker<br/>Astro 7 SSR + API]
   W -->|HTML + wyspy| U
-  W -->|RLS, sesja użytkownika| DB[(Supabase Postgres<br/>dumps · items · ai_runs · ai_consents)]
+  W -->|RLS, sesja użytkownika| DB[(Supabase Postgres<br/>dumps · items · ai_runs · ai_consents · user_settings)]
   W -->|zrzut + data/godzina + tytuły „Później”| AI["OpenRouter<br/>zdr, data_collection: deny, JSON schema"]
   AI -->|propozycja = dane niezaufane| V[Walidator<br/>src/lib/proposal.ts]
   V --> W
@@ -59,7 +59,7 @@ flowchart LR
 
 - **Warstwy:** strony i API w `src/pages/` (endpointy walidują wejście `zod`), logika w `src/lib/` (czyste funkcje + magazyny `*-store.ts`), komponenty w `src/components/` (shadcn w `ui/`).
 - **AI za adapterem** `AIProvider` (`src/lib/ai/`): `OpenRouterProvider` na produkcji, `MockProvider` z nazwanymi scenariuszami w testach i CI — testy nigdy nie wołają prawdziwego modelu. Każde żądanie do OpenRoutera wymusza routing tylko do dostawców bez retencji: `provider: { zdr: true, data_collection: "deny", require_parameters: true }` ([`openrouter-provider.ts`](src/lib/ai/openrouter-provider.ts)).
-- **Model danych:** `items` z osobnym typem i koszykiem (`today` / `later`), `day_key` z granicą dnia 4:00, `planned_at` jako tożsamość planu dnia, `done_at` ustawiany triggerem. Zapis planu w jednej transakcji (`create_plan`), „Weź na dziś” w jednej transakcji z blokadą (`take_for_today`).
+- **Model danych:** `items` z osobnym typem i koszykiem (`today` / `later`), `day_key` z początkiem dnia użytkownika (domyślnie 4:00), `planned_at` jako tożsamość planu dnia, `done_at` ustawiany triggerem. Zapis planu w jednej transakcji (`create_plan`), „Weź na dziś” w jednej transakcji z blokadą (`take_for_today`).
 - **UI:** tokeny jasne i ciemne w `src/styles/global.css`, motyw według urządzenia z przełącznikiem, wcięcia iPhone'a; `npm run lint:ui` blokuje literalne kolory w CI. Interfejs jest **projektowany zgodnie z WCAG 2.2 AA**, bez formalnego audytu dostępności. Zweryfikowane: kontrast tekstu (≥ 7:1, zmierzony na wyrenderowanych stronach w obu motywach), widoczny fokus, cele dotyku 44 px, fokus niezasłonięty przez przyklejone paski, „Przejdź do treści”, powiązanie błędów formularza z polem, statusy rozpoznawalne bez koloru.
 
 ## Proces pracy z AI
@@ -144,9 +144,9 @@ context/foundation/ PRD, stack, infra, roadmapa,  context/archive/    zamknięte
 ## Znane ograniczenia MVP
 
 - **Gotowe wszystkie 15 koniecznych wymagań** (`context/foundation/prd.md`). Kolejne funkcje są w `context/foundation/roadmap.md`.
-- Granica dnia to stała 4:00 Europe/Warsaw (ustawiana przez użytkownika: następny slice w backlogu).
+- Początek dnia można ustawić (0:00–8:00), ale strefa czasowa jest jedna: Europe/Warsaw.
 - Układ jest mobilny (wąska kolumna); wersja na komputer jest w backlogu.
 - Testy klikania (Playwright) działają tylko w Chromium w rozmiarze telefonu; Safari na iPhonie jest sprawdzane ręcznie.
 - Smoke używa modelu testowego (`MockProvider`) i lokalnej poczty (Mailpit); prawdziwy model i SMTP są sprawdzane ręcznie na produkcji.
 - Znane drobne ryzyka z przeglądów są opisane w `follow-ups/` archiwów (np. deduplikacja terminów o identycznym tytule i dacie — decyzja autora).
-- **Brak pełnej polityki prywatności** (wymagana przed pierwszymi zewnętrznymi testerami). Jest: ekran zgody z opisem danych wysyłanych do AI, wycofanie zgody, usunięcie wszystkich danych jednym przyciskiem, logi bez treści zrzutów, żądania do OpenRoutera z wymuszonym zero retencji (`zdr`, `data_collection: "deny"`). Do testów używaj fikcyjnych danych.
+- Polityka prywatności jest na `/prywatnosc`, bez przeglądu prawnika. Do testów używaj fikcyjnych danych.
