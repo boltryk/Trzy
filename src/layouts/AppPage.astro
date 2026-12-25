@@ -4,7 +4,8 @@ import Wordmark from "@/components/brand/Wordmark.astro";
 import Topbar from "@/components/Topbar.astro";
 import Layout from "@/layouts/Layout.astro";
 
-// Szkielet stron aplikacji (F-03): szerokość, nawigacja i nagłówek są tylko tutaj, treść strony idzie w <slot />.
+// Szkielet stron aplikacji (F-03): szerokość treści i nagłówek są tylko tutaj, treść strony idzie w <slot />.
+// Dolny pasek ma własne max-w-md w Topbar.astro: szerokość zmieniaj w obu miejscach.
 // Koncepcja A · Agenda: etykieta, nagłówek z falką, pod spodem treść.
 interface Props {
   /** Tytuł karty przeglądarki; bez niego samo „Trzy” (Layout). */

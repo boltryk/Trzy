@@ -16,7 +16,7 @@ updated: 2026-12-25
 
 ## Po co
 
-Szerokość, pasek i nagłówek były skopiowane na każdej stronie. Układ na komputer (S-16) wymagałby zmiany w każdej kopii osobno; teraz zmienia się jedno miejsce.
+Szerokość, pasek i nagłówek były skopiowane na każdej stronie. Układ na komputer (S-16) wymagałby zmiany w każdej kopii osobno; teraz szerokość treści zmienia się w jednym miejscu, a dolnego paska w `Topbar.astro`.
 
 ## Porównanie przed i po
 
@@ -29,12 +29,20 @@ Szerokość, pasek i nagłówek były skopiowane na każdej stronie. Układ na k
 
 Różnice po zmianie leżą w tych samych miejscach co w próbie kontrolnej (wygładzanie krawędzi ikon) i żadna strona nie zmieniła rozmiaru. Czyli: nie widać zmiany, ale nie jest to „60 na 60 identycznych”.
 
-Zmiany w HTML, bez wpływu na wygląd:
+Zmiany w HTML, niewidoczne na zrzutach:
 
-- Historia, Zgoda i Polityka mają teraz `min-h-screen`, tak jak pozostałe strony.
+- Historia, Zgoda i Polityka mają teraz `min-h-screen`, tak jak pozostałe strony. Na iPhonie krótka strona może dać się lekko przewinąć, jak dziś „Wpisz” i „Ustawienia”; zrzuty tego nie pokażą.
 - Na `/` nagłówek ma `id="tresc"`, jak wszędzie; zniknęły `dump-heading` i dodatkowy kontener. Pole zrzutu bierze nazwę z tego nagłówka.
 
 Zrzuty były robione na atrapie bazy, narzędzie nie jest w repozytorium. `/dev/dzisiaj-stany` nie zmieniło się.
+
+## Przegląd (Sonnet 5.6, 25.12.2026)
+
+Bez błędów w kodzie. Poprawione w dokumentach: osobna szerokość dolnego paska i uwaga o `min-h-screen` na iPhonie.
+
+## Otwarte
+
+- [ ] Test na iPhonie: Historia, Zgoda i Polityka wyglądają jak dotąd (także przewijanie krótkiej strony).
 
 ## Do S-16
 
