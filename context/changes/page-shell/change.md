@@ -1,7 +1,7 @@
 ---
 change_id: page-shell
 title: Wspólny szkielet stron (F-03)
-status: implementing
+status: implemented
 created: 2026-12-25
 updated: 2026-12-25
 ---
