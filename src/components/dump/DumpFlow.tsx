@@ -540,7 +540,7 @@ export default function DumpFlow({
         </div>
       ) : null}
       {view.textCollapsed ? (
-        <div data-testid="dump-collapsed" className="bg-muted lg:bg-card rounded-2xl p-4">
+        <div data-testid="dump-collapsed" className="bg-muted rounded-2xl p-4">
           <p className="text-muted-foreground line-clamp-2 text-sm break-words">{text}</p>
           <Button
             type="button"
@@ -549,7 +549,7 @@ export default function DumpFlow({
             onClick={() => {
               setEditing(true);
             }}
-            className="hover:bg-card lg:hover:bg-muted mt-1 -ml-3"
+            className="hover:bg-card mt-1 -ml-3"
           >
             <Pencil aria-hidden="true" />
             Popraw tekst

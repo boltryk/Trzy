@@ -19,8 +19,15 @@ export default defineConfig({
   projects: [
     {
       name: "telefon",
+      testIgnore: "**/desktop.spec.ts",
       // Wymiary, dotyk i skala telefonu, ale silnik Chromium. Safari sprawdzamy ręcznie na iPhonie.
       use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } },
+    },
+    {
+      // Układ od 1024 px (S-16): boczna nawigacja i notatnik obok planu.
+      name: "komputer",
+      testMatch: "**/desktop.spec.ts",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
     },
   ],
 });
