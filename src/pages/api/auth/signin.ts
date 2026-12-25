@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { z } from "astro/zod";
+import { signInErrorMessage } from "@/lib/signin-error";
 import { createClient } from "@/lib/supabase";
 
 const SignInSchema = z.object({
@@ -33,7 +34,7 @@ export const POST: APIRoute = async (context) => {
     // Tylko kod i status: bez message, e-maila i tokenu (reguła 6, observability w wrangler.jsonc).
     // eslint-disable-next-line no-console -- celowy log kodu błędu do wrangler tail
     console.warn("auth.signin.failed", { code: error.code ?? "unknown", status: error.status });
-    return backToSignIn(context, "Nie udało się wysłać linku. Spróbuj ponownie za chwilę.");
+    return backToSignIn(context, signInErrorMessage(error));
   }
 
   // Adresu e-mail nie przekazujemy w URL-u, żeby nie trafiał do logów i historii przeglądarki.
