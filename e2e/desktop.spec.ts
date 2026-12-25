@@ -55,6 +55,17 @@ test("plan z innego okna nie znika bez uprzedzenia", async ({ page, context }) =
   await signIn(page);
   await sortDump(page);
 
+  // Szkic zapisuje się z opóźnieniem: druga karta otwarta wcześniej nie miałaby propozycji (padło w CI, PR #68).
+  const draftHasProposal = () =>
+    page.evaluate(
+      (title) =>
+        Object.keys(window.localStorage).some(
+          (key) => key.startsWith("trzy:draft:") && window.localStorage.getItem(key)?.includes(title),
+        ),
+      TODAY_TITLES[0],
+    );
+  await expect.poll(draftHasProposal).toBe(true);
+
   // Druga karta zapisuje plan ze wspólnego szkicu; pierwsza dalej pokazuje pusty dzień.
   const other = await context.newPage();
   await other.goto("/dzisiaj");
