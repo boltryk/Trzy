@@ -3,6 +3,7 @@ import { useId, useReducer, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { ItemStatus } from "@/lib/item-status";
+import { useStage } from "@/lib/stage";
 import { barLabel, initialTodayState, SAVE_ERROR, todayReducer } from "@/lib/today-undo";
 import type { TodayItem } from "@/lib/today-plan";
 
@@ -36,6 +37,8 @@ async function sendJson(url: string, body: unknown): Promise<{ ok: boolean }> {
 
 // Blok agendy: oś z numerem miejsca po lewej, blok z kolorową krawędzią, okrągłe pole wyboru po prawej.
 // Kolory tylko z tokenów ról: aktywna `sky`, zrobiona `mint`, termin z „Później” `peach`; tekst bez przezroczystości.
+// Na komputerze (lg, S-16) zamiast osi i krawędzi jest duży numer w karcie. Zrobiona karta ma tę samą wielkość,
+// żeby kolejne pole nie uciekło spod kursora.
 // Eksport tylko dla strony stanów (src/pages/dev/dzisiaj-stany.astro), która renderuje kartę statycznie w stanie „w trakcie”.
 export function ItemCard({
   item,
@@ -66,20 +69,33 @@ export function ItemCard({
   return (
     <li className="flex gap-3" data-testid={testId} data-item-id={item.id} data-status={status}>
       {/* Oś dnia: numer miejsca i linia do następnego bloku; czytnik ekranu dostaje kolejność z <ol>. */}
-      <div aria-hidden="true" className="flex w-8 shrink-0 flex-col items-center pt-3">
+      <div aria-hidden="true" className="flex w-8 shrink-0 flex-col items-center pt-3 lg:hidden">
         <span className="text-muted-foreground text-xs font-bold">{slot}</span>
         {last ? null : <span className="bg-border mt-1 w-0.5 flex-1 rounded-full" />}
       </div>
       <div
         aria-busy={pending ? "true" : undefined}
-        className={`relative mb-3 flex min-w-0 flex-1 items-start gap-3 overflow-hidden rounded-2xl border p-4 pl-5 shadow-sm transition-colors duration-300 motion-reduce:transition-none ${surface} ${outline}`}
+        className={`relative mb-3 flex min-w-0 flex-1 items-start gap-3 overflow-hidden rounded-2xl border p-4 pl-5 shadow-sm transition-colors duration-300 motion-reduce:transition-none lg:gap-5 lg:rounded-3xl lg:p-6 ${done ? "lg:shadow-none" : ""} ${surface} ${outline}`}
       >
-        <span aria-hidden="true" className={`absolute inset-y-3 left-0 w-1.5 rounded-r-full ${bar}`} />
+        <span aria-hidden="true" className={`absolute inset-y-3 left-0 w-1.5 rounded-r-full lg:hidden ${bar}`} />
+        {testId === "today-item" ? (
+          <span
+            aria-hidden="true"
+            className={`hidden w-9 shrink-0 text-5xl leading-none font-bold tracking-tighter lg:block ${done ? "text-mint-ink" : "text-sky-ink"}`}
+          >
+            {slot}
+          </span>
+        ) : null}
         <div className="min-w-0 flex-1">
-          <p id={titleId} className={`font-semibold ${strike}`}>
+          <p
+            id={titleId}
+            className={`font-semibold lg:text-xl lg:tracking-tight lg:text-pretty 2xl:text-2xl ${done ? "lg:text-mint-ink lg:font-medium" : ""} ${strike}`}
+          >
             {item.title}
           </p>
-          <p className={`text-muted-foreground mt-1 text-sm ${strike}`}>{item.next_action}</p>
+          <p className={`text-muted-foreground mt-1 text-sm lg:text-base ${done ? "lg:text-mint-ink" : ""} ${strike}`}>
+            {item.next_action}
+          </p>
           {/* W „Później” widać każdą datę (reguła 7), wyżej tylko twarde terminy. */}
           {item.due_date && (item.is_hard || testId === "later-item") ? (
             <p className="bg-peach-surface text-peach-ink ring-peach-ink/20 mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1">
@@ -91,7 +107,7 @@ export function ItemCard({
         {/* Cel dotyku 44 px: etykieta wokół natywnego pola (appearance-none), nazwa pola z tytułu karty;
             ptaszek to ikona nałożona przez peer-checked, więc klawiatura i semantyka zostają z <input>.
             Nieaktywne i niezaznaczone: tło muted (disabled:not-checked:), zaznaczone w trakcie zapisu zostaje miętowe. */}
-        <label className="relative -my-2 -mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center">
+        <label className="relative -my-2 -mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center lg:m-0">
           <input
             type="checkbox"
             aria-labelledby={titleId}
@@ -100,12 +116,12 @@ export function ItemCard({
             onChange={(e) => {
               onToggle(e.target.checked ? "done" : "active");
             }}
-            className="peer border-input bg-card checked:border-mint-ink checked:bg-mint-ink disabled:not-checked:border-border disabled:not-checked:bg-muted focus-visible:outline-ring size-7 cursor-pointer appearance-none rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait lg:scroll-mb-20"
+            className="peer border-input bg-card checked:border-mint-ink checked:bg-mint-ink disabled:not-checked:border-border disabled:not-checked:bg-muted focus-visible:outline-ring size-7 cursor-pointer appearance-none rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait lg:size-10"
           />
           <Check
             aria-hidden="true"
             strokeWidth={3}
-            className="text-mint-surface pointer-events-none absolute hidden size-4 peer-checked:block"
+            className="text-mint-surface pointer-events-none absolute hidden size-4 peer-checked:block lg:size-5"
           />
         </label>
       </div>
@@ -157,11 +173,17 @@ export default function TodayList({
     />
   );
 
+  // Etap „done” dopiero, gdy zrobiony jest cały plan i wszystko z terminem na dziś; „Później” się nie liczy.
+  const root = useRef<HTMLDivElement>(null);
+  const allDone =
+    items.length > 0 && [...items, ...dueItems].every((item) => (state.statuses[item.id] ?? item.status) === "done");
+  useStage(root, allDone ? "done" : "start");
+
   const last = state.last;
   const barText = state.message || (last ? barLabel(last) : "");
 
   return (
-    <>
+    <div ref={root}>
       {items.length > 0 ? <ol>{items.map((item, index) => card(item, "today-item", index, items.length))}</ol> : null}
       {dueItems.length > 0 ? (
         <section className="mt-6" aria-labelledby={dueHeadingId}>
@@ -172,8 +194,8 @@ export default function TodayList({
         </section>
       ) : null}
       {laterItems.length > 0 ? (
-        <details className="group mt-6" data-testid="later-section">
-          <summary className="bg-card border-border focus-visible:outline-ring flex min-h-12 cursor-pointer list-none items-center justify-between rounded-2xl border px-4 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 lg:scroll-mb-20">
+        <details className="group mt-6 lg:mt-3" data-testid="later-section">
+          <summary className="bg-card border-border focus-visible:outline-ring lg:bg-muted flex min-h-12 cursor-pointer list-none items-center justify-between rounded-2xl border px-4 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 lg:min-h-14 lg:border-transparent lg:px-6 lg:shadow-none">
             <h2 className="text-base font-semibold">Później</h2>
             <ChevronDown
               aria-hidden="true"
@@ -197,7 +219,7 @@ export default function TodayList({
             : null
         }
       />
-    </>
+    </div>
   );
 }
 
