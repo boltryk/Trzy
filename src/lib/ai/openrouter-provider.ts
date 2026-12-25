@@ -1,4 +1,4 @@
-import { dayKey, warsawTime } from "../day";
+import { calendarDay, dayKey, warsawTime, type DayClock } from "../day";
 import { buildMessages, RESPONSE_SCHEMA } from "./prompt";
 import { AIProviderError, type AIProvider, type ProposalInput } from "./provider";
 
@@ -11,6 +11,8 @@ const ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
 export interface OpenRouterOptions {
   apiKey: string;
   model: string;
+  /** Początek dnia użytkownika: z niego wynika data dnia. Sama godzina startu nie idzie do modelu. */
+  clock: DayClock;
   /** Podstawiany w testach; domyślnie globalny fetch. */
   fetch?: typeof fetch;
   timeoutMs?: number;
@@ -44,11 +46,15 @@ export class OpenRouterProvider implements AIProvider {
   }
 
   private async request(input: ProposalInput): Promise<unknown> {
-    // Jeden odczyt chwili: data i godzina muszą opisywać ten sam moment (np. tuż przed 4:00).
+    // Jeden odczyt chwili: data i godzina muszą opisywać ten sam moment (np. tuż przed początkiem dnia).
     const now = this.now();
     const body = {
       model: this.options.model,
-      messages: buildMessages(input, dayKey(now), warsawTime(now)),
+      messages: buildMessages(input, {
+        day: dayKey(now, this.options.clock),
+        calendarDay: calendarDay(now),
+        time: warsawTime(now),
+      }),
       response_format: {
         type: "json_schema",
         json_schema: { name: "proposal", strict: true, schema: RESPONSE_SCHEMA },

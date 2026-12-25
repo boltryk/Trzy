@@ -1,8 +1,20 @@
-// „Dzień Trzy” (decyzja D7): doba zaczyna się o 4:00 czasu Europe/Warsaw, nie o północy,
-// żeby zrzut wpisany o 1:30 w nocy należał jeszcze do mijającego dnia.
+// „Dzień Trzy” (decyzja D7): doba zaczyna się o godzinie wybranej w Ustawieniach (B3), domyślnie o 4:00
+// czasu Europe/Warsaw, a nie o północy, żeby zrzut wpisany o 1:30 w nocy należał jeszcze do mijającego dnia.
 // Jedno źródło dla dziennego limitu, items.day_key i reguły twardego terminu.
 
-const DAY_START_HOUR = 4;
+/** Najpóźniejszy początek dnia; to samo ograniczenie ma `check` w tabeli user_settings. */
+export const LATEST_DAY_START = 8;
+
+/** Kiedy u danego użytkownika zaczyna się dzień. */
+export interface DayClock {
+  /** Pełna godzina 0–8 czasu Europe/Warsaw. */
+  dayStart: number;
+  /** Dzień trwający w chwili ostatniej zmiany godziny (`YYYY-MM-DD`); dzień nie cofa się przed tę datę. */
+  notBefore: string | null;
+}
+
+/** Zegar kogoś, kto niczego nie zmieniał w Ustawieniach (brak wiersza w user_settings). */
+export const DEFAULT_CLOCK: DayClock = { dayStart: 4, notBefore: null };
 
 const warsawParts = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/Warsaw",
@@ -26,14 +38,28 @@ export function addDays(day: string, days: number): string {
   return new Date(Date.UTC(year, month - 1, date + days)).toISOString().slice(0, 10);
 }
 
-/**
- * Klucz dnia `YYYY-MM-DD` dla chwili `now`: lokalna data w Warszawie, a przed 4:00 — dzień poprzedni.
- * Liczone na lokalnej godzinie, nie przez odjęcie 4 h, bo w noc zmiany czasu doba ma 23 albo 25 godzin.
- */
-export function dayKey(now: Date): string {
+function warsawDateAndHour(now: Date): { date: string; hour: number } {
   const parts = Object.fromEntries(warsawParts.formatToParts(now).map((p) => [p.type, p.value]));
-  const localDay = `${parts.year}-${parts.month}-${parts.day}`;
-  return Number(parts.hour) < DAY_START_HOUR ? addDays(localDay, -1) : localDay;
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) };
+}
+
+/** Data z kalendarza w Warszawie, bez granicy dnia (o 1:30 w nocy to już nowa data). */
+export function calendarDay(now: Date): string {
+  return warsawDateAndHour(now).date;
+}
+
+/**
+ * Klucz dnia `YYYY-MM-DD` dla chwili `now`: data w Warszawie, a przed początkiem dnia użytkownika — dzień poprzedni.
+ * Liczone na lokalnej godzinie, nie przez odjęcie godzin, bo w noc zmiany czasu doba ma 23 albo 25 godzin.
+ *
+ * Zmiana godziny w Ustawieniach nie cofa dnia: gdy dzisiejsza data już się zaczęła (`notBefore`), przesunięcie
+ * granicy na później działa dopiero od jutra. Wynik nigdy nie wyprzedza kalendarza, także przy błędnym `notBefore`.
+ * `clock` jest wymagany, żeby TypeScript wskazał każde miejsce, które pominęłoby ustawienie użytkownika.
+ */
+export function dayKey(now: Date, clock: DayClock): string {
+  const { date, hour } = warsawDateAndHour(now);
+  const started = hour >= clock.dayStart || (clock.notBefore !== null && clock.notBefore >= date);
+  return started ? date : addDays(date, -1);
 }
 
 /**

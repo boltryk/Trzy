@@ -23,7 +23,7 @@ import {
   unconfirmedDeadline,
 } from "@/lib/adjust-proposal";
 import { CONSENT_REQUIRED_MESSAGE, CONSENT_VERSION } from "@/lib/consent-text";
-import { dayKey } from "@/lib/day";
+import { dayKey, type DayClock } from "@/lib/day";
 import { dumpView, laterNote } from "@/lib/dump-view";
 import { clearDraft, createDirtyFlag, type DraftStorage, loadDraft, saveDraft, SIGNOUT_EVENT } from "@/lib/draft";
 import { manualItem, splitFragments } from "@/lib/fragments";
@@ -175,7 +175,14 @@ function MoveButton({
   );
 }
 
-export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; userId?: string }) {
+interface DumpFlowProps {
+  hasConsent: boolean;
+  userId?: string;
+  /** Początek dnia użytkownika (Ustawienia): decyduje, czy szkic propozycji i termin są z dzisiaj. */
+  clock: DayClock;
+}
+
+export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
   const [text, setText] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
@@ -212,14 +219,14 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
   /* eslint-disable react-hooks/set-state-in-effect -- odczyt localStorage możliwy dopiero po zamontowaniu */
   useEffect(() => {
     const storage = draftStorage();
-    const draft = storage && userId ? loadDraft(storage, userId, new Date()) : null;
+    const draft = storage && userId ? loadDraft(storage, userId, new Date(), clock) : null;
     if (draft) {
       setText(draft.text);
       setProposal(draft.proposal);
       setRestored(true);
     }
     setDraftLoaded(true);
-  }, [userId]);
+  }, [userId, clock]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   // Zapis po każdej zmianie tekstu lub propozycji, z krótkim opóźnieniem (pisanie nie zapisuje co znak).
@@ -264,7 +271,7 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
     if (!userId || !draftLoaded || draftDone.current || signedOut.current) return;
     const storage = draftStorage();
     if (!storage) return;
-    saveDraft(storage, userId, latest.current, new Date());
+    saveDraft(storage, userId, latest.current, new Date(), clock);
   }
 
   // Karta pojawia się nad polem, a przycisk jest pod nim: fokus przenosi do niej wzrok i czytnik ekranu.
@@ -396,7 +403,7 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
 
   function putLater(item: PlanDraftItem) {
     if (!proposal) return;
-    if (isUrgent(item, dayKey(new Date()))) setQuestion({ kind: "deadline", item, then: "move" });
+    if (isUrgent(item, dayKey(new Date(), clock))) setQuestion({ kind: "deadline", item, then: "move" });
     else applyMove(moveToLater(proposal, item, false), waits(item));
   }
 
@@ -408,7 +415,7 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
 
   function chooseSwap(outgoing: PlanDraftItem, incoming: PlanDraftItem) {
     if (!proposal) return;
-    if (isUrgent(outgoing, dayKey(new Date()))) {
+    if (isUrgent(outgoing, dayKey(new Date(), clock))) {
       setQuestion({ kind: "deadline", item: outgoing, then: { swapFor: incoming } });
     } else applyMove(swapToday(proposal, outgoing, incoming, false), waits(outgoing));
   }
@@ -425,8 +432,8 @@ export default function DumpFlow({ hasConsent, userId }: { hasConsent: boolean; 
   }
 
   async function accept(plan: Proposal) {
-    // Termin na dziś w „Później” bez potwierdzenia: nadmiar pilnych po zamianie albo propozycja sprzed 4:00 (reguła 7).
-    const pending = unconfirmedDeadline(plan, dayKey(new Date()));
+    // Termin na dziś w „Później” bez potwierdzenia: nadmiar pilnych po zamianie albo propozycja sprzed początku dnia (reguła 7).
+    const pending = unconfirmedDeadline(plan, dayKey(new Date(), clock));
     if (pending) {
       setQuestion({ kind: "deadline", item: pending, then: "save" });
       return;

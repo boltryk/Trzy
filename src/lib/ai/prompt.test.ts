@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { buildMessages } from "./prompt";
 
 const input = { dumpText: "spać\nwstać\nobiad", laterTitles: ["Umówić dentystę", "Oddać książkę"] };
-const [system, user] = buildMessages(input, "2026-11-28", "23:30");
+const evening = { day: "2026-11-28", calendarDay: "2026-11-28", time: "23:30" };
+const [system, user] = buildMessages(input, evening);
 const systemText = system.content;
 
 describe("buildMessages: wiadomość systemowa (prompt v2)", () => {
@@ -22,10 +23,15 @@ describe("buildMessages: wiadomość systemowa (prompt v2)", () => {
     expect(systemText).toContain("zobowiązanie innej osoby, nie zadanie użytkownika");
   });
 
-  it("pora dnia: czas do snu, przedziały, noc 00:00–04:00 jako koniec poprzedniego dnia", () => {
+  it("pora dnia: czas do snu, przedziały, noc z dopiskiem jako koniec poprzedniego dnia", () => {
     expect(systemText).toContain("uwzględniaj czas pozostały do głównego snu");
     expect(systemText).toContain("21:00–00:00 późny wieczór");
-    expect(systemText).toContain("Między 00:00 a 04:00 data dnia to jeszcze poprzedni dzień kalendarzowy");
+    expect(systemText).toContain(
+      "Dopisek „noc: dzień jeszcze trwa” oznacza, że data dnia to poprzedni dzień kalendarzowy",
+    );
+    expect(systemText).toContain("Przy dopisku „noc: dzień jeszcze trwa” wybieraj domyślnie najwyżej jedną krótką");
+    // Początek dnia wybiera użytkownik (B3), więc stała godzina w prompcie byłaby fałszywa.
+    expect(systemText).not.toContain("04:00");
     expect(systemText).toContain(
       "Wyjątkiem są rzeczywiście pilne zobowiązania wymagające działania jeszcze przed snem",
     );
@@ -105,7 +111,7 @@ describe("buildMessages: wiadomość systemowa (prompt v2)", () => {
 
 describe("buildMessages: wiadomość użytkownika (reguła 6)", () => {
   it("są dokładnie dwie wiadomości: systemowa i użytkownika", () => {
-    expect(buildMessages(input, "2026-11-28", "23:30").map((m) => m.role)).toEqual(["system", "user"]);
+    expect(buildMessages(input, evening).map((m) => m.role)).toEqual(["system", "user"]);
   });
 
   it("zawiera tylko datę i godzinę, tytuły z „Później” i zrzut — nic więcej", () => {
@@ -116,8 +122,15 @@ describe("buildMessages: wiadomość użytkownika (reguła 6)", () => {
     );
   });
 
+  it("nocą, gdy dzień jeszcze trwa, jest dopisek z datą kalendarzową i nic więcej", () => {
+    const [, night] = buildMessages(input, { day: "2026-11-27", calendarDay: "2026-11-28", time: "03:30" });
+    expect(night.content.split("\n")[0]).toBe(
+      "Data dnia: 2026-11-27, godzina w Warszawie: 03:30 (noc: dzień jeszcze trwa, data kalendarzowa to 2026-11-28)",
+    );
+  });
+
   it("pusta lista „Później” jest oznaczona jako pusta", () => {
-    const [, empty] = buildMessages({ dumpText: "obiad", laterTitles: [] }, "2026-11-28", "09:05");
+    const [, empty] = buildMessages({ dumpText: "obiad", laterTitles: [] }, { ...evening, time: "09:05" });
     expect(empty.content).toContain("Już w Później:\n(pusto)\n");
   });
 });

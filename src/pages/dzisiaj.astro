@@ -7,7 +7,9 @@ import ContinueCard from "@/components/today/ContinueCard";
 import TodayList from "@/components/today/TodayList";
 import { buttonVariants } from "@/components/ui/button";
 import Layout from "@/layouts/Layout.astro";
-import { dayKey } from "@/lib/day";
+import { DEFAULT_CLOCK, dayKey } from "@/lib/day";
+import { StoreError } from "@/lib/plan-service";
+import { supabaseSettingsStore } from "@/lib/settings-store";
 import { createClient } from "@/lib/supabase";
 import { loadDay, TodayReadError, type TodayItem } from "@/lib/today-plan";
 
@@ -24,11 +26,14 @@ let continuation: TodayItem[] = [];
 // Zwinięte „Później” na dole (S-06): wszystko aktywne, czego nie ma wyżej, bez liczby spraw.
 let laterItems: TodayItem[] = [];
 let unavailable = !db || !user;
-// Jeden klucz dnia (granica 4:00 Europe/Warsaw) dla odczytu i etykiety z datą.
-const day = dayKey(new Date());
+// Jeden klucz dnia (początek dnia z Ustawień, domyślnie 4:00) dla odczytu i etykiety z datą.
+const now = new Date();
+let day = dayKey(now, DEFAULT_CLOCK);
 
 if (db && user) {
   try {
+    // Bez ustawienia nie wiemy, który dzień trwa: błąd odczytu to karta „Odśwież”, a nie plan z innego dnia.
+    day = dayKey(now, await supabaseSettingsStore(db, user.id).readClock());
     // Tylko odczyt: „Później” i nowy dzień liczy widok przy odczycie, bez zapisu przy otwarciu (S-05).
     const { plan, due, continuation: candidates, later } = await loadDay(db, user.id, day);
     items = plan;
@@ -37,7 +42,7 @@ if (db && user) {
     laterItems = later;
   } catch (error) {
     unavailable = true;
-    if (!(error instanceof TodayReadError)) throw error;
+    if (!(error instanceof TodayReadError || error instanceof StoreError)) throw error;
     // eslint-disable-next-line no-console -- celowy log samego kodu błędu do wrangler tail (reguła 6)
     console.error("today.read.failed", { code: error.code });
   }

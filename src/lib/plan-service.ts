@@ -3,14 +3,14 @@ import { z } from "astro/zod";
 import { AIProviderError, type AIProvider } from "./ai/provider";
 import { hasCurrentConsent, type ConsentStore } from "./consent";
 import { CONSENT_REQUIRED_MESSAGE } from "./consent-text";
-import { dayKey } from "./day";
+import { dayKey, type DayClock } from "./day";
 import { InvalidProposalError, validatePlan, validateProposal, type ProposalItem } from "./proposal";
 
 // Logika „Uporządkuj” i „Biorę to” bez HTTP i bez Supabase: endpointy w src/pages/api/ tylko
 // tłumaczą żądanie i odpowiedź, a baza jest za interfejsem PlanStore (adapter: plan-store.ts).
 // Dzięki temu limit, mapowanie błędów i zapis ai_runs mają testy jednostkowe.
 
-/** Uporządkowań na użytkownika na dzień Trzy (od 4:00). Ochrona kosztu przed pętlą lub nadużyciem. */
+/** Uporządkowań na użytkownika na dzień Trzy (`dayKey`). Ochrona kosztu przed pętlą lub nadużyciem. */
 export const DAILY_LIMIT = 20;
 
 /** Operacje na danych użytkownika. Każda działa przez RLS, w imieniu zalogowanego użytkownika. */
@@ -53,6 +53,14 @@ export interface ProposalDeps {
   provider: AIProvider;
   providerName: string;
   model: string | null;
+  /** Początek dnia użytkownika (B3); endpoint czyta go przez `withDayClock`. */
+  clock: DayClock;
+  now?: () => Date;
+}
+
+export interface PlanDeps {
+  store: PlanStore;
+  clock: DayClock;
   now?: () => Date;
 }
 
@@ -98,7 +106,7 @@ export async function runProposal(input: unknown, deps: ProposalDeps): Promise<S
   if (!consented) return { status: 403, body: { error: MESSAGES.consentRequired, code: "consent_required" } };
 
   const now = deps.now ?? (() => new Date());
-  const today = dayKey(now());
+  const today = dayKey(now(), deps.clock);
 
   let runsToday: number;
   try {
@@ -161,11 +169,11 @@ export async function runProposal(input: unknown, deps: ProposalDeps): Promise<S
  * „Biorę to”: dane z przeglądarki są niezaufane, więc walidujemy je ponownie, z bieżącym dniem.
  * Podział ustalił użytkownik (S-02): serwer go nie poprawia, tylko odmawia, gdy łamie regułę 1 albo 7.
  */
-export async function runPlan(input: unknown, deps: { store: PlanStore; now?: () => Date }): Promise<ServiceResult> {
+export async function runPlan(input: unknown, deps: PlanDeps): Promise<ServiceResult> {
   const parsed = planRequest.safeParse(input);
   if (!parsed.success) return error(400, MESSAGES.badDump);
 
-  const today = dayKey((deps.now ?? (() => new Date()))());
+  const today = dayKey((deps.now ?? (() => new Date()))(), deps.clock);
   const plan = validatePlan({ items: parsed.data.items }, parsed.data.dumpText, today);
   if (!plan.ok) {
     return plan.reason === "limit"

@@ -3,6 +3,8 @@ import type { APIRoute } from "astro";
 import { handleJson } from "@/lib/api-request";
 import { runPlan } from "@/lib/plan-service";
 import { supabaseStore } from "@/lib/plan-store";
+import { withDayClock } from "@/lib/settings";
+import { supabaseSettingsStore } from "@/lib/settings-store";
 
 const MESSAGES = {
   signIn: "Zaloguj się, żeby zapisać plan.",
@@ -11,4 +13,8 @@ const MESSAGES = {
 
 // „Biorę to”: POST { dumpText, items } → ponowna walidacja → create_plan → { redirect: "/dzisiaj" }.
 export const POST: APIRoute = (context) =>
-  handleJson(context, MESSAGES, (body, db, userId) => runPlan(body, { store: supabaseStore(db, userId) }));
+  handleJson(context, MESSAGES, (body, db, userId) =>
+    withDayClock(supabaseSettingsStore(db, userId), MESSAGES.unavailable, (clock) =>
+      runPlan(body, { store: supabaseStore(db, userId), clock }),
+    ),
+  );

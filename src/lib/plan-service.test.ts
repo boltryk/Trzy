@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { MockProvider, SAMPLE_DUMP, type MockScenario } from "./ai/mock-provider";
 import { CONSENT_VERSION, type ConsentStore } from "./consent";
+import { DEFAULT_CLOCK } from "./day";
 import { manualItem, splitFragments } from "./fragments";
 import {
   DAILY_LIMIT,
@@ -75,6 +76,7 @@ const deps = (store: PlanStore, scenario: MockScenario = "valid", consent: Conse
   provider: new MockProvider(scenario),
   providerName: "mock",
   model: null,
+  clock: DEFAULT_CLOCK,
   now: NOW,
 });
 
@@ -260,6 +262,19 @@ describe("runProposal: zgoda na AI (S-09)", () => {
   });
 });
 
+describe("runProposal: początek dnia użytkownika (B3)", () => {
+  it("limit, „Później” i ai_runs liczą ten sam dzień: o 5:00 przy starcie o 6:00 jeszcze wczorajszy", async () => {
+    const store = new FakeStore();
+    const result = await runProposal(
+      { dumpText: SAMPLE_DUMP },
+      { ...deps(store), clock: { dayStart: 6, notBefore: null }, now: () => new Date("2026-11-29T04:00:00Z") },
+    );
+    expect(result.status).toBe(200);
+    expect(store.titlesDay).toBe("2026-11-28");
+    expect(store.runs.map((run) => run.day_key)).toEqual(["2026-11-28"]);
+  });
+});
+
 describe("runPlan", () => {
   async function proposalItems() {
     const result = await runProposal({ dumpText: SAMPLE_DUMP }, deps(new FakeStore()));
@@ -269,7 +284,10 @@ describe("runPlan", () => {
 
   it("200: zapis zrzutu i pozycji z position w każdej liście, przekierowanie do /dzisiaj", async () => {
     const store = new FakeStore();
-    const result = await runPlan({ dumpText: SAMPLE_DUMP, items: await proposalItems() }, { store, now: NOW });
+    const result = await runPlan(
+      { dumpText: SAMPLE_DUMP, items: await proposalItems() },
+      { store, clock: DEFAULT_CLOCK, now: NOW },
+    );
 
     expect(result).toEqual({ status: 200, body: { redirect: "/dzisiaj" } });
     expect(store.plans).toHaveLength(1);
@@ -282,7 +300,7 @@ describe("runPlan", () => {
   it("podmienione dane z przeglądarki: 5 pozycji na dziś → 422 i nic nie zapisane (reguła 1)", async () => {
     const store = new FakeStore();
     const forged = (await proposalItems()).map((i) => ({ ...(i as object), bucket: "today" }));
-    const result = await runPlan({ dumpText: SAMPLE_DUMP, items: forged }, { store, now: NOW });
+    const result = await runPlan({ dumpText: SAMPLE_DUMP, items: forged }, { store, clock: DEFAULT_CLOCK, now: NOW });
     expect(result).toEqual({ status: 422, body: { error: MESSAGES.tooMany, code: "too_many_today" } });
     expect(store.plans).toHaveLength(0);
   });
@@ -298,7 +316,10 @@ describe("runPlan", () => {
     it("odłożony termin na dziś bez potwierdzenia → 409 i nic nie zapisane (reguła 7)", async () => {
       const store = new FakeStore();
       const items = await report({});
-      const result = await runPlan({ dumpText: SAMPLE_DUMP, items }, { store, now: DEADLINE_DAY });
+      const result = await runPlan(
+        { dumpText: SAMPLE_DUMP, items },
+        { store, clock: DEFAULT_CLOCK, now: DEADLINE_DAY },
+      );
       expect(result).toEqual({ status: 409, body: { error: MESSAGES.deadline, code: "deadline_unconfirmed" } });
       expect(store.plans).toHaveLength(0);
     });
@@ -306,13 +327,31 @@ describe("runPlan", () => {
     it("z potwierdzeniem zostaje w „Później”, a flaga nie trafia do bazy", async () => {
       const store = new FakeStore();
       const items = await report({ later_confirmed: true });
-      const result = await runPlan({ dumpText: SAMPLE_DUMP, items }, { store, now: DEADLINE_DAY });
+      const result = await runPlan(
+        { dumpText: SAMPLE_DUMP, items },
+        { store, clock: DEFAULT_CLOCK, now: DEADLINE_DAY },
+      );
       expect(result.status).toBe(200);
       const saved = store.plans[0]?.items ?? [];
       expect(saved.filter((i) => i.is_hard).map((i) => i.bucket)).toEqual(["later"]);
       expect(saved.filter((i) => i.bucket === "today")).toHaveLength(2);
       expect(saved.some((i) => "later_confirmed" in i)).toBe(false);
     });
+  });
+
+  it("dzień planu i termin „na dziś” zależą od początku dnia użytkownika (B3)", async () => {
+    // 5:00 w Warszawie 29.11. Przy 4:00 to już 29.11 (termin raportu jest na dziś), przy 6:00 jeszcze 28.11.
+    const FIVE = () => new Date("2026-11-29T04:00:00Z");
+    const six = { dayStart: 6, notBefore: null };
+    const items = (await proposalItems()).map((item) =>
+      (item as { is_hard: boolean }).is_hard ? { ...(item as object), bucket: "later" } : item,
+    );
+    const store = new FakeStore();
+
+    const four = await runPlan({ dumpText: SAMPLE_DUMP, items }, { store, clock: DEFAULT_CLOCK, now: FIVE });
+    expect(four.status).toBe(409);
+    expect((await runPlan({ dumpText: SAMPLE_DUMP, items }, { store, clock: six, now: FIVE })).status).toBe(200);
+    expect(store.plans.map((plan) => plan.day)).toEqual(["2026-11-28"]);
   });
 
   it("pozycja spoza zrzutu dopisana w przeglądarce nie trafia do bazy", async () => {
@@ -328,13 +367,16 @@ describe("runPlan", () => {
         due_date: null,
       },
     ];
-    await runPlan({ dumpText: SAMPLE_DUMP, items: forged }, { store, now: NOW });
+    await runPlan({ dumpText: SAMPLE_DUMP, items: forged }, { store, clock: DEFAULT_CLOCK, now: NOW });
     expect(store.plans[0]?.items.map((i) => i.title)).not.toContain("Wymysł");
   });
 
   it("422, gdy po walidacji nic nie zostaje", async () => {
     const store = new FakeStore();
-    const result = await runPlan({ dumpText: "Coś innego.", items: await proposalItems() }, { store, now: NOW });
+    const result = await runPlan(
+      { dumpText: "Coś innego.", items: await proposalItems() },
+      { store, clock: DEFAULT_CLOCK, now: NOW },
+    );
     expect(result).toEqual({ status: 422, body: { error: MESSAGES.nothingToSave } });
     expect(store.plans).toHaveLength(0);
   });
@@ -345,7 +387,7 @@ describe("runPlan", () => {
     const items = fragments.map(manualItem);
     expect(items).toHaveLength(3);
 
-    const result = await runPlan({ dumpText: SAMPLE_DUMP, items }, { store, now: NOW });
+    const result = await runPlan({ dumpText: SAMPLE_DUMP, items }, { store, clock: DEFAULT_CLOCK, now: NOW });
 
     expect(result).toEqual({ status: 200, body: { redirect: "/dzisiaj" } });
     expect(store.plans).toHaveLength(1);
@@ -357,29 +399,36 @@ describe("runPlan", () => {
     // Strażnik: ten sam zrzut z pozycją ręczną z jego tekstu zapisuje się.
     const guard = new FakeStore();
     const grounded = manualItem("Kupić karmę dla Sadika");
-    expect((await runPlan({ dumpText: SAMPLE_DUMP, items: [grounded] }, { store: guard, now: NOW })).status).toBe(200);
+    expect(
+      (await runPlan({ dumpText: SAMPLE_DUMP, items: [grounded] }, { store: guard, clock: DEFAULT_CLOCK, now: NOW }))
+        .status,
+    ).toBe(200);
     expect(guard.plans[0]?.items).toHaveLength(1);
 
     const store = new FakeStore();
     const result = await runPlan(
       { dumpText: SAMPLE_DUMP, items: [manualItem("Kupić karmę dla kota")] },
-      { store, now: NOW },
+      { store, clock: DEFAULT_CLOCK, now: NOW },
     );
     expect(result).toEqual({ status: 422, body: { error: MESSAGES.nothingToSave } });
     expect(store.plans).toHaveLength(0);
   });
 
   it("400 przy złym kształcie żądania", async () => {
-    expect((await runPlan({ dumpText: SAMPLE_DUMP, items: "x" }, { store: new FakeStore(), now: NOW })).status).toBe(
-      400,
-    );
+    expect(
+      (await runPlan({ dumpText: SAMPLE_DUMP, items: "x" }, { store: new FakeStore(), clock: DEFAULT_CLOCK, now: NOW }))
+        .status,
+    ).toBe(400);
   });
 
   it("błąd bazy → 500, log samego kodu", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const store = new FakeStore();
     store.failCreate = true;
-    const result = await runPlan({ dumpText: SAMPLE_DUMP, items: await proposalItems() }, { store, now: NOW });
+    const result = await runPlan(
+      { dumpText: SAMPLE_DUMP, items: await proposalItems() },
+      { store, clock: DEFAULT_CLOCK, now: NOW },
+    );
     expect(result.status).toBe(500);
     expect(warn).toHaveBeenCalledWith("plan.create.failed", { code: "22023" });
   });
