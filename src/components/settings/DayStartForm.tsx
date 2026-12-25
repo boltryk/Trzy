@@ -47,12 +47,12 @@ export default function DayStartForm({ dayStart }: { dayStart: number }) {
 
   return (
     <form onSubmit={(event) => void save(event)} className="flex flex-col gap-3">
-      <label htmlFor="day-start" className="text-xl font-semibold">
-        O której zaczyna się Twój dzień?
-      </label>
+      <h2 className="text-xl font-semibold">
+        <label htmlFor="day-start">O której zaczyna się Twój dzień?</label>
+      </h2>
       <p id="day-start-hint" className="text-muted-foreground text-sm">
-        Do tej godziny widzisz jeszcze poprzedni plan. Potem zaczyna się nowy dzień, a niezrobione sprawy czekają w
-        „Później”.
+        Do tej godziny trwa jeszcze poprzedni dzień i jego plan. Potem zaczyna się nowy, a niezrobione sprawy czekają w
+        „Później”. Najlepsza jest pora, o której zwykle śpisz.
       </p>
       <NativeSelect
         id="day-start"

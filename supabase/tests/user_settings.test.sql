@@ -84,7 +84,10 @@ set local request.jwt.claims to '{"sub": "b3000000-0000-4000-8000-000000000001",
 select lives_ok($$ select public.delete_my_account() $$, 'A usuwa wszystkie dane');
 
 reset role;
-select is_empty($$ select 1 from public.user_settings $$, 'ustawienie A zniknęło razem z kontem');
+select is_empty(
+  $$ select 1 from public.user_settings where user_id = 'b3000000-0000-4000-8000-000000000001' $$,
+  'ustawienie A zniknęło razem z kontem'
+);
 
 select * from finish();
 

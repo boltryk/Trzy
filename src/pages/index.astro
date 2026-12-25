@@ -15,7 +15,8 @@ import { createClient } from "@/lib/supabase";
 const user = Astro.locals.user;
 const db = createClient(Astro.request.headers, Astro.cookies);
 let hasConsent = false;
-// Początek dnia (B3) dla szkicu i pytania o termin w wyspie. Błąd odczytu → domyślny: dzień i tak liczy serwer przy zapisie.
+// Początek dnia (B3) dla szkicu i pytania o termin w wyspie. Błąd odczytu → domyślny: przy zapisie
+// dzień liczy serwer, a gdy wyjdzie mu inny, wyspa dopyta o termin z jego dniem.
 let clock = DEFAULT_CLOCK;
 
 if (db && user) {

@@ -438,7 +438,7 @@ export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
       setQuestion({ kind: "deadline", item: pending, then: "save" });
       return;
     }
-    await savePlan([...plan.today, ...plan.later]);
+    await savePlan([...plan.today, ...plan.later], plan);
   }
 
   async function saveManual(selected: string[]) {
@@ -447,7 +447,7 @@ export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
   }
 
   /** Wspólny zapis „Biorę to” i „Biorę te rzeczy”: przy błędzie tekst, propozycja i wybór zostają. */
-  async function savePlan(items: (ProposalItem | PlanDraftItem)[]) {
+  async function savePlan(items: (ProposalItem | PlanDraftItem)[], plan?: Proposal) {
     setStatus("saving");
     setMessage("");
     const { ok, data } = await postJson("/api/plan", { dumpText: text, items });
@@ -461,7 +461,14 @@ export default function DumpFlow({ hasConsent, userId, clock }: DumpFlowProps) {
       return;
     }
     setStatus("idle");
-    setMessage(errorOf(data));
+    // Godzina początku dnia zmieniona w innej karcie: dla serwera termin jest już na dziś, a tu jeszcze nie.
+    // Pytamy z dniem serwera, bo sam komunikat zostawiłby użytkownika bez sposobu na potwierdzenie.
+    const pending =
+      plan && data.code === "deadline_unconfirmed" && typeof data.day === "string"
+        ? unconfirmedDeadline(plan, data.day)
+        : null;
+    if (pending) setQuestion({ kind: "deadline", item: pending, then: "save" });
+    else setMessage(errorOf(data));
   }
 
   function clearAll() {

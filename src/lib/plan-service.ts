@@ -168,6 +168,7 @@ export async function runProposal(input: unknown, deps: ProposalDeps): Promise<S
 /**
  * „Biorę to”: dane z przeglądarki są niezaufane, więc walidujemy je ponownie, z bieżącym dniem.
  * Podział ustalił użytkownik (S-02): serwer go nie poprawia, tylko odmawia, gdy łamie regułę 1 albo 7.
+ * Odmowa z powodu terminu podaje `day`, bo przeglądarka mogła liczyć dzień ze starej godziny (B3).
  */
 export async function runPlan(input: unknown, deps: PlanDeps): Promise<ServiceResult> {
   const parsed = planRequest.safeParse(input);
@@ -178,7 +179,7 @@ export async function runPlan(input: unknown, deps: PlanDeps): Promise<ServiceRe
   if (!plan.ok) {
     return plan.reason === "limit"
       ? { status: 422, body: { error: MESSAGES.tooMany, code: "too_many_today" } }
-      : { status: 409, body: { error: MESSAGES.deadline, code: "deadline_unconfirmed" } };
+      : { status: 409, body: { error: MESSAGES.deadline, code: "deadline_unconfirmed", day: today } };
   }
   if (plan.today.length + plan.later.length === 0) return error(422, MESSAGES.nothingToSave);
 

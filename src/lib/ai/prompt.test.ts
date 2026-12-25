@@ -30,6 +30,9 @@ describe("buildMessages: wiadomość systemowa (prompt v2)", () => {
       "Dopisek „noc: dzień jeszcze trwa” oznacza, że data dnia to poprzedni dzień kalendarzowy",
     );
     expect(systemText).toContain("Przy dopisku „noc: dzień jeszcze trwa” wybieraj domyślnie najwyżej jedną krótką");
+    // Start o 0:00: po północy bez dopisku trwa już nowy dzień, więc poranne sprawy nie są „na później”.
+    expect(systemText).toContain("Po północy bez tego dopisku zaczął się już nowy dzień użytkownika.");
+    expect(systemText).toContain('sprawy na czas po najbliższym śnie mogą być "today"');
     // Początek dnia wybiera użytkownik (B3), więc stała godzina w prompcie byłaby fałszywa.
     expect(systemText).not.toContain("04:00");
     expect(systemText).toContain(

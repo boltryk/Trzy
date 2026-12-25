@@ -272,6 +272,14 @@ describe("runProposal: początek dnia użytkownika (B3)", () => {
     expect(result.status).toBe(200);
     expect(store.titlesDay).toBe("2026-11-28");
     expect(store.runs.map((run) => run.day_key)).toEqual(["2026-11-28"]);
+
+    // Te same 20 uporządkowań: przy starcie o 6:00 wyczerpują limit, przy 4:00 to już wczorajsze.
+    const [run] = store.runs;
+    store.runs = Array.from({ length: DAILY_LIMIT }, () => run);
+    const five = { ...deps(store), now: () => new Date("2026-11-29T04:00:00Z") };
+    const six = { ...five, clock: { dayStart: 6, notBefore: null } };
+    expect((await runProposal({ dumpText: SAMPLE_DUMP }, six)).status).toBe(429);
+    expect((await runProposal({ dumpText: SAMPLE_DUMP }, five)).status).toBe(200);
   });
 });
 
@@ -320,7 +328,10 @@ describe("runPlan", () => {
         { dumpText: SAMPLE_DUMP, items },
         { store, clock: DEFAULT_CLOCK, now: DEADLINE_DAY },
       );
-      expect(result).toEqual({ status: 409, body: { error: MESSAGES.deadline, code: "deadline_unconfirmed" } });
+      expect(result).toEqual({
+        status: 409,
+        body: { error: MESSAGES.deadline, code: "deadline_unconfirmed", day: "2026-11-29" },
+      });
       expect(store.plans).toHaveLength(0);
     });
 

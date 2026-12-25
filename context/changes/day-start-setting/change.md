@@ -31,6 +31,14 @@ updated: 2026-12-25
 - Godzina startu nie idzie do modelu. Data z kalendarza to nadal „data i godzina” ze zgody, więc `CONSENT_VERSION` bez zmian.
 - Nie sprawdzone na prawdziwym modelu: testy używają `MockProvider`. Do sprawdzenia przez autora nocą na produkcji.
 
+- Po północy bez dopisku (start o 0:00 albo wcześniej niż teraz) prompt mówi wprost, że zaczął się już nowy dzień.
+
+## Przegląd (Sonnet 5.6, 25.12.2026)
+
+Poprawione: „Biorę to” z karty otwartej przed zmianą godziny utykało na 409 bez możliwości potwierdzenia terminu. Odmowa podaje teraz `day`, a ekran pyta o termin z dniem serwera. Do tego reguła promptu dla startu o 0:00, mocniejszy test limitu, nagłówek pola i podpowiedź „pora, o której zwykle śpisz”.
+
+Przyjęte świadomie: plan ułożony przed godziną startu należy do poprzedniego dnia, więc o tej godzinie wraca na kartę „Z wczoraj możesz kontynuować”.
+
 ## Testy
 
 - Jednostkowe: granice 0:00, 4:00, 6:00, 8:00, obie noce zmiany czasu, zmiana w środku dnia, powrót.
