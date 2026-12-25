@@ -1,0 +1,84 @@
+---
+import { ChevronRight, CircleAlert } from "lucide-react";
+
+import Squiggle from "@/components/brand/Squiggle.astro";
+import DayStartForm from "@/components/settings/DayStartForm";
+import Topbar from "@/components/Topbar.astro";
+import { buttonVariants } from "@/components/ui/button";
+import Layout from "@/layouts/Layout.astro";
+import { DEFAULT_CLOCK } from "@/lib/day";
+import { StoreError } from "@/lib/plan-service";
+import { supabaseSettingsStore } from "@/lib/settings-store";
+import { createClient } from "@/lib/supabase";
+
+// Ustawienia (B3, FR-012): początek dnia i jedno miejsce na sprawy prywatności. Trasa chroniona w middleware.
+// GET tylko czyta (lekcja nr 1). Z błędów logujemy wyłącznie kod (reguła 6).
+const user = Astro.locals.user;
+const db = createClient(Astro.request.headers, Astro.cookies);
+let dayStart = DEFAULT_CLOCK.dayStart;
+let unavailable = !db || !user;
+
+if (db && user) {
+  try {
+    ({ dayStart } = await supabaseSettingsStore(db, user.id).readClock());
+  } catch (error) {
+    unavailable = true;
+    if (!(error instanceof StoreError)) throw error;
+    // eslint-disable-next-line no-console -- celowy log samego kodu błędu do wrangler tail (reguła 6)
+    console.error("settings.read.failed", { code: error.code });
+  }
+}
+
+const links = [
+  { href: "/zgoda", label: "Co wysyłamy do AI" },
+  { href: "/prywatnosc", label: "Polityka prywatności" },
+  { href: "/zgoda#usun", label: "Usuń wszystkie dane" },
+];
+const card = "rounded-2xl border border-border bg-card text-card-foreground shadow-sm";
+---
+
+<Layout title="Ustawienia · Trzy">
+  <main class="mx-auto min-h-screen max-w-md px-5 pt-5 pb-safe-32">
+    <Topbar />
+    <p class="mt-8 text-xs font-semibold tracking-widest text-muted-foreground uppercase">Twoje Trzy</p>
+    <h1 id="tresc" tabindex="-1" class="mt-2 text-3xl font-bold tracking-tight focus:outline-none">
+      Ustawienia
+    </h1>
+    <Squiggle />
+    <div class="mt-6 flex flex-col gap-4">
+      {unavailable ? (
+        <div class="flex flex-col items-start gap-4 rounded-2xl bg-peach-surface p-6">
+          <p class="flex items-center gap-2 font-semibold text-peach-ink">
+            <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
+            Nie udało się wczytać ustawień. Odśwież stronę za chwilę.
+          </p>
+          <a href="/ustawienia" class:list={buttonVariants({ variant: "outline" })}>
+            Odśwież
+          </a>
+        </div>
+      ) : (
+        <section class:list={[card, "p-4"]}>
+          <DayStartForm client:load dayStart={dayStart} />
+        </section>
+      )}
+      <section aria-labelledby="prywatnosc-heading" class:list={[card, "p-4"]}>
+        <h2 id="prywatnosc-heading" class="text-xl font-semibold">
+          Prywatność
+        </h2>
+        <ul class="mt-2 flex flex-col divide-y divide-border">
+          {links.map(({ href, label }) => (
+            <li>
+              <a
+                href={href}
+                class="flex min-h-11 items-center justify-between gap-2 rounded-lg py-2 text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {label}
+                <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </main>
+</Layout>

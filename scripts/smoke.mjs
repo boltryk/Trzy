@@ -524,6 +524,25 @@ const takeFourItems = () =>
     },
   });
 
+// B3: początek dnia. Strona ustawień pokazuje wybraną godzinę w <option selected> renderowanym na serwerze.
+const setDayStart = (dayStart) => async () => {
+  const result = await request("/api/settings", { method: "POST", json: { dayStart } });
+  if (result.status !== 200) return { status: result.status, location: "" };
+  // Przesunięcie na później nigdy nie zaczyna nowego dnia, o której by ten krok nie działał.
+  const ok = result.body?.dayStart === dayStart && result.body?.newDay === false;
+  return { status: ok ? 200 : 0, location: ok ? "" : JSON.stringify(result.body) };
+};
+
+const settingsShow = (dayStart) => async () => {
+  const response = await fetch(BASE_URL + "/ustawienia", { redirect: "manual", headers: { Cookie: cookieHeader() } });
+  const html = await response.text();
+  const selected = (html.match(/<option\b[^>]*>/g) ?? [])
+    .filter((tag) => /\sselected\b/.test(tag))
+    .map((tag) => /\bvalue="(\d+)"/.exec(tag)?.[1]);
+  const ok = response.status === 200 && selected.length === 1 && selected[0] === String(dayStart);
+  return { status: ok ? 200 : response.status, location: ok ? "" : `selected=${selected.join(",")}` };
+};
+
 // Po wzięciu: plan dnia ma dokładnie tę pozycję, karty kontynuacji już nie ma.
 const cShowsTakenItem = asC(async () => {
   const page = await todayAndContinuation();
@@ -544,6 +563,7 @@ const steps = [
   ["today redirects anonymous user", () => request("/dzisiaj"), { status: 302, location: "/auth/signin" }],
   ["consent page redirects anonymous user", () => request("/zgoda"), { status: 302, location: "/auth/signin" }],
   ["history redirects anonymous user", () => request("/historia"), { status: 302, location: "/auth/signin" }],
+  ["settings page redirects anonymous user", () => request("/ustawienia"), { status: 302, location: "/auth/signin" }],
   ["signin page renders", () => request("/auth/signin"), { status: 200 }],
   ["signin page links to privacy policy", () => signinLinksToPrivacy(), { status: 200 }],
   ["privacy policy opens without session and has contact", () => privacyPageForAnonymous(), { status: 200 }],
@@ -663,6 +683,13 @@ const steps = [
   ["user C takes the item for today", asC(takeContinuationItem), { status: 200 }],
   ["user C today shows the taken item, no card", cShowsTakenItem, { status: 200 }],
   ["taking the same item again is refused", asC(takeContinuationItem), { status: 404 }],
+  // B3: godzina C jest tylko jego, zmiana nie chowa planu, który już trwa.
+  ["user C settings show default 4:00", asC(settingsShow(4)), { status: 200 }],
+  ["settings refuse an hour after 8:00", asC(setDayStart(9)), { status: 400 }],
+  ["user C sets day start to 6:00", asC(setDayStart(6)), { status: 200 }],
+  ["user C settings show 6:00", asC(settingsShow(6)), { status: 200 }],
+  ["user B settings still show 4:00", asB(settingsShow(4)), { status: 200 }],
+  ["user C today keeps the plan after the change", cShowsTakenItem, { status: 200 }],
   [
     "user C gives AI consent",
     asC(() => request("/api/consent", { method: "POST", json: { version: CONSENT_VERSION } })),
@@ -685,6 +712,7 @@ const steps = [
   ["user C mailbox has a new link", () => readNewMagicLinkOfC(), { status: 200 }],
   ["user C signs in again", signInC, { status: 302, location: "/" }],
   ["user C history is empty after delete", historyOfCHasCards(0), { status: 200 }],
+  ["user C settings are back to 4:00 after delete", asC(settingsShow(4)), { status: 200 }],
   ["user C has no consent after delete", asC(consentState("Nie wyrażono zgody")), { status: 200 }],
   // Usunięcie konta C nie dotknęło A: A nadal ma oba swoje zrzuty.
   ["history of user A is intact after C deleted", () => historyListsDumpsOfA(), { status: 200 }],
