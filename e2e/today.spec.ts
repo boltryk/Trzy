@@ -65,6 +65,10 @@ test("„Później” jest zwinięte, a odhaczona sprawa z niego znika", async (
   await expect(items.first()).toBeHidden();
   // Zwinięte „Później” samo mówi, że nie należy do planu (raport z 26.12).
   await expect(later.getByText("To nie na dziś. Może poczekać.")).toBeVisible();
+  // Nazwa z drzewa dostępności przeglądarki: Playwright liczy ją po swojemu i nie widział, że Chrome jej nie ma.
+  const browser = await page.context().newCDPSession(page);
+  const { nodes } = await browser.send("Accessibility.getFullAXTree");
+  expect(nodes.map((node) => node.name?.value as unknown)).toContain("Później To nie na dziś. Może poczekać.");
   await later.getByRole("heading", { name: "Później" }).click();
   await expect(items).toHaveCount(2);
   await expect(items.filter({ hasText: ticked })).toBeVisible();
@@ -106,6 +110,9 @@ test("propozycja stoi nad wpisanym tekstem, a krótszy plan ma własny nagłówe
   const top = async (locator: Locator) => (await locator.boundingBox())?.y ?? Number.NaN;
 
   expect(await top(page.getByRole("heading", { name: "Dzisiaj" }))).toBeLessThan(await top(text));
+  // W kolejności strony, nie na ekranie: „Biorę to” jest przyklejone, więc jego położenie nic nie mówi.
+  const saveAndText = page.getByRole("button", { name: "Biorę to" }).or(text);
+  expect(await saveAndText.evaluateAll((all) => all.map((el) => el.tagName))).toEqual(["BUTTON", "DIV"]);
   // Każda linia zrzutu w swoim wierszu, bez sklejania w jedno zdanie.
   expect((await text.locator("p").innerText()).split("\n").length).toBeGreaterThan(3);
 

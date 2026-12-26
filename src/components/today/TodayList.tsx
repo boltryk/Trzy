@@ -127,7 +127,7 @@ export function ItemCard({
             onChange={(e) => {
               onToggle(e.target.checked ? "done" : "active");
             }}
-            className="peer border-input bg-card checked:border-mint-ink checked:bg-mint-ink disabled:not-checked:border-border disabled:not-checked:bg-muted focus-visible:outline-ring size-7 cursor-pointer appearance-none rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait lg:size-10"
+            className={`peer border-input bg-card checked:border-mint-ink checked:bg-mint-ink disabled:not-checked:border-border focus-visible:outline-ring size-7 cursor-pointer appearance-none rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait lg:size-10 ${later ? "" : "disabled:not-checked:bg-muted"}`}
           />
           <Check
             aria-hidden="true"
@@ -206,11 +206,12 @@ export default function TodayList({
       ) : null}
       {laterItems.length > 0 ? (
         <details className="group mt-6 lg:mt-3 lg:first:mt-0" data-testid="later-section">
-          <summary className="bg-muted focus-visible:outline-ring flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 lg:min-h-14 lg:px-6">
-            <hgroup className="min-w-0">
+          <summary className="bg-muted focus-visible:outline-ring flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3 group-open:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 lg:min-h-14 lg:px-6">
+            {/* <div>, nie <hgroup>: z nim Chrome nie nadaje temu przyciskowi nazwy dla czytnika ekranu. */}
+            <div className="min-w-0">
               <h2 className="text-base font-semibold">Później</h2>
               <p className="text-muted-foreground text-sm">{LATER_NOTE}</p>
-            </hgroup>
+            </div>
             <ChevronDown
               aria-hidden="true"
               className="text-muted-foreground size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
