@@ -110,7 +110,8 @@ const allDone = items.length > 0 && [...items, ...dueItems].every((item) => item
       </a>
     </div>
   ) : null}
-  {!unavailable && (items.length > 0 || dueItems.length > 0 || laterItems.length > 0) ? (
+  {/* Także bez spraw: pasek mówi wtedy, że plan zmienił się na innym urządzeniu. */}
+  {!unavailable ? (
     <div class:list={["mt-6", continuation.length === 0 && "lg:mt-0"]}>
       <TodayList client:load items={items} dueItems={dueItems} laterItems={laterItems} day={day} />
     </div>

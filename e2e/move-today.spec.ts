@@ -8,6 +8,7 @@ import {
   reload,
   REPLY_LINE,
   signIn,
+  sortAnother,
   sortDump,
   takePlan,
   TODAY_TITLES,
@@ -89,6 +90,8 @@ test("w pełnym planie „Na dziś” pyta o zamianę, a „Później” zostaje
   await expect(question).toContainText(CAR);
   await question.getByRole("button", { name: "Wróć" }).click();
   await expect(question).toHaveCount(0);
+  // Klawiatura wraca do przycisku, z którego otworzyło się okno.
+  await expect(toToday(page, CAR)).toBeFocused();
   await expect(planTitles(page)).toHaveText([REPORT, REPLY, CAT_FOOD]);
 
   await toToday(page, CAR).click();
@@ -138,7 +141,12 @@ test("termin na dziś schodzi z planu dopiero po potwierdzeniu i zostaje na wido
   await expect(planTitles(page)).toHaveText([REPLY, CAT_FOOD]);
   await expect(due).toContainText([REPORT]);
 
-  // Z sekcji terminów wraca bez pytania, bo jest miejsce.
+  // Z sekcji terminów wraca bez pytania, bo jest miejsce; „Cofnij” też nie pyta drugi raz.
+  await toToday(page, REPORT).click();
+  await expect(planTitles(page)).toHaveText([REPLY, CAT_FOOD, REPORT]);
+  await undo(page).click();
+  await expect(planTitles(page)).toHaveText([REPLY, CAT_FOOD]);
+  await expect(due).toContainText([REPORT]);
   await toToday(page, REPORT).click();
   await expect(planTitles(page)).toHaveText([REPLY, CAT_FOOD, REPORT]);
   await expect(due).toHaveCount(0);
@@ -177,6 +185,17 @@ test("plan zmieniony w drugiej karcie: ruch nie nadpisuje go, tylko pokazuje akt
   await expect(bar(page, "Plan zmienił się w międzyczasie. Oto aktualny.")).toBeVisible();
   await expect(planTitles(page)).toHaveText([CAT_FOOD]);
   await expect(undo(page)).toHaveCount(0);
+
+  // Druga karta usunęła zrzut z całym planem: komunikat jest także na pustej stronie.
+  await other.goto("/historia");
+  await islandsReady(other);
+  await other.getByRole("button", { name: "Usuń zrzut" }).click();
+  const deleted = other.waitForResponse((response) => response.request().method() === "DELETE");
+  await other.getByRole("button", { name: "Tak, usuń" }).click();
+  expect((await deleted).ok()).toBe(true);
+  await toLater(page, CAT_FOOD).click();
+  await expect(page.getByTestId("today-item")).toHaveCount(0);
+  await expect(bar(page, "Plan zmienił się w międzyczasie. Oto aktualny.")).toBeVisible();
 });
 
 test("nieudany zapis niczego nie zmienia i daje spróbować jeszcze raz", async ({ page }) => {
@@ -188,7 +207,58 @@ test("nieudany zapis niczego nie zmienia i daje spróbować jeszcze raz", async 
   await expect(bar(page, "Nie udało się zapisać")).toBeInViewport();
   await expect(planTitles(page)).toHaveText([REPORT, REPLY, CAT_FOOD]);
 
+  await expect(bar(page, "Nie udało się zapisać")).toBeFocused();
+
+  // „Cofnij” z wcześniejszego odhaczenia nie stoi pod błędem ruchu: cofnęłoby co innego.
+  await tick(page, CAT_FOOD);
+  await expect(undo(page)).toBeVisible();
+  await toLater(page, REPLY).click();
+  await expect(bar(page, "Nie udało się zapisać")).toBeVisible();
+  await expect(undo(page)).toHaveCount(0);
+
   await page.unroute("**/api/items/move");
   await toLater(page, REPLY).click();
   await expect(planTitles(page)).toHaveText([REPORT, CAT_FOOD]);
+
+  // Nieudane „Cofnij” zostaje, żeby spróbować jeszcze raz.
+  await page.route("**/api/items/move", (route) => route.abort());
+  await undo(page).click();
+  await expect(bar(page, "Nie udało się zapisać")).toBeVisible();
+  await page.unroute("**/api/items/move");
+  await undo(page).click();
+  await expect(planTitles(page)).toHaveText([REPORT, REPLY, CAT_FOOD]);
+});
+
+test("w trakcie przenoszenia nie da się odhaczyć sprawy, bo odhaczenie by przepadło", async ({ page }) => {
+  await signIn(page);
+  await sortDump(page);
+  await takePlan(page);
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/items/move", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await toLater(page, REPLY).click();
+  await expect(page.getByRole("checkbox", { name: CAT_FOOD })).toBeDisabled();
+  await expect(toLater(page, CAT_FOOD)).toBeDisabled();
+  release();
+  await expect(planTitles(page)).toHaveText([REPORT, CAT_FOOD]);
+  await expect(page.getByRole("checkbox", { name: CAT_FOOD })).toBeEnabled();
+});
+
+// Błąd z przeglądu PR: zrobiona kopia w planie zasłaniała nową, więc odłożona sprawa znikała ze strony.
+test("sprawa wpisana jeszcze raz po odhaczeniu i odłożona jest w „Później”", async ({ page }) => {
+  await signIn(page);
+  await sortDump(page, REPLY_LINE);
+  await takePlan(page);
+  await tick(page, REPLY);
+  await sortAnother(page, REPLY_LINE);
+  await takePlan(page);
+  await expect(planTitles(page)).toHaveText([REPLY, REPLY]);
+
+  await toLater(page, REPLY).click();
+  await expect(planTitles(page)).toHaveText([REPLY]);
+  await openLater(page);
+  await expect(laterItem(page, REPLY)).toBeVisible();
 });

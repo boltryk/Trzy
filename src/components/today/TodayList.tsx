@@ -74,6 +74,7 @@ export function ItemCard({
   slot,
   last,
   locked = false,
+  frozen = false,
   onToggle,
   onMove,
 }: {
@@ -85,6 +86,8 @@ export function ItemCard({
   last: boolean;
   /** Trwa inny zapis na stronie: przyciski przenoszenia czekają, żeby plan na ekranie był tym w bazie. */
   locked?: boolean;
+  /** Trwa przenoszenie: strona zaraz wczyta się od nowa, więc odhaczenie by przepadło. */
+  frozen?: boolean;
   onToggle: (next: ItemStatus) => void;
   onMove?: () => void;
 }) {
@@ -174,7 +177,7 @@ export function ItemCard({
             type="checkbox"
             aria-labelledby={titleId}
             checked={done}
-            disabled={pending}
+            disabled={pending || frozen}
             onChange={(e) => {
               onToggle(e.target.checked ? "done" : "active");
             }}
@@ -259,8 +262,11 @@ export default function TodayList({
     if (!ok && !stale) {
       inFlight.current.delete(itemId);
       setMoving(null);
-      setTrace(null);
+      // Nieudane „Cofnij” zostawia przycisk, żeby dało się spróbować jeszcze raz.
+      if (kind !== "undone") setTrace(null);
       setMoveError(true);
+      // Przycisk, z którego przyszło kliknięcie, był nieaktywny podczas zapisu i stracił fokus.
+      barStatus.current?.focus({ preventScroll: true });
       return;
     }
     // Blokada zostaje do wczytania strony: do tego czasu ekran pokazuje poprzedni plan.
@@ -339,6 +345,7 @@ export default function TodayList({
       status={state.statuses[item.id] ?? item.status}
       pending={state.pending[item.id] === true || moving === item.id}
       locked={locked}
+      frozen={moving !== null}
       onToggle={(next) => void change(item.id, next, false)}
       onMove={() => {
         if (testId === "today-item") putLater(item);
@@ -357,7 +364,8 @@ export default function TodayList({
   const isDue = trace !== null && dueItems.some((item) => item.id === trace.itemId);
   const barText = error || (trace ? traceText(trace, isDue) : last ? barLabel(last) : "");
   // „Cofnij” dotyczy tego, o czym mówi pasek: ostatniego ruchu albo ostatniego odhaczenia.
-  const canUndo = trace ? trace.undo !== null : last !== null;
+  // Po nieudanym ruchu nie ma „Cofnij” z wcześniejszego odhaczenia: wyglądałoby, że dotyczy tego ruchu.
+  const canUndo = trace ? trace.undo !== null : last !== null && !moveError;
   const undoBusy = trace ? locked : moving !== null || (last !== null && state.pending[last.itemId] === true);
   const undoLast = () => {
     if (trace) undoMove(trace);
@@ -399,7 +407,7 @@ export default function TodayList({
       ) : null}
       <ActionBar
         text={barText}
-        error={error !== ""}
+        error={error !== "" || trace?.kind === "changed"}
         undo={canUndo ? { disabled: undoBusy, onClick: undoLast } : null}
         statusRef={barStatus}
       />
@@ -442,7 +450,7 @@ export default function TodayList({
 
 // Pasek ostatniej akcji: region statusu jest zawsze w DOM, żeby czytnik ekranu ogłosił zmianę.
 // Pigułka nad dolną nawigacją (bottom-safe-24) pojawia się tylko z tekstem; pusty region nie zajmuje miejsca.
-// Błąd zapisu odróżnia ikona CircleAlert (nie sam kolor); tekst zostaje w `text-foreground`, bez czerwieni (reguła 2).
+// Błąd zapisu i plan zmieniony gdzie indziej odróżnia ikona CircleAlert (nie sam kolor); tekst zostaje w `text-foreground`, bez czerwieni (reguła 2).
 // Eksport tylko dla strony stanów (src/pages/dev/dzisiaj-stany.astro), która pokazuje pasek z błędem statycznie.
 export function ActionBar({
   text,

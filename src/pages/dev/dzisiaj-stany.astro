@@ -260,7 +260,7 @@ const heading = "text-sm font-semibold tracking-widest text-muted-foreground upp
               <div>
                 <ActionBar
                   text={traceText({ kind, madeRoom }, isDue)}
-                  error={false}
+                  error={kind === "changed"}
                   undo={kind === "today" || kind === "later" ? { disabled: false } : null}
                 />
               </div>

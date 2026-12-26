@@ -89,6 +89,21 @@ Zostaje świadomie:
 - **Sprawa odłożona z planu trafia do modelu jako tytuł z „Później”**, jak każda inna z tej listy. Wpisana drugi raz może więc zostać pominięta przez AI. „Na dziś” na stronie „Dzisiaj” daje PR 2.
 - **Testy nie obejmują przeniesienia starych danych i blokady przy dwóch zapisach naraz.** Przeniesienie sprawdzone skryptem na losowych danych (275 dni, plany bez zmian), blokada tylko w kodzie.
 
+### PR 2 (Sonnet 5.6, 26.12.2026)
+
+Poprawione:
+
+- **Sprawa znikała ze strony:** wpisana jeszcze raz po odhaczeniu i odłożona nie była widoczna nigdzie, bo zasłaniała ją zrobiona kopia z planu. Teraz zrobiona zasłania tylko starsze kopie.
+- **„Cofnij” przy błędzie zapisu:** nieudane cofnięcie zostawia przycisk, a nieudany ruch nie pokazuje „Cofnij” z wcześniejszego odhaczenia.
+- **Fokus klawiatury** wraca po zamknięciu okna (także na „Wpisz”) i po nieudanym ruchu.
+- W trakcie przenoszenia nie da się odhaczyć innej sprawy, a „Plan zmienił się…” ma ikonę ostrzeżenia.
+
+Zostaje świadomie:
+
+- Sprawa odhaczona na innym urządzeniu i wzięta „Na dziś” ze starej karty wchodzi do planu jako zrobiona. Widać to od razu i działa „Cofnij”.
+- „Na dziś” i „Cofnij” przy pustym planie: następnego dnia nie ma karty „Z wczoraj”, a sprawy są w „Później”.
+- Na komputerze pusty dzień nie pokazuje „Plan zmienił się…”, tylko „Na dziś nie masz jeszcze planu”.
+
 ## Migracja na produkcji (autor, przed merge'em PR 1)
 
 1. Supabase → projekt Trzy → **SQL Editor** → **New query**.
