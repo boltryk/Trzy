@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 
 import { freshLaterFilter } from "./later";
+import { PLAN_CHANGED } from "./plan-service";
 import { supabaseStore } from "./plan-store";
 
 const DAY = "2026-12-24";
@@ -57,5 +58,40 @@ describe("laterTitles (S-06)", () => {
     const titles = await supabaseStore(db, "u1").laterTitles(DAY);
     expect(titles).toHaveLength(30);
     expect(titles[0]).toBe("Sprawa 0");
+  });
+});
+
+describe("changePlan (S-12)", () => {
+  const change = {
+    day: DAY,
+    content: "Kawa",
+    items: [],
+    seen: ["a", "b"],
+    keep: [{ id: "a", position: 0 }],
+  };
+  const rpcDb = (error: { code: string } | null) => {
+    const calls: unknown[][] = [];
+    const rpc = (...args: unknown[]) => {
+      calls.push(args);
+      return Promise.resolve({ data: null, error });
+    };
+    return { db: { rpc } as unknown as SupabaseClient, calls };
+  };
+
+  it("oddaje bazie plan widziany i docelowy razem ze zrzutem", async () => {
+    const { db, calls } = rpcDb(null);
+    await supabaseStore(db, "u1").changePlan(change);
+    expect(calls).toEqual([
+      [
+        "change_plan",
+        { p_day_key: DAY, p_seen: ["a", "b"], p_plan: change.keep, p_content: "Kawa", p_items: change.items },
+      ],
+    ]);
+  });
+
+  it("odmowę bazy przenosi samym kodem", async () => {
+    await expect(supabaseStore(rpcDb({ code: PLAN_CHANGED }).db, "u1").changePlan(change)).rejects.toMatchObject({
+      code: PLAN_CHANGED,
+    });
   });
 });

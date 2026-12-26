@@ -1,5 +1,5 @@
 import { dayKey, type DayClock } from "./day";
-import type { PlanDraftItem } from "./proposal";
+import type { DayItem, DayProposal } from "./plan-merge";
 
 // Szkic zrzutu w przeglądarce (S-03, FR-004): tekst i propozycja przetrwają przeładowanie, przejście pod inny
 // adres i zamknięcie karty przez system telefonu. Plik trafia do paczki klienta (wyspa DumpFlow i skrypt paska),
@@ -25,19 +25,14 @@ export interface DraftStorage {
   readonly length: number;
 }
 
-export interface DraftProposal {
-  today: PlanDraftItem[];
-  later: PlanDraftItem[];
-}
-
 export interface Draft {
   text: string;
-  proposal: DraftProposal | null;
+  proposal: DayProposal | null;
 }
 
 interface StoredDraft {
   text: string;
-  proposal: DraftProposal | null;
+  proposal: DayProposal | null;
   proposalText: string | null;
   dayKey: string;
 }
@@ -47,7 +42,7 @@ const draftKey = (userId: string) => `${DRAFT_PREFIX}${userId}`;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-function isProposalItem(value: unknown): value is PlanDraftItem {
+function isProposalItem(value: unknown): value is DayItem {
   return (
     isRecord(value) &&
     typeof value.title === "string" &&
@@ -56,13 +51,15 @@ function isProposalItem(value: unknown): value is PlanDraftItem {
     (value.bucket === "today" || value.bucket === "later") &&
     typeof value.is_hard === "boolean" &&
     (value.due_date === null || typeof value.due_date === "string") &&
-    (value.later_confirmed === undefined || typeof value.later_confirmed === "boolean")
+    (value.later_confirmed === undefined || typeof value.later_confirmed === "boolean") &&
+    // Sprawa z zapisanego planu (S-12); czy dalej w nim jest, sprawdza rejoinPlan.
+    (value.plan_id === undefined || typeof value.plan_id === "string")
   );
 }
 
-const isItemList = (value: unknown): value is PlanDraftItem[] => Array.isArray(value) && value.every(isProposalItem);
+const isItemList = (value: unknown): value is DayItem[] => Array.isArray(value) && value.every(isProposalItem);
 
-function isProposal(value: unknown): value is DraftProposal {
+function isProposal(value: unknown): value is DayProposal {
   return isRecord(value) && isItemList(value.today) && isItemList(value.later);
 }
 

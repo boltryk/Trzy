@@ -4,6 +4,7 @@ import { MockProvider, SAMPLE_DUMP, type MockScenario } from "./ai/mock-provider
 import { CONSENT_VERSION, type ConsentStore } from "./consent";
 import { DEFAULT_CLOCK } from "./day";
 import { manualItem, splitFragments } from "./fragments";
+import type { PlannedItem } from "./plan-merge";
 import {
   DAILY_LIMIT,
   MESSAGES,
@@ -11,7 +12,8 @@ import {
   runProposal,
   StoreError,
   type AiRun,
-  type PlanItem,
+  PLAN_CHANGED,
+  type PlanChange,
   type PlanStore,
 } from "./plan-service";
 
@@ -21,7 +23,7 @@ const TODAY = "2026-11-28";
 
 class FakeStore implements PlanStore {
   runs: AiRun[] = [];
-  plans: { content: string; day: string; items: PlanItem[] }[] = [];
+  plans: PlanChange[] = [];
   runsBefore = 0;
   failCount = false;
   failRecord = false;
@@ -42,15 +44,21 @@ class FakeStore implements PlanStore {
     this.runs.push(run);
     return Promise.resolve();
   }
-  existing = false;
-  failHas = false;
-  hasPlan(_day: string) {
-    if (this.failHas) return Promise.reject(new StoreError("PGRST301"));
-    return Promise.resolve(this.existing);
+  current: PlannedItem[] = [];
+  failPlan = false;
+  /** Plan, który ktoś zapisał między odczytem a zapisem (odmawia dopiero baza). */
+  changedMeanwhile: PlannedItem[] | null = null;
+  todayPlan(_day: string) {
+    if (this.failPlan) return Promise.reject(new StoreError("PGRST301"));
+    return Promise.resolve(this.current);
   }
-  createPlan(content: string, day: string, items: PlanItem[]) {
+  changePlan(change: PlanChange) {
     if (this.failCreate) return Promise.reject(new StoreError("22023"));
-    this.plans.push({ content, day, items });
+    if (this.changedMeanwhile) {
+      this.current = this.changedMeanwhile;
+      return Promise.reject(new StoreError(PLAN_CHANGED));
+    }
+    this.plans.push(change);
     return Promise.resolve();
   }
 }
@@ -319,35 +327,133 @@ describe("runPlan", () => {
     expect(store.plans).toHaveLength(0);
   });
 
-  // S-16: ekran nie pokazał zdania o zastąpieniu, bo plan powstał później, np. na telefonie.
-  describe("plan, o którym ekran nie wiedział (S-16)", () => {
-    const save = async (store: FakeStore, extra: object) =>
+  // S-12: nowe sprawy dołączają do planu, a serwer pilnuje, żeby to był ten plan, który widział użytkownik.
+  describe("dokładanie do planu (S-12)", () => {
+    const id = (n: number) => `00000000-0000-4000-8000-00000000000${String(n)}`;
+    const planned = (n: number, over: Partial<PlannedItem> = {}): PlannedItem => ({
+      id: id(n),
+      title: `Z planu ${String(n)}`,
+      next_action: "krok",
+      is_hard: false,
+      due_date: null,
+      status: "active",
+      ...over,
+    });
+    const karma = manualItem("Kupić karmę dla Sadika");
+    const mama = manualItem("Zadzwonić do mamy");
+    const save = (store: FakeStore, plan: object | undefined, items: object[] = [karma]) =>
       runPlan(
-        { dumpText: SAMPLE_DUMP, items: await proposalItems(), ...extra },
+        { dumpText: `${SAMPLE_DUMP} Zadzwonić do mamy.`, items, ...(plan ? { plan } : {}) },
         { store, clock: DEFAULT_CLOCK, now: NOW },
       );
-
-    it("409 i nic nie zapisane, a po zgodzie na zastąpienie zapis przechodzi", async () => {
+    const withPlan = (...current: PlannedItem[]) => {
       const store = new FakeStore();
-      store.existing = true;
-      expect(await save(store, { replaces_plan: false })).toEqual({
-        status: 409,
-        body: { error: MESSAGES.planExists, code: "plan_exists" },
+      store.current = current;
+      return store;
+    };
+
+    it("plan zostaje na swoich miejscach, a nowe sprawy zajmują wolne", async () => {
+      const store = withPlan(planned(1), planned(2));
+      const keep = [
+        { id: id(1), position: 0 },
+        { id: id(2), position: 2 },
+      ];
+      const later = { ...mama, bucket: "later" };
+      expect((await save(store, { seen: [id(1), id(2)], keep, confirmed: [] }, [karma, later])).status).toBe(200);
+      expect(store.plans).toHaveLength(1);
+      expect(store.plans[0]).toMatchObject({ day: TODAY, seen: [id(1), id(2)], keep });
+      expect(store.plans[0]?.items.map((i) => [i.title, i.bucket, i.position])).toEqual([
+        [karma.title, "today", 1],
+        [mama.title, "later", 0],
+      ]);
+    });
+
+    it("limit 3 liczy plan razem z nowymi, także zrobione (reguła 1)", async () => {
+      const store = withPlan(planned(1), planned(2, { status: "done" }));
+      const all = [
+        { id: id(1), position: 0 },
+        { id: id(2), position: 1 },
+      ];
+      const seen = [id(1), id(2)];
+      expect(await save(store, { seen, keep: all, confirmed: [] }, [karma, mama])).toEqual({
+        status: 422,
+        body: { error: MESSAGES.tooMany, code: "too_many_today" },
       });
       expect(store.plans).toHaveLength(0);
-      expect((await save(store, { replaces_plan: true })).status).toBe(200);
-      // Telefon nie wysyła pola: zachowanie bez zmian.
-      expect((await save(store, {})).status).toBe(200);
+      // Zrobiona robi miejsce (decyzja autora 26.12).
+      expect((await save(store, { seen, keep: all.slice(0, 1), confirmed: [] }, [karma, mama])).status).toBe(200);
+      expect(store.plans[0]?.items.map((i) => i.position)).toEqual([1, 2]);
+    });
+
+    it("inny plan niż na ekranie → 409 z bieżącym planem i nic nie zapisane", async () => {
+      const store = withPlan(planned(1), planned(2));
+      const seen = [id(1)];
+      expect(await save(store, { seen, keep: [{ id: id(1), position: 0 }], confirmed: [] })).toEqual({
+        status: 409,
+        body: { error: MESSAGES.planChanged, code: "plan_changed", plan: store.current },
+      });
+      expect(store.plans).toHaveLength(0);
+    });
+
+    it("plan zmieniony między odczytem a zapisem: odmawia baza, a odpowiedź ma nowy plan", async () => {
+      const store = withPlan(planned(1));
+      store.changedMeanwhile = [planned(1), planned(3)];
+      const result = await save(store, { seen: [id(1)], keep: [{ id: id(1), position: 0 }], confirmed: [] });
+      expect(result.status).toBe(409);
+      expect(result.body).toMatchObject({ code: "plan_changed", plan: [{ id: id(1) }, { id: id(3) }] });
+    });
+
+    it("strona otwarta przed S-12: bez planu na dziś zapisuje, z planem prosi o odświeżenie", async () => {
+      expect((await save(withPlan(), undefined)).status).toBe(200);
+      const store = withPlan(planned(1));
+      expect(await save(store, undefined)).toEqual({
+        status: 409,
+        body: { error: MESSAGES.stalePage, code: "plan_changed" },
+      });
+      expect(store.plans).toHaveLength(0);
+    });
+
+    it("termin na dziś odłożony z planu wymaga potwierdzenia, a zrobiony schodzi bez pytania (reguła 7)", async () => {
+      const urgent = { is_hard: true, due_date: TODAY };
+      const store = withPlan(planned(1, urgent));
+      const put = (confirmed: string[]) => save(store, { seen: [id(1)], keep: [], confirmed });
+      expect(await put([])).toEqual({
+        status: 409,
+        body: { error: MESSAGES.deadline, code: "deadline_unconfirmed", day: TODAY },
+      });
+      expect((await put([id(1)])).status).toBe(200);
+      store.current = [planned(1, { ...urgent, status: "done" })];
+      expect((await put([])).status).toBe(200);
       expect(store.plans).toHaveLength(2);
     });
 
-    it("bez planu na dziś zapis przechodzi, a błąd odczytu to odmowa", async () => {
-      const store = new FakeStore();
-      expect((await save(store, { replaces_plan: false })).status).toBe(200);
-      vi.spyOn(console, "warn").mockImplementation(() => undefined);
-      store.failHas = true;
-      expect((await save(store, { replaces_plan: false })).status).toBe(500);
-      expect(store.plans).toHaveLength(1);
+    it.each([
+      ["zostaje sprawa, której nie było na ekranie", { seen: [], keep: [{ id: id(1), position: 0 }], confirmed: [] }],
+      [
+        "dwie sprawy na jednym miejscu",
+        {
+          seen: [id(1), id(2)],
+          keep: [
+            { id: id(1), position: 0 },
+            { id: id(2), position: 0 },
+          ],
+          confirmed: [],
+        },
+      ],
+      ["miejsce poza trzema", { seen: [id(1)], keep: [{ id: id(1), position: 3 }], confirmed: [] }],
+    ])("400: %s", async (_name, plan) => {
+      const store = withPlan(planned(1), planned(2));
+      expect((await save(store, plan)).status).toBe(400);
+      expect(store.plans).toHaveLength(0);
+    });
+
+    it("błąd odczytu planu to odmowa, a w logu sam kod", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const store = withPlan();
+      store.failPlan = true;
+      expect((await save(store, { seen: [], keep: [], confirmed: [] })).status).toBe(500);
+      expect(store.plans).toHaveLength(0);
+      expect(warn).toHaveBeenCalledWith("plan.create.failed", { code: "PGRST301" });
     });
   });
 

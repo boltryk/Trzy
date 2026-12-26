@@ -1,6 +1,6 @@
 import { z } from "astro/zod";
 
-import { isUrgent, unconfirmedDeadline } from "./adjust-proposal";
+import { isUrgent, unconfirmedDeadline, type Deadline } from "./adjust-proposal";
 
 // Walidator propozycji (reguły 1, 4, 7 z AGENTS.md). Odpowiedź modelu i propozycja odesłana
 // z przeglądarki przy „Biorę to” to dane niezaufane: najpierw schemat, potem pokrycie w zrzucie,
@@ -145,19 +145,34 @@ export type CheckedPlan =
   /** `limit`: ponad 3 na dziś (reguła 1); `deadline`: odłożony termin bez potwierdzenia (reguła 7). */
   | { ok: false; reason: "limit" | "deadline" };
 
+/** Sprawy z zapisanego planu dnia przy dokładaniu (S-12); `later_confirmed` tylko z potwierdzenia użytkownika. */
+export interface CurrentPlan {
+  /** Zostają w „Dzisiaj”; zrobione też zajmują miejsce (reguła 1). */
+  kept: { is_hard: boolean; due_date: string | null; status: string }[];
+  putOff: { is_hard: boolean; due_date: string | null; later_confirmed: boolean }[];
+}
+
 /**
  * Plan z przeglądarki przy „Biorę to” (S-02): ten sam schemat i pokrycie co propozycja, ale podział i kolejność
  * ustalił człowiek, więc ich nie zmieniamy. Złamana reguła 1 albo 7 → odmowa, a nie ciche przestawienie.
+ * Obie reguły liczą cały dzień: nowe sprawy razem z tym, co już jest w planie (`current`).
  */
-export function validatePlan(raw: unknown, dumpText: string, today: string): CheckedPlan {
+export function validatePlan(
+  raw: unknown,
+  dumpText: string,
+  today: string,
+  current: CurrentPlan = { kept: [], putOff: [] },
+): CheckedPlan {
   const dump = normalize(dumpText);
   const items = parse(raw, planItemSchema).items.filter((item) => isGrounded(item, dump));
   const plan = {
     today: items.filter((item) => item.bucket === "today"),
     later: items.filter((item) => item.bucket === "later"),
   };
-  if (plan.today.length > MAX_TODAY) return { ok: false, reason: "limit" };
-  if (unconfirmedDeadline(plan, today)) return { ok: false, reason: "deadline" };
+  if (current.kept.length + plan.today.length > MAX_TODAY) return { ok: false, reason: "limit" };
+  const toDo = current.kept.filter((item) => item.status === "active");
+  const day = { today: [...toDo, ...plan.today], later: [...current.putOff, ...plan.later] };
+  if (unconfirmedDeadline<Deadline>(day, today)) return { ok: false, reason: "deadline" };
   // Potwierdzenie jest tylko dla tej kontroli; do bazy nie trafia.
   const saved = ({ later_confirmed: _confirmed, ...item }: PlanDraftItem): ProposalItem => item;
   return { ok: true, today: plan.today.map(saved), later: plan.later.map(saved) };

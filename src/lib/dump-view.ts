@@ -41,11 +41,14 @@ export function laterNote(todayCount: number, laterCount: number): string {
   return todayCount >= MAX_MANUAL ? "Na dziś trzy. Reszta może poczekać." : LATER_NOTE;
 }
 
-/**
- * Zdanie przy „Biorę to” i „Biorę te rzeczy”, gdy na dziś jest już plan (S-16, decyzja autora 25.12):
- * nowy plan zastępuje cały poprzedni (latestPlan w today-plan.ts), więc mówimy o tym przed zapisem.
- */
-export const REPLACES_PLAN_NOTE = "Ten plan zastąpi obecny. Niezrobione sprawy poczekają w „Później”.";
+/** Opis pod otwartym „Później”, gdy nowa sprawa nie zmieściła się obok planu (S-12): co z nią zrobić. */
+export const CROWDED_NOTE = "Na dziś są już trzy. Wybierz „Na dziś”, żeby którąś zamienić.";
+
+/** Zdanie przy „Biorę to”: zrobione z planu, które schodzą z „Dzisiaj”, bo nowe sprawy zajmują ich miejsca (S-12). */
+export const makesRoomNote = (titles: string[]) =>
+  titles.length === 0
+    ? ""
+    : `Zrobione schodzi z listy i robi miejsce: ${titles.map((title) => `„${title}”`).join(", ")}.`;
 
 export function dumpView(state: DumpViewState): DumpView {
   // Karta zgody: jej przycisk jest jedyną główną akcją, drugi „Uporządkuj” pod nią znika (uwaga 1).

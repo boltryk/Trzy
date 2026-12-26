@@ -11,11 +11,14 @@ export interface AdjustableProposal {
   later: PlanDraftItem[];
 }
 
+/** Tyle o sprawie wystarczy regule 7, więc działa tak samo dla nowych i dla tych z zapisanego planu (S-12). */
+export type Deadline = Pick<PlanDraftItem, "is_hard" | "due_date" | "later_confirmed">;
+
 /** Twardy termin na dziś albo miniony: do „Później” tylko po jawnym potwierdzeniu (reguła 7). */
-export const isUrgent = (item: PlanDraftItem, day: string) =>
+export const isUrgent = (item: Deadline, day: string) =>
   item.is_hard && item.due_date !== null && isDueByToday(item.due_date, day);
 
-export const isTodayFull = (proposal: AdjustableProposal) => proposal.today.length >= MAX_MANUAL;
+export const isTodayFull = (proposal: { today: unknown[] }) => proposal.today.length >= MAX_MANUAL;
 
 function asToday(item: PlanDraftItem): PlanDraftItem {
   // Powrót na dziś kasuje potwierdzenie: następne odłożenie zapyta od nowa.
@@ -73,7 +76,7 @@ export function confirmLater<T extends AdjustableProposal>(proposal: T, item: Pl
  * Pierwsza sprawa z terminem na dziś odłożona bez potwierdzenia, albo null.
  * Wyjątek: gdy „Dzisiaj” wypełniają same takie terminy, kolejne nie mają gdzie się zmieścić (reguła 1 przed 7).
  */
-export function unconfirmedDeadline(proposal: AdjustableProposal, day: string): PlanDraftItem | null {
+export function unconfirmedDeadline<T extends Deadline>(proposal: { today: T[]; later: T[] }, day: string): T | null {
   if (isTodayFull(proposal) && proposal.today.every((item) => isUrgent(item, day))) return null;
   return proposal.later.find((item) => isUrgent(item, day) && item.later_confirmed !== true) ?? null;
 }
