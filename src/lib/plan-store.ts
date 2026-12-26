@@ -70,13 +70,13 @@ export function supabaseStore(db: SupabaseClient, userId: string): PlanStore {
     },
 
     // Funkcja SQL (security invoker, RLS): limit 3 dla całego dnia i zgodność z `seen` w jednej transakcji.
-    async changePlan({ day, content, items, seen, keep }: PlanChange) {
+    async changePlan({ day, dump, seen, keep }: PlanChange) {
       const { error } = await db.rpc("change_plan", {
         p_day_key: day,
         p_seen: seen,
         p_plan: keep,
-        p_content: content,
-        p_items: items,
+        p_content: dump?.content ?? null,
+        p_items: dump?.items ?? null,
       });
       if (error) fail(error);
     },

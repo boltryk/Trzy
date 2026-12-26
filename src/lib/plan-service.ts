@@ -22,7 +22,7 @@ export interface PlanStore {
   recordRun(run: AiRun): Promise<void>;
   /** Plan dnia, który „Dzisiaj” teraz pokazuje; pusta lista, gdy go nie ma. */
   todayPlan(day: string): Promise<PlannedItem[]>;
-  /** Zapisuje zrzut i zmienia plan w jednej transakcji. Plan inny niż `seen` → StoreError `PLAN_CHANGED`. */
+  /** Zmienia plan i zapisuje zrzut (gdy jest) w jednej transakcji. Plan inny niż `seen` → StoreError `PLAN_CHANGED`. */
   changePlan(change: PlanChange): Promise<void>;
 }
 
@@ -31,11 +31,11 @@ export const PLAN_CHANGED = "55000";
 
 export interface PlanChange {
   day: string;
-  content: string;
-  items: PlanItem[];
+  /** Nowy zrzut ze sprawami; null przy samym przenoszeniu na „Dzisiaj”. */
+  dump: { content: string; items: PlanItem[] } | null;
   /** Id spraw, z których składał się plan na ekranie użytkownika. */
   seen: string[];
-  /** Co z niego zostaje i na którym miejscu; reszta idzie do „Później”. */
+  /** Zapisane sprawy planu docelowego i ich miejsca; czego tu nie ma, idzie do „Później”. */
   keep: { id: string; position: number }[];
 }
 
@@ -216,7 +216,7 @@ export async function runProposal(input: unknown, deps: ProposalDeps): Promise<S
   return result;
 }
 
-const sameIds = (a: string[], b: string[]) => a.length === new Set(b).size && b.every((id) => a.includes(id));
+export const sameIds = (a: string[], b: string[]) => a.length === new Set(b).size && b.every((id) => a.includes(id));
 
 /** Nowe sprawy na dziś zajmują wolne miejsca po kolei, obok tych, które zostają z planu. */
 function withPositions(today: ProposalItem[], later: ProposalItem[], taken: number[]): PlanItem[] {
@@ -272,12 +272,14 @@ export async function runPlan(input: unknown, deps: PlanDeps): Promise<ServiceRe
 
     await deps.store.changePlan({
       day: today,
-      content,
-      items: withPositions(
-        plan.today,
-        plan.later,
-        keep.map((item) => item.position),
-      ),
+      dump: {
+        content,
+        items: withPositions(
+          plan.today,
+          plan.later,
+          keep.map((item) => item.position),
+        ),
+      },
       seen,
       keep,
     });

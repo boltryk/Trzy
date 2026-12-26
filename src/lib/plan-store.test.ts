@@ -64,8 +64,7 @@ describe("laterTitles (S-06)", () => {
 describe("changePlan (S-12)", () => {
   const change = {
     day: DAY,
-    content: "Kawa",
-    items: [],
+    dump: { content: "Kawa", items: [] },
     seen: ["a", "b"],
     keep: [{ id: "a", position: 0 }],
   };
@@ -82,11 +81,14 @@ describe("changePlan (S-12)", () => {
     const { db, calls } = rpcDb(null);
     await supabaseStore(db, "u1").changePlan(change);
     expect(calls).toEqual([
-      [
-        "change_plan",
-        { p_day_key: DAY, p_seen: ["a", "b"], p_plan: change.keep, p_content: "Kawa", p_items: change.items },
-      ],
+      ["change_plan", { p_day_key: DAY, p_seen: ["a", "b"], p_plan: change.keep, p_content: "Kawa", p_items: [] }],
     ]);
+  });
+
+  it("samo przeniesienie idzie bez zrzutu", async () => {
+    const { db, calls } = rpcDb(null);
+    await supabaseStore(db, "u1").changePlan({ ...change, dump: null });
+    expect(calls[0]?.[1]).toMatchObject({ p_content: null, p_items: null });
   });
 
   it("odmowę bazy przenosi samym kodem", async () => {

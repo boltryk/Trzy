@@ -23,7 +23,8 @@ const TODAY = "2026-11-28";
 
 class FakeStore implements PlanStore {
   runs: AiRun[] = [];
-  plans: PlanChange[] = [];
+  /** Zapisy ze zrzutem; „Biorę to” zawsze go ma. */
+  plans: (PlanChange & NonNullable<PlanChange["dump"]>)[] = [];
   runsBefore = 0;
   failCount = false;
   failRecord = false;
@@ -58,7 +59,8 @@ class FakeStore implements PlanStore {
       this.current = this.changedMeanwhile;
       return Promise.reject(new StoreError(PLAN_CHANGED));
     }
-    this.plans.push(change);
+    if (!change.dump) return Promise.reject(new Error("„Biorę to” bez zrzutu"));
+    this.plans.push({ ...change, ...change.dump });
     return Promise.resolve();
   }
 }
