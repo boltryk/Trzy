@@ -42,6 +42,30 @@ Porównanie z SQL: to `update … where wersja = ta, którą czytałem`, tylko w
 | same powtórzenia              | Nie widzę tu nowych spraw. Plan na dziś zostaje bez zmian.    |
 | usunięte                      | Ten plan zastąpi obecny…                                      |
 
+## PR 2: przyciski na „Dzisiaj”
+
+| Ruch                           | Co się dzieje                                                        |
+| ------------------------------ | -------------------------------------------------------------------- |
+| „Na później” przy sprawie      | schodzi z planu; termin na dziś lub miniony najpierw pyta (reguła 7) |
+| „Na dziś”, jest miejsce        | wchodzi na koniec planu                                              |
+| „Na dziś”, trzy, jedna gotowa  | zrobiona schodzi i robi miejsce, pasek o tym mówi                    |
+| „Na dziś”, trzy do zrobienia   | pyta, którą odłożyć; nowa wchodzi na jej miejsce                     |
+| „Cofnij”                       | zapisuje plan sprzed ruchu, z tą samą kolejnością                    |
+| plan zmienił się gdzie indziej | nic nie zapisuje, wczytuje aktualny plan i mówi o tym                |
+
+- Zapis idzie od razu po kliknięciu, tak jak odhaczanie: to wybór człowieka, a nie propozycja AI (reguła 3).
+- Po zapisie strona wczytuje się od nowa. Nagłówek, etap dnia, terminy, „Później” i kartę z wczoraj liczy serwer, więc przeglądarka nie zgaduje drugi raz. Miejsce na stronie, otwarte „Później” i pasek z „Cofnij” wracają.
+- Zrobiona sprawa nie ma „Na później”: przy braku miejsca i tak ustępuje sama.
+
+| Miejsce                  | Tekst                                          |
+| ------------------------ | ---------------------------------------------- |
+| po „Na później”          | Przeniesione do „Później”                      |
+| po odłożeniu terminu     | Odłożone do „Z terminem na dziś”               |
+| po „Na dziś”             | Przeniesione na dziś                           |
+| zrobiona zrobiła miejsce | Przeniesione na dziś. Zrobione robi miejsce.   |
+| po „Cofnij”              | Cofnięte                                       |
+| plan zmieniony           | Plan zmienił się w międzyczasie. Oto aktualny. |
+
 ## Ustalenia
 
 - Nowa sprawa z tym samym tytułem i datą co sprawa do zrobienia w planie nie pojawia się drugi raz.
@@ -65,6 +89,22 @@ Zostaje świadomie:
 - **Sprawa odłożona z planu trafia do modelu jako tytuł z „Później”**, jak każda inna z tej listy. Wpisana drugi raz może więc zostać pominięta przez AI. „Na dziś” na stronie „Dzisiaj” daje PR 2.
 - **Testy nie obejmują przeniesienia starych danych i blokady przy dwóch zapisach naraz.** Przeniesienie sprawdzone skryptem na losowych danych (275 dni, plany bez zmian), blokada tylko w kodzie.
 
+### PR 2 (Sonnet 5.6, 26.12.2026)
+
+Poprawione:
+
+- **Sprawa znikała ze strony:** wpisana jeszcze raz po odhaczeniu i odłożona nie była widoczna nigdzie, bo zasłaniała ją zrobiona kopia z planu. Teraz zrobiona zasłania tylko starsze kopie.
+- **„Cofnij” przy błędzie zapisu:** nieudane cofnięcie zostawia przycisk, a nieudany ruch nie pokazuje „Cofnij” z wcześniejszego odhaczenia.
+- **Fokus klawiatury** wraca po zamknięciu okna (także na „Wpisz”) i po nieudanym ruchu.
+- W trakcie przenoszenia nie da się odhaczyć innej sprawy, a „Plan zmienił się…” ma ikonę ostrzeżenia.
+
+Zostaje świadomie:
+
+- Sprawa odhaczona na innym urządzeniu i wzięta „Na dziś” ze starej karty wchodzi do planu jako zrobiona. Widać to od razu i działa „Cofnij”.
+- „Na dziś” i „Cofnij” przy pustym planie: następnego dnia nie ma karty „Z wczoraj”, a sprawy są w „Później”.
+- Ta sama sprawa wpisana dwa razy: gdy odhaczysz starszą, nowsza kopia może wrócić do „Później” albo „Z terminem na dziś”, choć obie powstały przed odhaczeniem. Rzadkie i w bezpieczną stronę: nic nie znika. Pełna poprawka porównuje z `done_at`; do rozważenia przy S-25.
+- Na komputerze pusty dzień nie pokazuje „Plan zmienił się…”, tylko „Na dziś nie masz jeszcze planu”.
+
 ## Migracja na produkcji (autor, przed merge'em PR 1)
 
 1. Supabase → projekt Trzy → **SQL Editor** → **New query**.
@@ -86,4 +126,6 @@ select
 - [ ] Mając plan z jedną lub dwiema sprawami, dopisz nową: po „Biorę to” stare zostają, nowa dołącza.
 - [ ] Przy trzech sprawach dopisz czwartą: czeka w „Później”, a „Na dziś” pyta, którą odłożyć.
 - [ ] Odhacz jedną z trzech i dopisz nową: zrobiona schodzi z listy, nowa wchodzi, a zrobioną widać w historii.
+- [ ] „Dzisiaj”: „Na później” przy sprawie, potem „Cofnij”. Sprawa wraca na to samo miejsce.
+- [ ] Otwórz „Później” i weź sprawę „Na dziś” przy pełnym planie: pytanie, którą odłożyć. Po ruchu strona nie skacze na górę.
 - [ ] Oba motywy są czytelne, a „Już w planie” od razu widać.

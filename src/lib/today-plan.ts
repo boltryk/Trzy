@@ -84,11 +84,15 @@ const dueKey = (item: Pick<TodayItem, "title" | "due_date">) =>
 /**
  * Pozycje z „Później” (isLater) z twardym terminem na dziś lub minionym, bez tych, które już są w planie
  * dnia (ten sam tytuł i termin), bez duplikatów z różnych zrzutów; najwcześniejszy termin pierwszy.
+ * Zrobiona w planie zasłania tylko starsze kopie: termin wpisany jeszcze raz jest do zrobienia (reguła 7).
  * Minionych najwyżej MAX_DUE_ROWS; kolejne trafiają do „Później” (laterFrom), więc nic nie ginie (reguła 7).
  */
 export function dueFromLater(rows: DayRow[], day: string, plan: TodayItem[]): TodayItem[] {
   const planIds = new Set(plan.map((item) => item.id));
-  const seen = new Set(plan.map(dueKey));
+  const seen = new Set(plan.filter((item) => item.status === "active").map(dueKey));
+  const done = plan.filter((item) => item.status === "done");
+  const doneSince = (row: DayRow) =>
+    done.some((item) => dueKey(item) === dueKey(row) && toTime(item.created_at) > toTime(row.created_at));
   // Tylko aktywne (isLater): zrobiony termin po przeładowaniu znika (decyzja autora).
   const candidates = rows
     .filter((row) => isLater(row, planIds) && row.is_hard && row.due_date !== null && row.due_date <= day)
@@ -102,7 +106,7 @@ export function dueFromLater(rows: DayRow[], day: string, plan: TodayItem[]): To
   let overdue = 0;
   for (const row of candidates) {
     const key = dueKey(row);
-    if (seen.has(key)) continue;
+    if (seen.has(key) || doneSince(row)) continue;
     if (row.due_date !== null && row.due_date < day && ++overdue > MAX_DUE_ROWS) continue;
     seen.add(key);
     result.push(toItem(row, "active"));

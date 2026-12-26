@@ -17,7 +17,7 @@ Punkt startowy dla nowej sesji agenta. Czytaj razem z `CLAUDE.md` (tryb nauki), 
 - **S-16 układ na komputer, układ F (PR #70):** na produkcji 25.12 (karta `context/changes/desktop-layout/`). Zostaje test autora na komputerze (pełny dzień, oba motywy) i przegląd po fakcie.
 - **Raport Karoliny z telefonu (26.12):** 5 uwag w `context/research/backlog.md`, dwa nowe wymagania w PRD: FR-021 (dokładanie do planu, S-12) i FR-022 (nic nie znika bez słowa, S-25). Priorytet potwierdzony przez autora 26.12: na produkcji jest 15 z 17 koniecznych FR.
 - **S-24 czytelna propozycja (PR #72, #73):** na produkcji 26.12 (karta `context/changes/clear-proposal/`). Zostaje test autora na iPhonie i przegląd #72 po fakcie.
-- **S-12 zmienianie planu w ciągu dnia (w toku):** PR 1 dokładanie z „Wpisz” (migracja `20261226150000_plan_across_dumps.sql` przed merge'em), PR 2 przyciski na „Dzisiaj”, bez migracji. Karta: `context/changes/take-from-later/`.
+- **S-12 zmienianie planu w ciągu dnia:** PR 1 dokładanie z „Wpisz” (#74, z migracją) na produkcji 26.12. PR 2 (#75) to przyciski „Na później”, „Na dziś” i „Cofnij” na „Dzisiaj”, bez migracji; po jego wdrożeniu FR-021 jest domknięte (16 z 17 koniecznych FR). Karta: `context/changes/take-from-later/`.
 - **Następne:** S-14 → S-25, każde z planem do akceptacji. Osobna mała migracja po S-12: usunąć `create_plan`.
 - **Smoke:** do 24.12 kroki sprawdzające treść strony przechodziły zawsze; od PR #60 niepusta diagnostyka oblewa krok.
 - **Otwarte ręcznie:** test 3.8 S-05 na telefonie rano po 4:00 (karta „Z wczoraj możesz kontynuować”, `wrangler tail` przez hotspot).

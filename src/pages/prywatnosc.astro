@@ -6,7 +6,7 @@ import AppPage from "@/layouts/AppPage.astro";
 // Polityka prywatności (G-2, art. 13 RODO). Publiczna: ma być dostępna, zanim ktoś poda e-mail, więc nie dopisuj jej
 // do PROTECTED_ROUTES. Opisuje stan faktyczny: nowa tabela z danymi, nowa usługa albo zmiana danych dla AI
 // wymaga poprawki tutaj i nowej daty. Co idzie do AI, opisuje dokładnie zgoda (src/lib/consent-text.ts).
-const UPDATED = "25 grudnia 2026";
+const UPDATED = "26 grudnia 2026";
 
 const user = Astro.locals.user;
 const link =
@@ -158,8 +158,9 @@ const services = [
     <section class:list={card}>
       <h2 class:list={heading}>Pamięć przeglądarki</h2>
       <p>
-        Używamy tylko ciasteczek potrzebnych do logowania. W przeglądarce zapisujemy też niedokończony tekst i wybrany
-        motyw. Nie śledzimy Cię, dlatego nie ma banera o ciasteczkach.
+        Używamy tylko ciasteczek potrzebnych do logowania. W przeglądarce zapisujemy też niedokończony tekst, wybrany
+        motyw i ostatnie przeniesienie sprawy na „Dzisiaj” (do zamknięcia karty, żeby działało „Cofnij”). Nie śledzimy
+        Cię, dlatego nie ma banera o ciasteczkach.
       </p>
     </section>
 

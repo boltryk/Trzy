@@ -10,6 +10,7 @@ import Layout from "@/layouts/Layout.astro";
 import type { TodayItem } from "@/lib/today-plan";
 import { makesRoomNote, waitingNote } from "@/lib/dump-view";
 import { STAGE_SURFACE } from "@/lib/stage";
+import { traceText } from "@/lib/today-move";
 import { SAVE_ERROR } from "@/lib/today-undo";
 
 // Strona tylko dla dewelopera: w buildzie produkcyjnym 404, żeby atrapa nie wyciekła na produkcję.
@@ -65,6 +66,15 @@ const stages = [
   { stage: "done", text: "Na dziś zrobione. Reszta może poczekać." },
 ];
 
+const traces = [
+  { kind: "later", madeRoom: false, isDue: false },
+  { kind: "later", madeRoom: false, isDue: true },
+  { kind: "today", madeRoom: false, isDue: false },
+  { kind: "today", madeRoom: true, isDue: false },
+  { kind: "undone", madeRoom: false, isDue: false },
+  { kind: "changed", madeRoom: false, isDue: false },
+] as const;
+
 const noop = () => undefined;
 const heading = "text-sm font-semibold tracking-widest text-muted-foreground uppercase";
 ---
@@ -80,7 +90,7 @@ const heading = "text-sm font-semibold tracking-widest text-muted-foreground upp
 
           <h3 class:list={[heading, "mt-6"]}>1. Domyślny</h3>
           <div class="mt-3">
-            <TodayList client:load items={column.items} dueItems={column.dueItems} />
+            <TodayList client:load day="2026-12-03" items={column.items} dueItems={column.dueItems} />
           </div>
 
           <h3 class:list={[heading, "mt-8"]}>2. Najechanie (hover)</h3>
@@ -195,6 +205,7 @@ const heading = "text-sm font-semibold tracking-widest text-muted-foreground upp
           <div class="mt-6">
             <TodayList
               client:load
+              day="2026-12-03"
               items={[]}
               dueItems={[
                 item(column.theme, 4, { id: `${column.theme}-cont-due`, is_hard: true, due_date: "2026-12-03" }),
@@ -207,7 +218,7 @@ const heading = "text-sm font-semibold tracking-widest text-muted-foreground upp
             Zwinięte, bez liczby spraw. Tab dochodzi do nagłówka, Enter lub Spacja rozwija listę; pod spodem płaskie
             karty, spokojniejsze niż w planie, z tym samym odhaczaniem i „Cofnij”.
           </p>
-          <TodayList client:load items={[]} dueItems={[]} laterItems={column.laterItems} />
+          <TodayList client:load day="2026-12-03" items={[]} dueItems={[]} laterItems={column.laterItems} />
 
           <h3 class:list={[heading, "mt-8"]}>10. Zrobiona sprawa robi miejsce</h3>
           <p class="mt-2 text-sm">
@@ -237,6 +248,23 @@ const heading = "text-sm font-semibold tracking-widest text-muted-foreground upp
           <div class="mt-3 rounded-3xl bg-lavender-surface p-4 pt-1">
             <MovedNote moved={{ to: "later", title: "Odpisać Karolinie" }} />
             <MovedNote moved={{ to: "today", title: "Wynieść szkło" }} />
+          </div>
+
+          <h3 class:list={[heading, "mt-8"]}>13. Przenoszenie na „Dzisiaj”</h3>
+          <p class="mt-2 text-sm">
+            „Na później” i „Na dziś” są w kartach z punktów 1 i 9 (tam pełny plan ma zrobioną, więc nie ma pytania o
+            zamianę). Pasek po ruchu:
+          </p>
+          <div class="mt-3 flex flex-col gap-3">
+            {traces.map(({ kind, madeRoom, isDue }) => (
+              <div>
+                <ActionBar
+                  text={traceText({ kind, madeRoom }, isDue)}
+                  error={kind === "changed"}
+                  undo={kind === "today" || kind === "later" ? { disabled: false } : null}
+                />
+              </div>
+            ))}
           </div>
         </section>
       ))}

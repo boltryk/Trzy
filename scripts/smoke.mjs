@@ -412,6 +412,24 @@ const addToPlan = (fragment, change) => async () => {
 const keepAll = (seen) => ({ keep: seen.map((id, position) => ({ id, position })) });
 const keepNothing = () => ({ keep: [] });
 
+// S-12 cz. 2: przyciski na „Dzisiaj”. `target` dostaje id z planu i z „Później” bieżącego użytkownika.
+const movePlan =
+  (target, extra = {}) =>
+  async () => {
+    const shown = await seenPlan();
+    const later = (await laterSection()).cards.map((card) => card.id);
+    if (shown.seen.length === 0) return { status: 0, location: "no plan to change" };
+    const plan = target(shown.seen, later);
+    if (plan.some((id) => !id)) return { status: 0, location: "no later item to move" };
+    return request("/api/items/move", { method: "POST", json: { ...shown, plan, confirmed: shown.seen, ...extra } });
+  };
+let planOfA = [];
+async function rememberPlanOfA() {
+  planOfA = (await seenPlan()).seen;
+  const ok = planOfA.length === 3;
+  return { status: ok ? 200 : 0, location: ok ? "" : `cards=${String(planOfA.length)}` };
+}
+
 // Tytuły w kartach planu, dokładnie te i w tej kolejności; w diagnostyce sama liczba kart (reguła 6).
 const todayShows = (titles) => async () => {
   const response = await fetch(BASE_URL + "/dzisiaj", { redirect: "manual", headers: { Cookie: cookieHeader() } });
@@ -720,6 +738,28 @@ const steps = [
   ],
   ["user B puts the whole plan off for a new item", asB(addToPlan(FOURTH_FRAGMENT, keepNothing)), { status: 200 }],
   ["user B today shows only the new item", asB(todayShows([FOURTH_FRAGMENT])), { status: 200 }],
+  // S-12 cz. 2: „Na dziś” i „Na później” na prawdziwym change_plan bez zrzutu. Najpierw udany ruch (strażnik odmów);
+  // pierwsza w „Później” jest najnowsza z odłożonych.
+  ["user B moves a later item to today", asB(movePlan((seen, later) => [...seen, later[0]])), { status: 200 }],
+  ["user B today shows the moved item last", asB(todayShows([FOURTH_FRAGMENT, THIRD_FRAGMENT])), { status: 200 }],
+  [
+    "move over a plan the screen has not seen is refused",
+    asB(movePlan((seen) => seen.slice(1), { seen: [] })),
+    { status: 409 },
+  ],
+  ["move refuses more than 3 items", asB(movePlan((seen, later) => [...seen, ...later.slice(0, 2)])), { status: 400 }],
+  ["user A plan is remembered", () => rememberPlanOfA(), { status: 200 }],
+  ["user B cannot move item of A", asB(movePlan((seen) => [...seen, planOfA[0]])), { status: 404 }],
+  ["user B today is unchanged", asB(todayShows([FOURTH_FRAGMENT, THIRD_FRAGMENT])), { status: 200 }],
+  ["user B puts the first item off", asB(movePlan((seen) => seen.slice(1))), { status: 200 }],
+  ["user B today shows what is left", asB(todayShows([THIRD_FRAGMENT])), { status: 200 }],
+  [
+    "anonymous move is refused",
+    asAnonymous(() =>
+      request("/api/items/move", { method: "POST", json: { seen: [], done: [], plan: [], confirmed: [] } }),
+    ),
+    { status: 401 },
+  ],
   ["dump of A is unchanged after B tried", () => historyShowsEdit(), { status: 200 }],
   // S-08: „Usuń wszystkie dane” na osobnym użytkowniku C, przed końcowymi krokami destrukcyjnymi A.
   [
