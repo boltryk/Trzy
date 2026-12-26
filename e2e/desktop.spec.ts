@@ -149,5 +149,7 @@ test("cały dzień da się obsłużyć klawiaturą, w kolejności widocznej na e
   await expect(page).toHaveURL(/\/dzisiaj$/);
   await islandsReady(page);
 
-  expect(await tab(BAR.length + 4)).toEqual([...BAR, ...TODAY_TITLES, `Później${LATER_NOTE}`]);
+  // W każdej karcie: „Na później”, potem pole.
+  const cards = TODAY_TITLES.flatMap((title) => ["Na później", title]);
+  expect(await tab(BAR.length + cards.length + 1)).toEqual([...BAR, ...cards, `Później${LATER_NOTE}`]);
 });
