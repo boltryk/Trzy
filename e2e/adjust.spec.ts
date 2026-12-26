@@ -20,13 +20,14 @@ test("sprawy przeniesione w obie strony trafiają tam po „Biorę to”", async
   await sortDump(page);
 
   await toLater(page, REPLY).click();
-  await expect(page.getByRole("status").filter({ hasText: `„${REPLY}” poczeka w „Później”.` })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: `Przeniesione do „Później”: ${REPLY}` })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Dzisiaj" })).toBeFocused();
   await expectToday(page, [REPORT, CAT_FOOD]);
 
   await openLater(page);
   await toToday(page, CAR).click();
   await expectToday(page, [REPORT, CAT_FOOD, CAR]);
+  await expect(page.getByRole("status").filter({ hasText: `Przeniesione na dziś: ${CAR}` })).toBeVisible();
 
   // Zmiany są w szkicu: przetrwają odświeżenie (zapis także przy wyjściu ze strony, więc bez czekania).
   await reload(page);

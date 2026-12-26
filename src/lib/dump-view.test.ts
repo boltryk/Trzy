@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dumpView, laterNote, type DumpViewState } from "./dump-view";
+import { dumpView, LATER_NOTE, laterNote, type DumpViewState } from "./dump-view";
 
 const base: DumpViewState = { askConsent: false, hasProposal: false, hasFragments: false, editing: false };
 
@@ -67,12 +67,12 @@ describe("dumpView", () => {
 
 describe("laterNote (uwaga Karoliny, 5.12)", () => {
   it("pełny plan: limit 3 jest celowy", () => {
-    expect(laterNote(3, 2)).toBe("Na dziś trzy, reszta poczeka w „Później”.");
+    expect(laterNote(3, 2)).toBe("Na dziś trzy. Reszta może poczekać.");
   });
 
   it("mniej niż trzy na dziś: nie mówi „trzy”", () => {
-    expect(laterNote(1, 1)).toBe("Reszta poczeka w „Później”.");
-    expect(laterNote(2, 1)).toBe("Reszta poczeka w „Później”.");
+    expect(laterNote(1, 1)).toBe(LATER_NOTE);
+    expect(laterNote(2, 1)).toBe(LATER_NOTE);
   });
 
   it("nic do odłożenia albo pusty plan: bez zdania", () => {

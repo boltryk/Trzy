@@ -34,6 +34,7 @@ import { useStage } from "@/lib/stage";
 
 import AdjustDialog from "./AdjustDialog";
 import ManualPick from "./ManualPick";
+import MovedNote, { type Moved } from "./MovedNote";
 import ReplacesPlanNote, { REPLACES_PLAN_ID } from "./ReplacesPlanNote";
 import { DESKTOP_PILL, SAVE_BAR } from "./save-bar";
 
@@ -44,6 +45,7 @@ import { DESKTOP_PILL, SAVE_BAR } from "./save-bar";
 // przejściu pod inny adres i zamknięciu karty; szkic znika po udanym „Biorę to”, „Wyczyść szkic” i „Wyloguj”.
 // Tryb bez AI (S-03, FR-009, reguła 5): gdy „Uporządkuj” nie daje propozycji (brak zgody, limit, błąd modelu
 // lub sieci), użytkownik może spróbować ponownie albo sam wybrać do 3 fragmentów tekstu (ManualPick).
+// Kolejność na telefonie (S-24, raport z 26.12): najpierw wynik i jego zapis, a własny tekst z „Popraw tekst” pod nimi.
 // Jedna główna akcja naraz (uwagi Karoliny, 1.12, src/lib/dump-view.ts): przy gotowym wyniku pole zwija się
 // do ramki z „Popraw tekst”, a przy karcie zgody „Uporządkuj” znika.
 // Poprawianie propozycji (S-02, FR-007, FR-008): „Na później” i „Na dziś” przy sprawach, reguły w src/lib/adjust-proposal.ts.
@@ -203,8 +205,8 @@ export default function DumpFlow({ hasConsent, userId, clock, replacesPlan }: Du
   const [message, setMessage] = useState("");
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
-  // Dokąd trafiła ostatnio przeniesiona sprawa: widoczne zdanie i komunikat dla czytnika ekranu.
-  const [moved, setMoved] = useState("");
+  // Ostatnio przeniesiona sprawa: widoczny komunikat, ten sam dla czytnika ekranu (MovedNote).
+  const [moved, setMoved] = useState<Moved | null>(null);
   const [consented, setConsented] = useState(hasConsent);
   const [askConsent, setAskConsent] = useState(false);
   const [consentMessage, setConsentMessage] = useState("");
@@ -344,7 +346,7 @@ export default function DumpFlow({ hasConsent, userId, clock, replacesPlan }: Du
     setStatus("sorting");
     setMessage("");
     setProposal(null);
-    setMoved("");
+    setMoved(null);
     setCanManual(false);
     setFragments(null);
     const { ok, status: httpStatus, data } = await postJson("/api/proposal", { dumpText: text });
@@ -405,16 +407,16 @@ export default function DumpFlow({ hasConsent, userId, clock, replacesPlan }: Du
     setFragments(next);
   }
 
-  /** Każda zmiana propozycji: stan, zdanie o skutku i fokus na „Dzisiaj”, bo kliknięty przycisk zniknął. */
-  function applyMove(next: Proposal, text: string) {
+  /** Każda zmiana propozycji: stan, komunikat o skutku i fokus na „Dzisiaj”, bo kliknięty przycisk zniknął. */
+  function applyMove(next: Proposal, change: Moved) {
     setProposal(next);
-    setMoved(text);
+    setMoved(change);
     setMessage("");
     setQuestion(null);
     focusMoved.current = true;
   }
 
-  const waits = (item: PlanDraftItem) => `„${item.title}” poczeka w „Później”.`;
+  const waits = (item: PlanDraftItem): Moved => ({ to: "later", title: item.title });
 
   function putLater(item: PlanDraftItem) {
     if (!proposal) return;
@@ -425,7 +427,7 @@ export default function DumpFlow({ hasConsent, userId, clock, replacesPlan }: Du
   function putToday(item: PlanDraftItem) {
     if (!proposal) return;
     if (isTodayFull(proposal)) setQuestion({ kind: "swap", incoming: item });
-    else applyMove(moveToToday(proposal, item), `„${item.title}” jest na dziś.`);
+    else applyMove(moveToToday(proposal, item), { to: "today", title: item.title });
   }
 
   function chooseSwap(outgoing: PlanDraftItem, incoming: PlanDraftItem) {
@@ -528,7 +530,7 @@ export default function DumpFlow({ hasConsent, userId, clock, replacesPlan }: Du
     <div data-testid="dump-collapsed" className={inPanel ? "mt-6" : "bg-muted rounded-2xl p-4"}>
       {/* Margines wewnętrzny na zewnątrz akapitu: line-clamp odsłoniłby w nim kawałek następnego wiersza. */}
       <div className={inPanel ? "bg-card text-foreground rounded-2xl px-5 py-4" : "text-muted-foreground text-sm"}>
-        <p className={inPanel ? "line-clamp-8 break-words whitespace-pre-line" : "line-clamp-2 break-words"}>{text}</p>
+        <p className="line-clamp-8 break-words whitespace-pre-line">{text}</p>
       </div>
       <Button
         type="button"
@@ -582,13 +584,7 @@ export default function DumpFlow({ hasConsent, userId, clock, replacesPlan }: Du
           </Button>
         </div>
       ) : null}
-      {view.textCollapsed ? (
-        inPanel ? (
-          createPortal(collapsedText, panel)
-        ) : (
-          collapsedText
-        )
-      ) : (
+      {view.textCollapsed ? null : (
         <textarea
           ref={textArea}
           aria-labelledby="tresc"
@@ -643,8 +639,12 @@ export default function DumpFlow({ hasConsent, userId, clock, replacesPlan }: Du
         ) : null}
       </div>
 
-      {/* Pusty region zostaje w DOM (czytnik ekranu), ale na komputerze nie odsuwa kart od górnej krawędzi pola. */}
-      <p role="status" aria-live="polite" className="text-warning flex items-start gap-2 text-sm lg:empty:-mt-4">
+      {/* Pusty region zostaje w DOM (czytnik ekranu), ale nie odsuwa wyniku od góry, gdy nie ma nad nim pola. */}
+      <p
+        role="status"
+        aria-live="polite"
+        className={`text-warning flex items-start gap-2 text-sm lg:empty:-mt-4 ${view.textCollapsed ? "empty:-mt-4" : ""}`}
+      >
         <StatusText text={message} />
       </p>
 
@@ -718,18 +718,18 @@ export default function DumpFlow({ hasConsent, userId, clock, replacesPlan }: Du
               </p>
             )}
 
-            <p role="status" aria-live="polite" className="text-sm font-medium break-words not-empty:mt-3">
-              {moved}
-            </p>
-            {note ? <p className="text-lavender-ink mt-3 text-sm font-medium">{note}</p> : null}
+            <MovedNote moved={moved} />
 
-            {/* „Później” bez licznika pozycji (reguła 2): zwijany wiersz. */}
+            {/* „Później” bez licznika pozycji (reguła 2): zwijany wiersz ze stałym opisem. */}
             {proposal.later.length > 0 ? (
               <details className="group bg-card lg:bg-muted mt-3 rounded-2xl px-4 lg:px-6">
                 <summary
-                  className={`flex min-h-12 cursor-pointer list-none items-center justify-between rounded-2xl font-medium lg:min-h-14 lg:font-semibold ${focus}`}
+                  className={`flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl py-3 lg:min-h-14 ${focus}`}
                 >
-                  Później
+                  <span className="min-w-0">
+                    <span className="block font-medium lg:font-semibold">Później</span>
+                    {note ? <span className="text-muted-foreground block text-sm">{note}</span> : null}
+                  </span>
                   <ChevronDown
                     aria-hidden="true"
                     className="text-muted-foreground size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
@@ -802,6 +802,8 @@ export default function DumpFlow({ hasConsent, userId, clock, replacesPlan }: Du
           ) : null}
         </>
       ) : null}
+
+      {view.textCollapsed ? (inPanel ? createPortal(collapsedText, panel) : collapsedText) : null}
     </div>
   );
 }
