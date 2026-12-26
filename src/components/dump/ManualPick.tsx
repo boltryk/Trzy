@@ -8,7 +8,7 @@ import { DESKTOP_PILL, SAVE_BAR } from "./save-bar";
 
 // Tryb bez AI (FR-009, reguła 5): użytkownik sam wybiera do 3 fragmentów swojego zrzutu na dziś.
 // Komponent tylko zbiera wybór; kiedy go pokazać i jak zapisać, decyduje DumpFlow.
-// Limit 3 pilnuje UI (czwarte pole zablokowane) i drugi raz serwer (walidator i create_plan, reguła 1).
+// Limit 3 pilnuje UI (czwarte pole zablokowane) i drugi raz serwer (walidator i change_plan, reguła 1).
 // Koncepcja A · Agenda: fragmenty jako wiersze-pigułki z natywnym, okrągłym polem wyboru (appearance-none,
 // semantyka i klawiatura bez zmian), ptaszek jako ikona nałożona przez peer-checked; zablokowane pola
 // bez przezroczystości tekstu, tylko kolorem tokenu muted-foreground.

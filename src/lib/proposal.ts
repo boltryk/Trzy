@@ -6,7 +6,7 @@ import { isUrgent, unconfirmedDeadline, type Deadline } from "./adjust-proposal"
 // z przeglądarki przy „Biorę to” to dane niezaufane: najpierw schemat, potem pokrycie w zrzucie,
 // potem reguły; dopiero wynik trafia do UI albo do bazy.
 
-/** Limit „Dzisiaj”. Stała, nie konfiguracja (reguła 1); baza egzekwuje go drugi raz w create_plan. */
+/** Limit „Dzisiaj”. Stała, nie konfiguracja (reguła 1); baza egzekwuje go drugi raz w change_plan. */
 export const MAX_TODAY = 3;
 const MAX_ITEMS = 30;
 

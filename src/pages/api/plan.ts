@@ -11,7 +11,7 @@ const MESSAGES = {
   unavailable: "Zapisywanie planu jest chwilowo niedostępne. Spróbuj za chwilę.",
 };
 
-// „Biorę to”: POST { dumpText, items } → ponowna walidacja → create_plan → { redirect: "/dzisiaj" }.
+// „Biorę to”: POST { dumpText, items } → ponowna walidacja → change_plan → { redirect: "/dzisiaj" }.
 export const POST: APIRoute = (context) =>
   handleJson(context, MESSAGES, (body, db, userId) =>
     withDayClock(supabaseSettingsStore(db, userId), MESSAGES.unavailable, (clock) =>

@@ -1,0 +1,73 @@
+---
+change_id: take-from-later
+title: Zmienianie planu w ciągu dnia (S-12)
+status: implementing
+created: 2026-12-26
+updated: 2026-12-26
+---
+
+FR-021. Odpowiedź na uwagę 2 z raportu testerki z telefonu (26.12.2026): sprawa dodana w ciągu dnia zastępowała cały plan.
+
+## Plan (zaakceptowany przez autora 26.12.2026)
+
+1. **Baza, jedna migracja:** plan to wszystkie sprawy „na dziś” danego dnia, z dowolnego zrzutu. Limitu trzech pilnuje też baza, dla całego dnia. Sprawy z zastąpionych planów dostają oznaczenie „Później”.
+2. **PR 1, dokładanie z „Wpisz”:** propozycja pokazuje sprawy, które już są w planie. Gdy jest miejsce, nowa dołącza. Gdy nie ma, czeka w „Później”, a „Na dziś” pyta, którą odłożyć.
+3. **PR 2, przyciski na „Dzisiaj”:** „Na później”, „Na dziś” i „Cofnij”, bez nowej migracji.
+4. **Zabezpieczenia:** gdy plan zmienił się na innym urządzeniu, zapis odmawia i pokazuje aktualny. Testy SQL, smoke i klikania.
+
+**Nie wchodzi:** zmiana limitu trzech, dane do AI (bez nowej zgody), przeciąganie i zmiana kolejności.
+
+**Decyzja autora (26.12):** zrobiona sprawa schodzi z listy i robi miejsce nowej. Zostaje zrobiona, widać ją w historii.
+
+## Jak działa zapis
+
+| Krok             | Kto                        | Co                                                                               |
+| ---------------- | -------------------------- | -------------------------------------------------------------------------------- |
+| 1. Propozycja    | przeglądarka               | łączy nowe sprawy z planem (`mergeIntoPlan`)                                     |
+| 2. „Biorę to”    | przeglądarka               | wysyła nowe sprawy, plan, który widziała (`seen`), i co z niego zostaje (`keep`) |
+| 3. Sprawdzenie   | serwer (`plan-service.ts`) | limit 3, potwierdzenie terminu, czy plan jest ten sam                            |
+| 4. Zapis         | baza (`change_plan`)       | blokada, drugi raz limit i zgodność planu, potem wszystko albo nic               |
+| Plan się zmienił | serwer lub baza            | 409 `plan_changed`; ekran pokazuje aktualny plan, wpisany tekst zostaje          |
+
+Porównanie z SQL: to `update … where wersja = ta, którą czytałem`, tylko wersją jest zestaw spraw w planie.
+
+## Teksty
+
+| Miejsce                     | Tekst                                                         |
+| --------------------------- | ------------------------------------------------------------- |
+| sprawa z planu w propozycji | Już w planie                                                  |
+| brak miejsca                | Na dziś są już trzy. Wybierz „Na dziś”, żeby którąś zamienić. |
+| zrobiona robi miejsce       | Zrobione schodzi z listy i robi miejsce: „X”.                 |
+| same powtórzenia            | To wszystko jest już w planie na dziś.                        |
+| usunięte                    | Ten plan zastąpi obecny…                                      |
+
+## Ustalenia
+
+- Nowa sprawa z tym samym tytułem i datą co sprawa do zrobienia w planie nie pojawia się drugi raz.
+- `change_plan` działa też bez zrzutu, więc przyciski z PR 2 użyją tej samej funkcji.
+- `create_plan` zostaje na czas wdrożenia, bo woła je stary kod. Usunie je osobna migracja.
+- Strona otwarta przed wdrożeniem nie zna planu: zapisze tylko, gdy planu nie ma. Inaczej prosi o odświeżenie.
+- Kopia planu w szkicu (`plan_id`) to dane niezaufane: przy starcie strony porównywana z planem z serwera.
+
+## Migracja na produkcji (autor, przed merge'em PR 1)
+
+1. Supabase → projekt Trzy → **SQL Editor** → **New query**.
+2. Wklej cały plik `supabase/migrations/20261226150000_plan_across_dumps.sql` i kliknij **Run**.
+3. W nowym zapytaniu uruchom kontrolę. Wynik ma być `true` i `0`:
+
+```sql
+select
+  to_regprocedure('public.change_plan(date, uuid[], jsonb, text, jsonb)') is not null as funkcja_jest,
+  (select count(*) from (
+     select 1 from public.items
+     where bucket = 'today' and status in ('active', 'done')
+     group by user_id, day_key having count(*) > 3
+   ) as za_duzo) as dni_ponad_trzy;
+```
+
+## Test autora na iPhonie
+
+- [ ] Mając plan z jedną lub dwiema sprawami, dopisz nową: po „Biorę to” stare zostają, nowa dołącza.
+- [ ] Przy trzech sprawach dopisz czwartą: czeka w „Później”, a „Na dziś” pyta, którą odłożyć.
+- [ ] Odhacz jedną z trzech i dopisz nową: zrobiona schodzi z listy, nowa wchodzi, a zrobioną widać w historii.
+- [ ] Oba motywy są czytelne, a „Już w planie” od razu widać.
