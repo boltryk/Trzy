@@ -182,7 +182,10 @@ test("plan zmieniony w drugiej karcie: ruch nie nadpisuje go, tylko pokazuje akt
   await expect(planTitles(other)).toHaveText([CAT_FOOD]);
 
   await toLater(page, CAT_FOOD).click();
-  await expect(bar(page, "Plan zmienił się w międzyczasie. Oto aktualny.")).toBeVisible();
+  const changed = bar(page, "Plan zmienił się w międzyczasie. Oto aktualny.");
+  await expect(changed).toBeVisible();
+  // Nic się nie zapisało, więc bez ikony sukcesu.
+  await expect(changed.locator("svg.lucide-circle-alert")).toBeVisible();
   await expect(planTitles(page)).toHaveText([CAT_FOOD]);
   await expect(undo(page)).toHaveCount(0);
 
@@ -195,7 +198,7 @@ test("plan zmieniony w drugiej karcie: ruch nie nadpisuje go, tylko pokazuje akt
   expect((await deleted).ok()).toBe(true);
   await toLater(page, CAT_FOOD).click();
   await expect(page.getByTestId("today-item")).toHaveCount(0);
-  await expect(bar(page, "Plan zmienił się w międzyczasie. Oto aktualny.")).toBeVisible();
+  await expect(changed).toBeVisible();
 });
 
 test("nieudany zapis niczego nie zmienia i daje spróbować jeszcze raz", async ({ page }) => {

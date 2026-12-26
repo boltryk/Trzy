@@ -102,6 +102,7 @@ Zostaje świadomie:
 
 - Sprawa odhaczona na innym urządzeniu i wzięta „Na dziś” ze starej karty wchodzi do planu jako zrobiona. Widać to od razu i działa „Cofnij”.
 - „Na dziś” i „Cofnij” przy pustym planie: następnego dnia nie ma karty „Z wczoraj”, a sprawy są w „Później”.
+- Ta sama sprawa wpisana dwa razy: gdy odhaczysz starszą, nowsza kopia może wrócić do „Później” albo „Z terminem na dziś”, choć obie powstały przed odhaczeniem. Rzadkie i w bezpieczną stronę: nic nie znika. Pełna poprawka porównuje z `done_at`; do rozważenia przy S-25.
 - Na komputerze pusty dzień nie pokazuje „Plan zmienił się…”, tylko „Na dziś nie masz jeszcze planu”.
 
 ## Migracja na produkcji (autor, przed merge'em PR 1)
