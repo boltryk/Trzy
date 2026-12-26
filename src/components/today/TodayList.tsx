@@ -2,6 +2,7 @@ import { CalendarDays, Check, ChevronDown, CircleAlert, Undo2 } from "lucide-rea
 import { useId, useReducer, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
+import { LATER_NOTE } from "@/lib/dump-view";
 import type { ItemStatus } from "@/lib/item-status";
 import { useStage } from "@/lib/stage";
 import { barLabel, initialTodayState, SAVE_ERROR, todayReducer } from "@/lib/today-undo";
@@ -39,6 +40,7 @@ async function sendJson(url: string, body: unknown): Promise<{ ok: boolean }> {
 // Kolory tylko z tokenów ról: aktywna `sky`, zrobiona `mint`, termin z „Później” `peach`; tekst bez przezroczystości.
 // Na komputerze (lg, S-16) zamiast osi i krawędzi jest duży numer w karcie. Zrobiona karta ma tę samą wielkość,
 // żeby kolejne pole nie uciekło spod kursora.
+// Karta z „Później” (S-24) jest płaska: bez osi, krawędzi i cienia, żeby nie wyglądała na część planu.
 // Eksport tylko dla strony stanów (src/pages/dev/dzisiaj-stany.astro), która renderuje kartę statycznie w stanie „w trakcie”.
 export function ItemCard({
   item,
@@ -60,24 +62,33 @@ export function ItemCard({
   const titleId = `item-title-${item.id}`;
   const done = status === "done";
   const due = testId === "due-item";
-  const surface = done ? "bg-mint-surface" : due ? "bg-peach-surface" : "bg-card";
+  const later = testId === "later-item";
+  const surface = done ? "bg-mint-surface" : due ? "bg-peach-surface" : later ? "bg-muted" : "bg-card";
   // Obramowanie zawsze 1 px (przezroczyste na kolorowym tle), więc stan „w trakcie” nie przesuwa układu.
   // W trakcie: przerywany obrys `border-input` (widać go też bez rozróżniania kolorów), tekst bez przygaszania.
-  const outline = pending ? "border-dashed border-input" : done || due ? "border-transparent" : "border-border";
+  const outline = pending
+    ? "border-dashed border-input"
+    : done || due || later
+      ? "border-transparent"
+      : "border-border";
   const bar = done ? "bg-mint-ink" : due ? "bg-peach-ink" : "bg-sky-ink";
   const strike = done ? "line-through decoration-2 decoration-mint-ink/60" : "";
   return (
     <li className="flex gap-3" data-testid={testId} data-item-id={item.id} data-status={status}>
       {/* Oś dnia: numer miejsca i linia do następnego bloku; czytnik ekranu dostaje kolejność z <ol>. */}
-      <div aria-hidden="true" className="flex w-8 shrink-0 flex-col items-center pt-3 lg:hidden">
-        <span className="text-muted-foreground text-xs font-bold">{slot}</span>
-        {last ? null : <span className="bg-border mt-1 w-0.5 flex-1 rounded-full" />}
-      </div>
+      {later ? null : (
+        <div aria-hidden="true" className="flex w-8 shrink-0 flex-col items-center pt-3 lg:hidden">
+          <span className="text-muted-foreground text-xs font-bold">{slot}</span>
+          {last ? null : <span className="bg-border mt-1 w-0.5 flex-1 rounded-full" />}
+        </div>
+      )}
       <div
         aria-busy={pending ? "true" : undefined}
-        className={`relative mb-3 flex min-w-0 flex-1 items-start gap-3 overflow-hidden rounded-2xl border p-4 pl-5 shadow-sm transition-colors duration-300 motion-reduce:transition-none lg:gap-5 lg:rounded-3xl lg:p-6 ${done ? "lg:shadow-none" : ""} ${surface} ${outline}`}
+        className={`relative mb-3 flex min-w-0 flex-1 items-start gap-3 overflow-hidden rounded-2xl border p-4 transition-colors duration-300 motion-reduce:transition-none lg:gap-5 lg:rounded-3xl lg:p-6 ${later ? "" : "pl-5 shadow-sm"} ${done ? "lg:shadow-none" : ""} ${surface} ${outline}`}
       >
-        <span aria-hidden="true" className={`absolute inset-y-3 left-0 w-1.5 rounded-r-full lg:hidden ${bar}`} />
+        {later ? null : (
+          <span aria-hidden="true" className={`absolute inset-y-3 left-0 w-1.5 rounded-r-full lg:hidden ${bar}`} />
+        )}
         {testId === "today-item" ? (
           <span
             aria-hidden="true"
@@ -97,7 +108,7 @@ export function ItemCard({
             {item.next_action}
           </p>
           {/* W „Później” widać każdą datę (reguła 7), wyżej tylko twarde terminy. */}
-          {item.due_date && (item.is_hard || testId === "later-item") ? (
+          {item.due_date && (item.is_hard || later) ? (
             <p className="bg-peach-surface text-peach-ink ring-peach-ink/20 mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1">
               <CalendarDays aria-hidden="true" className="size-3.5" />
               {item.is_hard ? "Termin" : "Data"}: {formatDue(item.due_date)}
@@ -116,7 +127,7 @@ export function ItemCard({
             onChange={(e) => {
               onToggle(e.target.checked ? "done" : "active");
             }}
-            className="peer border-input bg-card checked:border-mint-ink checked:bg-mint-ink disabled:not-checked:border-border disabled:not-checked:bg-muted focus-visible:outline-ring size-7 cursor-pointer appearance-none rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait lg:size-10"
+            className={`peer border-input bg-card checked:border-mint-ink checked:bg-mint-ink disabled:not-checked:border-border focus-visible:outline-ring size-7 cursor-pointer appearance-none rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait lg:size-10 ${later ? "" : "disabled:not-checked:bg-muted"}`}
           />
           <Check
             aria-hidden="true"
@@ -195,8 +206,12 @@ export default function TodayList({
       ) : null}
       {laterItems.length > 0 ? (
         <details className="group mt-6 lg:mt-3 lg:first:mt-0" data-testid="later-section">
-          <summary className="bg-card border-border focus-visible:outline-ring lg:bg-muted flex min-h-12 cursor-pointer list-none items-center justify-between rounded-2xl border px-4 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 lg:min-h-14 lg:border-transparent lg:px-6 lg:shadow-none">
-            <h2 className="text-base font-semibold">Później</h2>
+          <summary className="bg-muted focus-visible:outline-ring flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3 group-open:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 lg:min-h-14 lg:px-6">
+            {/* <div>, nie <hgroup>: z nim Chrome nie nadaje temu przyciskowi nazwy dla czytnika ekranu. */}
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold">Później</h2>
+              <p className="text-muted-foreground text-sm">{LATER_NOTE}</p>
+            </div>
             <ChevronDown
               aria-hidden="true"
               className="text-muted-foreground size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"

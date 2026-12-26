@@ -1,6 +1,7 @@
 ---
 import { CircleAlert } from "lucide-react";
 
+import MovedNote from "@/components/dump/MovedNote";
 import ReplacesPlanNote from "@/components/dump/ReplacesPlanNote";
 import ContinueCard, { ContinueCardView } from "@/components/today/ContinueCard";
 import TodayList, { ActionBar, ItemCard } from "@/components/today/TodayList";
@@ -202,8 +203,8 @@ const heading = "text-sm font-semibold tracking-widest text-muted-foreground upp
 
           <h3 class:list={[heading, "mt-8"]}>9. Później</h3>
           <p class="mt-2 text-sm">
-            Zwinięte, bez liczby spraw. Tab dochodzi do nagłówka, Enter lub Spacja rozwija listę; pod spodem te same
-            karty co w planie, z odhaczaniem i „Cofnij”.
+            Zwinięte, bez liczby spraw. Tab dochodzi do nagłówka, Enter lub Spacja rozwija listę; pod spodem płaskie
+            karty, spokojniejsze niż w planie, z tym samym odhaczaniem i „Cofnij”.
           </p>
           <TodayList client:load items={[]} dueItems={[]} laterItems={column.laterItems} />
 
@@ -221,6 +222,15 @@ const heading = "text-sm font-semibold tracking-widest text-muted-foreground upp
                 <p class:list={[STAGE_SURFACE, "rounded-2xl p-6 text-lg font-medium"]}>{text}</p>
               </div>
             ))}
+          </div>
+
+          <h3 class:list={[heading, "mt-8"]}>12. Sprawa przeniesiona w propozycji</h3>
+          <p class="mt-2 text-sm">
+            Wypełniony komunikat ze strzałką; stały opis przy „Później” zostaje zwykłym tekstem.
+          </p>
+          <div class="mt-3 rounded-3xl bg-lavender-surface p-4 pt-1">
+            <MovedNote moved={{ to: "later", title: "Odpisać Karolinie" }} />
+            <MovedNote moved={{ to: "today", title: "Wynieść szkło" }} />
           </div>
         </section>
       ))}

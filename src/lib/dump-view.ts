@@ -29,13 +29,16 @@ export interface DumpView {
   textCollapsed: boolean;
 }
 
+/** Stały opis pod nagłówkiem „Później”, w propozycji i na „Dzisiaj”: to osobna lista, a nie część planu (S-24). */
+export const LATER_NOTE = "To nie na dziś. Może poczekać.";
+
 /**
- * Zdanie przy „Później” w propozycji: limit 3 to sposób działania, a nie ucięcie (uwaga Karoliny, 5.12).
+ * Opis pod „Później” w propozycji: limit 3 to sposób działania, a nie ucięcie (uwaga Karoliny, 5.12).
  * Bez liczby odłożonych spraw (reguła 2). Przy pustym „Dzisiaj” ekran ma już własne zdanie, więc tu nic.
  */
 export function laterNote(todayCount: number, laterCount: number): string {
   if (laterCount === 0 || todayCount === 0) return "";
-  return todayCount >= MAX_MANUAL ? "Na dziś trzy, reszta poczeka w „Później”." : "Reszta poczeka w „Później”.";
+  return todayCount >= MAX_MANUAL ? "Na dziś trzy. Reszta może poczekać." : LATER_NOTE;
 }
 
 /**

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { SAMPLE_DUMP } from "../src/lib/ai/mock-provider";
+import { LATER_NOTE } from "../src/lib/dump-view";
 import { islandsReady, reload, signIn, sortDump, takePlan, TODAY_TITLES } from "./helpers";
 
 // Układ na komputer (S-16, układ F): górny pasek, pole koloru po lewej, jedno miejsce działania po prawej.
@@ -209,5 +210,5 @@ test("cały dzień da się obsłużyć klawiaturą, w kolejności widocznej na e
   await expect(page).toHaveURL(/\/dzisiaj$/);
   await islandsReady(page);
 
-  expect(await tab(BAR.length + 4)).toEqual([...BAR, ...TODAY_TITLES, "Później"]);
+  expect(await tab(BAR.length + 4)).toEqual([...BAR, ...TODAY_TITLES, `Później${LATER_NOTE}`]);
 });
