@@ -134,7 +134,7 @@ test("termin na dziś schodzi z planu dopiero po potwierdzeniu i zostaje na wido
 
   await toLater(page, REPORT).click();
   await question.getByRole("button", { name: "Odłóż", exact: true }).click();
-  await expect(bar(page, "Odłożone pod plan, do „Z terminem na dziś”")).toBeVisible();
+  await expect(bar(page, "Odłożone do „Z terminem na dziś”")).toBeVisible();
   await expect(planTitles(page)).toHaveText([REPLY, CAT_FOOD]);
   await expect(due).toContainText([REPORT]);
 

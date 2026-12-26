@@ -94,7 +94,7 @@ export function traceText(trace: Pick<MoveTrace, "kind" | "madeRoom">, isDue: bo
     case "today":
       return trace.madeRoom ? "Przeniesione na dziś. Zrobione robi miejsce." : "Przeniesione na dziś";
     case "later":
-      return isDue ? "Odłożone pod plan, do „Z terminem na dziś”" : "Przeniesione do „Później”";
+      return isDue ? "Odłożone do „Z terminem na dziś”" : "Przeniesione do „Później”";
     case "undone":
       return "Cofnięte";
     case "changed":
