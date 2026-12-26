@@ -12,7 +12,7 @@ import {
   planRequest,
   readPlanned,
   rejoinPlan,
-  waitsForPlace,
+  waitingForPlace,
 } from "./plan-merge";
 
 const DAY = "2026-12-26";
@@ -61,9 +61,9 @@ describe("mergeIntoPlan (FR-021)", () => {
   it("mówi, że coś czeka na miejsce, tylko gdy sprawa miała być na dziś", () => {
     const plan = [planned("a"), planned("b")];
     const next = (...today: DayItem[]) => ({ today, later: [fresh("Książki", "later")] });
-    const waits = (proposal: DayProposal) => waitsForPlace(mergeIntoPlan(plan, proposal, DAY), proposal);
-    expect(waits(next(fresh("Kawa")))).toBe(false);
-    expect(waits(next(fresh("Kawa"), fresh("Herbata")))).toBe(true);
+    const waits = (proposal: DayProposal) => titles(waitingForPlace(mergeIntoPlan(plan, proposal, DAY)));
+    expect(waits(next(fresh("Kawa")))).toEqual([]);
+    expect(waits(next(fresh("Kawa"), fresh("Herbata")))).toEqual(["Herbata"]);
   });
 
   it("sprawa wpisana drugi raz jest tylko w planie, a zrobioną można wpisać od nowa", () => {
@@ -153,6 +153,42 @@ describe("rejoinPlan: szkic i plan zmieniony gdzie indziej", () => {
     expect(titles(rejoinPlan(joined, [], DAY).today)).toEqual(["Kawa"]);
   });
 
+  it("czekała tylko z braku miejsca: wchodzi, gdy miejsce się zwolni", () => {
+    const merged = mergeIntoPlan(plan, { today: [fresh("Kawa")], later: [fresh("Książki", "later")] }, DAY);
+    const ticked = [planned("a", "done"), planned("b"), planned("c")];
+    const again = rejoinPlan(merged, ticked, DAY);
+    expect(shown(ticked, again)).toEqual(["Plan b", "Plan c", "Kawa"]);
+    expect(titles(again.later)).toEqual(["Książki"]);
+    expect(planRequest(ticked, again).items).toEqual([fresh("Kawa"), fresh("Książki", "later")]);
+  });
+
+  it("karta otwarta od wczoraj: plan jest pusty, więc nowe sprawy są na dziś", () => {
+    const merged = mergeIntoPlan(plan, { today: [fresh("Kawa"), fresh("Herbata")], later: [] }, DAY);
+    expect(titles(merged.today)).toEqual(["Plan a", "Plan b", "Plan c"]);
+    const again = rejoinPlan(merged, [], DAY);
+    expect(titles(again.today)).toEqual(["Kawa", "Herbata"]);
+    expect(again.later).toEqual([]);
+  });
+
+  it("nową odłożoną ręcznie zostawia w „Później”", () => {
+    const merged = mergeIntoPlan([planned("a")], { today: [fresh("Kawa")], later: [] }, DAY);
+    const put = moveToLater(merged, merged.today[1], false);
+    expect(titles(rejoinPlan(put, [], DAY).later)).toEqual(["Kawa"]);
+  });
+
+  it("sprawa z planu odłożona ręcznie nie wraca sama, gdy odhaczono inną", () => {
+    const urgent = [planned("a", "active", { is_hard: true, due_date: DAY }), planned("b"), planned("c")];
+    const merged = mergeIntoPlan(urgent, { today: [fresh("Kawa")], later: [] }, DAY);
+    const swapped = swapToday(merged, merged.today[0], merged.later[0], true);
+    const ticked = [urgent[0], planned("b", "done"), urgent[2]];
+    const again = rejoinPlan(swapped, ticked, DAY);
+    expect(shown(ticked, again)).toEqual(["✓ Plan b", "Plan c", "Kawa"]);
+    expect(again.later.map((item) => [item.plan_id, item.bucket, item.later_confirmed])).toEqual([
+      ["a", "later", true],
+    ]);
+    expect(planRequest(ticked, again).plan.confirmed).toEqual(["a"]);
+  });
+
   it("podrobiony szkic z czterema sprawami na dziś wraca do limitu", () => {
     const four = { today: ["A", "B", "C", "D"].map((title) => fresh(title)), later: [] };
     expect(rejoinPlan(four, [], DAY).today).toHaveLength(3);
@@ -168,6 +204,7 @@ describe("planRequest: co wysyła „Biorę to”", () => {
       items: [fresh("Kawa")],
       plan: {
         seen: ["a", "b"],
+        done: ["b"],
         keep: [
           { id: "a", position: 0 },
           { id: "b", position: 1 },

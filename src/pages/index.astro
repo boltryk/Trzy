@@ -39,7 +39,8 @@ if (db && user) {
   hasConsent = consent ?? false;
 }
 
-const { weekday, date } = dayLabel(dayKey(now, clock));
+const today = dayKey(now, clock);
+const { weekday, date } = dayLabel(today);
 ---
 
 <AppPage
@@ -52,6 +53,6 @@ const { weekday, date } = dayLabel(dayKey(now, clock));
   {/* Tu na komputerze DumpFlow pokazuje tekst zrzutu, gdy wynik jest już gotowy. */}
   <div slot="panel" data-stage-slot></div>
   <div class="mt-6 lg:mt-0">
-    <DumpFlow client:load hasConsent={hasConsent} userId={user?.id} clock={clock} plan={plan} />
+    <DumpFlow client:load hasConsent={hasConsent} userId={user?.id} clock={clock} plan={plan} planDay={today} />
   </div>
 </AppPage>

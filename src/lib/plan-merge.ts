@@ -20,8 +20,11 @@ export interface PlannedItem {
   status: ItemStatus;
 }
 
-/** Sprawa na ekranie propozycji; `plan_id` mają te, które już są w planie (ich `source_text` jest pusty). */
-export type DayItem = PlanDraftItem & { plan_id?: string };
+/**
+ * Sprawa na ekranie propozycji; `plan_id` mają te, które już są w planie (ich `source_text` jest pusty).
+ * `waiting`: miała być na dziś i jest w „Później” tylko z braku miejsca, a nie z wyboru użytkownika.
+ */
+export type DayItem = PlanDraftItem & { plan_id?: string; waiting?: boolean };
 
 export interface DayProposal {
   today: DayItem[];
@@ -51,13 +54,20 @@ const sameThing = (item: { title: string; due_date: string | null }) =>
 
 /**
  * Nowe sprawy dołączają za tymi z planu, które są jeszcze do zrobienia. Gdy nie ma miejsca dla wszystkich,
- * pierwszeństwo mają terminy na dziś (reguła 1), a reszta idzie na początek „Później”. Plan się nie zmienia.
+ * pierwszeństwo mają terminy na dziś (reguła 1), a reszta czeka na początku „Później” (`waiting`).
  * Sprawa wpisana drugi raz (ten sam tytuł i data), którą plan już ma do zrobienia, jest tylko w planie.
+ * `putOff`: sprawy z planu, które użytkownik już tu odłożył; zostają odłożone.
  */
-export function mergeIntoPlan(plan: PlannedItem[], proposal: DayProposal, day: string): DayProposal {
-  const current = plan.filter((item) => item.status === "active").map(toDayItem);
-  const planned = new Set(current.map(sameThing));
+export function mergeIntoPlan(
+  plan: PlannedItem[],
+  proposal: DayProposal,
+  day: string,
+  putOff = new Map<string, DayItem>(),
+): DayProposal {
+  const active = plan.filter((item) => item.status === "active").map(toDayItem);
+  const planned = new Set(active.map(sameThing));
   const isKnown = (item: DayItem) => planned.has(sameThing(item));
+  const current = active.filter((item) => !putOff.has(item.plan_id ?? ""));
   const next = {
     today: proposal.today.filter((item) => !isKnown(item)),
     later: proposal.later.filter((item) => !isKnown(item)),
@@ -69,30 +79,52 @@ export function mergeIntoPlan(plan: PlannedItem[], proposal: DayProposal, day: s
   ];
   const chosen = new Set(urgentFirst.slice(0, free));
   return {
-    today: [...current, ...next.today.filter((item) => chosen.has(item))],
+    today: [...current, ...next.today.filter((item) => chosen.has(item)).map(asChosen)],
     later: [
-      ...next.today.filter((item) => !chosen.has(item)).map((item): DayItem => ({ ...item, bucket: "later" })),
+      ...next.today
+        .filter((item) => !chosen.has(item))
+        .map((item): DayItem => ({ ...item, bucket: "later", waiting: true })),
+      ...active.flatMap((item): DayItem[] => {
+        const own = putOff.get(item.plan_id ?? "");
+        if (!own) return [];
+        return [{ ...item, bucket: "later", ...(own.later_confirmed ? { later_confirmed: true } : {}) }];
+      }),
       ...next.later,
     ],
   };
 }
 
-/** Czy jakaś sprawa, która miała być na dziś, czeka w „Później”, bo zabrakło miejsca. */
-export function waitsForPlace(merged: DayProposal, proposal: DayProposal): boolean {
-  const wanted = new Set(proposal.today.filter(isNew).map(rowKey));
-  return merged.later.some((item) => wanted.has(rowKey(item)));
+function asChosen(item: DayItem): DayItem {
+  const { waiting: _waiting, ...rest } = item;
+  return { ...rest, bucket: "today" };
 }
+
+/** Nowe sprawy, które miały być na dziś, ale czekają w „Później”, bo „Dzisiaj” jest pełne. */
+export const waitingForPlace = ({ today, later }: DayProposal) =>
+  today.length < MAX_MANUAL ? [] : later.filter((item) => item.waiting === true);
 
 /**
  * Ta sama propozycja przy planie odczytanym na nowo (szkic po przeładowaniu, plan zmieniony na innym urządzeniu).
- * Gdy do zrobienia są te same sprawy, zostają też przeniesienia użytkownika; inaczej łączymy od nowa.
+ * Gdy do zrobienia są te same sprawy, nic się nie zmienia. Inaczej łączymy od nowa: to, co odłożył użytkownik,
+ * zostaje odłożone, a sprawy, które czekały tylko z braku miejsca, znów próbują wejść na dziś.
  */
 export function rejoinPlan(proposal: DayProposal, plan: PlannedItem[], day: string): DayProposal {
-  const active = new Map(plan.filter((item) => item.status === "active").map((item) => [item.id, item]));
+  const active = new Set(plan.filter((item) => item.status === "active").map((item) => item.id));
   const linked = [...proposal.today, ...proposal.later].flatMap((item) => item.plan_id ?? []);
   const samePlan = linked.length === active.size && new Set(linked).size === linked.length;
   if (samePlan && linked.every((id) => active.has(id)) && proposal.today.length <= MAX_MANUAL) return proposal;
-  return mergeIntoPlan(plan, { today: proposal.today.filter(isNew), later: proposal.later.filter(isNew) }, day);
+
+  const fresh = { today: proposal.today.filter(isNew), later: proposal.later.filter(isNew) };
+  const putOff = new Map(proposal.later.flatMap((item) => (item.plan_id ? [[item.plan_id, item] as const] : [])));
+  return mergeIntoPlan(
+    plan,
+    {
+      today: [...fresh.today, ...fresh.later.filter((item) => item.waiting)],
+      later: fresh.later.filter((item) => !item.waiting),
+    },
+    day,
+    putOff,
+  );
 }
 
 /** Zrobione z planu: które mieszczą się obok spraw do zrobienia, a które schodzą z listy (pierwsze najpierw). */
@@ -122,9 +154,10 @@ export function dayRows(plan: PlannedItem[], today: DayItem[]): DayRow[] {
 /** Co wysyła „Biorę to”: nowe sprawy oraz plan, który widział użytkownik, i co z niego zostaje na którym miejscu. */
 export function planRequest(plan: PlannedItem[], proposal: DayProposal) {
   return {
-    items: [...proposal.today, ...proposal.later].filter(isNew),
+    items: [...proposal.today, ...proposal.later].filter(isNew).map(({ waiting: _waiting, ...item }) => item),
     plan: {
       seen: plan.map((item) => item.id),
+      done: plan.filter((item) => item.status === "done").map((item) => item.id),
       keep: dayRows(plan, proposal.today).flatMap((row, position) => {
         const id = row.done ? row.item.id : row.item.plan_id;
         return id === undefined ? [] : [{ id, position }];

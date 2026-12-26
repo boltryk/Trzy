@@ -98,15 +98,18 @@ async function requestProposal() {
   return { status: ok ? 200 : result.status || 0, location: ok ? "" : JSON.stringify(proposal) };
 }
 
-// Id spraw z „Dzisiaj” bieżącego użytkownika, w kolejności miejsc: plan, który widzi ekran „Wpisz” (S-12).
-const planIds = async () => (await todayCardTags()).cards.map((card) => card.id);
+// Plan, który widzi ekran „Wpisz” (S-12): id spraw z „Dzisiaj” bieżącego użytkownika i które z nich są zrobione.
+async function seenPlan() {
+  const { cards } = await todayCardTags();
+  return { seen: cards.map((card) => card.id), done: cards.filter((c) => c.status === "done").map((c) => c.id) };
+}
 
 // „Biorę to”: zapis przez change_plan na prawdziwym Supabase (adapter plan-store.ts, RLS). Cały dotychczasowy plan
 // jest odkładany (z potwierdzeniem terminu), więc drugi zapis daje znowu trzy sprawy, a pierwsze są w „Później”.
 async function savePlan() {
   const items = [...(proposal?.today ?? []), ...(proposal?.later ?? [])];
-  const seen = await planIds();
-  const plan = { seen, keep: [], confirmed: seen };
+  const shown = await seenPlan();
+  const plan = { ...shown, keep: [], confirmed: shown.seen };
   const result = await request("/api/plan", { method: "POST", json: { dumpText: SAMPLE_DUMP, items, plan } });
   const ok = result.status === 200 && result.body?.redirect === "/dzisiaj";
   return { status: ok ? 200 : result.status || 0, location: ok ? "" : JSON.stringify(result.body) };
@@ -402,9 +405,9 @@ const saveManualPlan = (items, plan) =>
 // S-12 (FR-021): kolejny zrzut tego dnia. `change` decyduje, co z planem widzianym na stronie; brak planu to porażka,
 // bo krok miał dokładać do czegoś.
 const addToPlan = (fragment, change) => async () => {
-  const seen = await planIds();
-  if (seen.length === 0) return { status: 0, location: "no plan to add to" };
-  return saveManualPlan([manualItem(fragment)], { seen, confirmed: [], ...change(seen) });
+  const shown = await seenPlan();
+  if (shown.seen.length === 0) return { status: 0, location: "no plan to add to" };
+  return saveManualPlan([manualItem(fragment)], { ...shown, confirmed: [], ...change(shown.seen) });
 };
 const keepAll = (seen) => ({ keep: seen.map((id, position) => ({ id, position })) });
 const keepNothing = () => ({ keep: [] });
@@ -652,7 +655,7 @@ const steps = [
   // S-12: ekran nie wiedział o planie (np. z drugiego urządzenia), więc serwer nie zmienia go po cichu.
   [
     "saving over a plan the screen has not seen is refused",
-    planRefused((item) => item, 409, "plan_changed", { plan: { seen: [], keep: [], confirmed: [] } }),
+    planRefused((item) => item, 409, "plan_changed", { plan: { seen: [], done: [], keep: [], confirmed: [] } }),
     { status: 409 },
   ],
   ["second plan the same day is saved", () => savePlan(), { status: 200 }],

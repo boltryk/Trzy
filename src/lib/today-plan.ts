@@ -139,7 +139,8 @@ export function laterFrom(rows: DayRow[], day: string, shown: TodayItem[]): Toda
       (a, b) =>
         toTime(b.created_at) - toTime(a.created_at) ||
         a.dump_id.localeCompare(b.dump_id) ||
-        // W jednym zrzucie numeracja jest osobna dla „today” i „later”: najpierw sprawy, które były w planie.
+        // W jednym zrzucie numeracja jest osobna dla „today” i „later”: najpierw sprawy z planu poprzedniego dnia.
+        // Odłożona z planu ma numer z planu, więc staje obok sprawy z „Później” o tym samym numerze.
         b.bucket.localeCompare(a.bucket) ||
         a.position - b.position,
     );

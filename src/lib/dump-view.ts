@@ -44,6 +44,12 @@ export function laterNote(todayCount: number, laterCount: number): string {
 /** Opis pod otwartym „Później”, gdy nowa sprawa nie zmieściła się obok planu (S-12): co z nią zrobić. */
 export const CROWDED_NOTE = "Na dziś są już trzy. Wybierz „Na dziś”, żeby którąś zamienić.";
 
+/** Zdanie przy „Biorę to”: co z nowych spraw nie weszło na dziś. Lista niżej bywa pod krawędzią ekranu telefonu. */
+export const waitingNote = (titles: string[]) =>
+  titles.length === 0
+    ? ""
+    : `Na dziś są już trzy. W „Później” czeka: ${titles.map((title) => `„${title}”`).join(", ")}.`;
+
 /** Zdanie przy „Biorę to”: zrobione z planu, które schodzą z „Dzisiaj”, bo nowe sprawy zajmują ich miejsca (S-12). */
 export const makesRoomNote = (titles: string[]) =>
   titles.length === 0

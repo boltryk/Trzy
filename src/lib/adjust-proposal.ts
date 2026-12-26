@@ -20,9 +20,9 @@ export const isUrgent = (item: Deadline, day: string) =>
 
 export const isTodayFull = (proposal: { today: unknown[] }) => proposal.today.length >= MAX_MANUAL;
 
-function asToday(item: PlanDraftItem): PlanDraftItem {
-  // Powrót na dziś kasuje potwierdzenie: następne odłożenie zapyta od nowa.
-  const { later_confirmed: _confirmed, ...rest } = item;
+function asToday(item: PlanDraftItem & { waiting?: boolean }): PlanDraftItem {
+  // Powrót na dziś kasuje potwierdzenie (następne odłożenie zapyta od nowa) i czekanie na miejsce (plan-merge.ts).
+  const { later_confirmed: _confirmed, waiting: _waiting, ...rest } = item;
   return { ...rest, bucket: "today" };
 }
 

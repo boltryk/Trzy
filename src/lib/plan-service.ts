@@ -106,6 +106,8 @@ const planRequest = z.object({
   plan: z
     .object({
       seen: z.array(z.guid()).max(MAX_TODAY),
+      /** Które z nich były na ekranie zrobione: odznaczona w międzyczasie nie może zejść z listy bez słowa. */
+      done: z.array(z.guid()).max(MAX_TODAY),
       keep: z
         .array(
           z.object({
@@ -238,7 +240,7 @@ export async function runPlan(input: unknown, deps: PlanDeps): Promise<ServiceRe
   const {
     dumpText: content,
     items,
-    plan: { seen, keep, confirmed } = { seen: [], keep: [], confirmed: [] },
+    plan: { seen, done, keep, confirmed } = { seen: [], done: [], keep: [], confirmed: [] },
   } = parsed.data;
 
   const changed = (plan: PlannedItem[]): ServiceResult =>
@@ -249,8 +251,9 @@ export async function runPlan(input: unknown, deps: PlanDeps): Promise<ServiceRe
   const today = dayKey((deps.now ?? (() => new Date()))(), deps.clock);
   try {
     const current = await deps.store.todayPlan(today);
-    const ids = current.map((item) => item.id);
-    if (!sameIds(ids, seen)) return changed(current);
+    const idsOf = (items: PlannedItem[]) => items.map((item) => item.id);
+    const doneNow = current.filter((item) => item.status === "done");
+    if (!sameIds(idsOf(current), seen) || !sameIds(idsOf(doneNow), done)) return changed(current);
 
     const stays = new Set(keep.map((item) => item.id));
     const plan = validatePlan({ items }, content, today, {

@@ -71,3 +71,6 @@ export function manualItem(fragment: string): ProposalItem {
     due_date: null,
   };
 }
+
+/** Czy sprawa pochodzi z ręcznego wyboru, a nie od AI (ekran nie daje jej koloru propozycji). */
+export const isManualItem = (item: { next_action: string }) => item.next_action === MANUAL_NEXT_ACTION;

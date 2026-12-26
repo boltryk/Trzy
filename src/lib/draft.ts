@@ -53,7 +53,8 @@ function isProposalItem(value: unknown): value is DayItem {
     (value.due_date === null || typeof value.due_date === "string") &&
     (value.later_confirmed === undefined || typeof value.later_confirmed === "boolean") &&
     // Sprawa z zapisanego planu (S-12); czy dalej w nim jest, sprawdza rejoinPlan.
-    (value.plan_id === undefined || typeof value.plan_id === "string")
+    (value.plan_id === undefined || typeof value.plan_id === "string") &&
+    (value.waiting === undefined || typeof value.waiting === "boolean")
   );
 }
 

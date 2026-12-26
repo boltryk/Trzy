@@ -21,25 +21,26 @@ FR-021. Odpowiedź na uwagę 2 z raportu testerki z telefonu (26.12.2026): spraw
 
 ## Jak działa zapis
 
-| Krok             | Kto                        | Co                                                                               |
-| ---------------- | -------------------------- | -------------------------------------------------------------------------------- |
-| 1. Propozycja    | przeglądarka               | łączy nowe sprawy z planem (`mergeIntoPlan`)                                     |
-| 2. „Biorę to”    | przeglądarka               | wysyła nowe sprawy, plan, który widziała (`seen`), i co z niego zostaje (`keep`) |
-| 3. Sprawdzenie   | serwer (`plan-service.ts`) | limit 3, potwierdzenie terminu, czy plan jest ten sam                            |
-| 4. Zapis         | baza (`change_plan`)       | blokada, drugi raz limit i zgodność planu, potem wszystko albo nic               |
-| Plan się zmienił | serwer lub baza            | 409 `plan_changed`; ekran pokazuje aktualny plan, wpisany tekst zostaje          |
+| Krok             | Kto                        | Co                                                                                       |
+| ---------------- | -------------------------- | ---------------------------------------------------------------------------------------- |
+| 1. Propozycja    | przeglądarka               | łączy nowe sprawy z planem (`mergeIntoPlan`)                                             |
+| 2. „Biorę to”    | przeglądarka               | wysyła nowe sprawy, plan, który widziała (`seen`, `done`), i co z niego zostaje (`keep`) |
+| 3. Sprawdzenie   | serwer (`plan-service.ts`) | limit 3, potwierdzenie terminu, czy plan jest ten sam                                    |
+| 4. Zapis         | baza (`change_plan`)       | blokada, drugi raz limit i zgodność planu, potem wszystko albo nic                       |
+| Plan się zmienił | serwer lub baza            | 409 `plan_changed`; ekran pokazuje aktualny plan, wpisany tekst zostaje                  |
 
 Porównanie z SQL: to `update … where wersja = ta, którą czytałem`, tylko wersją jest zestaw spraw w planie.
 
 ## Teksty
 
-| Miejsce                     | Tekst                                                         |
-| --------------------------- | ------------------------------------------------------------- |
-| sprawa z planu w propozycji | Już w planie                                                  |
-| brak miejsca                | Na dziś są już trzy. Wybierz „Na dziś”, żeby którąś zamienić. |
-| zrobiona robi miejsce       | Zrobione schodzi z listy i robi miejsce: „X”.                 |
-| same powtórzenia            | To wszystko jest już w planie na dziś.                        |
-| usunięte                    | Ten plan zastąpi obecny…                                      |
+| Miejsce                       | Tekst                                                         |
+| ----------------------------- | ------------------------------------------------------------- |
+| sprawa z planu w propozycji   | Już w planie                                                  |
+| brak miejsca                  | Na dziś są już trzy. Wybierz „Na dziś”, żeby którąś zamienić. |
+| brak miejsca, przy „Biorę to” | Na dziś są już trzy. W „Później” czeka: „X”.                  |
+| zrobiona robi miejsce         | Zrobione schodzi z listy i robi miejsce: „X”.                 |
+| same powtórzenia              | Nie widzę tu nowych spraw. Plan na dziś zostaje bez zmian.    |
+| usunięte                      | Ten plan zastąpi obecny…                                      |
 
 ## Ustalenia
 
@@ -48,6 +49,19 @@ Porównanie z SQL: to `update … where wersja = ta, którą czytałem`, tylko w
 - `create_plan` zostaje na czas wdrożenia, bo woła je stary kod. Usunie je osobna migracja.
 - Strona otwarta przed wdrożeniem nie zna planu: zapisze tylko, gdy planu nie ma. Inaczej prosi o odświeżenie.
 - Kopia planu w szkicu (`plan_id`) to dane niezaufane: przy starcie strony porównywana z planem z serwera.
+
+- Sprawa, która czeka tylko z braku miejsca (`waiting`), wchodzi na dziś, gdy miejsce się zwolni. Odłożona ręcznie zostaje odłożona.
+- Odhaczenie albo odznaczenie na innym urządzeniu też liczy się jako zmiana planu.
+- Własny wybór bez AI, dołączony do planu, nie ma koloru ani nagłówka propozycji AI.
+
+## Przegląd przed PR (Sonnet 5.6, 26.12.2026)
+
+Poprawione: czekająca sprawa nie wracała na dziś (także w karcie otwartej od wczoraj), odznaczona gdzie indziej sprawa schodziła z listy bez słowa, komunikaty poza ekranem telefonu, luki w testach.
+
+Zostaje świadomie:
+
+- **Sprawa odłożona z planu trafia do modelu jako tytuł z „Później”**, jak każda inna z tej listy. Wpisana drugi raz może więc zostać pominięta przez AI. „Na dziś” na stronie „Dzisiaj” daje PR 2.
+- **Testy nie obejmują przeniesienia starych danych i blokady przy dwóch zapisach naraz.** Przeniesienie sprawdzone skryptem na losowych danych (275 dni, plany bez zmian), blokada tylko w kodzie.
 
 ## Migracja na produkcji (autor, przed merge'em PR 1)
 

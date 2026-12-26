@@ -341,9 +341,16 @@ describe("runPlan", () => {
     });
     const karma = manualItem("Kupić karmę dla Sadika");
     const mama = manualItem("Zadzwonić do mamy");
+    // `done` domyślnie zgodne z bazą: ekran pokazuje to, co w niej jest.
     const save = (store: FakeStore, plan: object | undefined, items: object[] = [karma]) =>
       runPlan(
-        { dumpText: `${SAMPLE_DUMP} Zadzwonić do mamy.`, items, ...(plan ? { plan } : {}) },
+        {
+          dumpText: `${SAMPLE_DUMP} Zadzwonić do mamy.`,
+          items,
+          ...(plan
+            ? { plan: { done: store.current.filter((i) => i.status === "done").map((i) => i.id), ...plan } }
+            : {}),
+        },
         { store, clock: DEFAULT_CLOCK, now: NOW },
       );
     const withPlan = (...current: PlannedItem[]) => {
@@ -389,6 +396,19 @@ describe("runPlan", () => {
       const store = withPlan(planned(1), planned(2));
       const seen = [id(1)];
       expect(await save(store, { seen, keep: [{ id: id(1), position: 0 }], confirmed: [] })).toEqual({
+        status: 409,
+        body: { error: MESSAGES.planChanged, code: "plan_changed", plan: store.current },
+      });
+      expect(store.plans).toHaveLength(0);
+    });
+
+    // Ekran mówi „zrobiona schodzi z listy”, a na telefonie ktoś ją właśnie odznaczył: bez tego poszłaby do „Później”.
+    it.each([
+      ["odznaczona", "active", [id(1)]],
+      ["odhaczona", "done", []],
+    ] as const)("%s gdzie indziej → 409 z bieżącym planem i nic nie zapisane", async (_name, status, done) => {
+      const store = withPlan(planned(1, { status }));
+      expect(await save(store, { seen: [id(1)], done, keep: [], confirmed: [] })).toEqual({
         status: 409,
         body: { error: MESSAGES.planChanged, code: "plan_changed", plan: store.current },
       });

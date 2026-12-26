@@ -26,9 +26,9 @@ import {
 import { CONSENT_REQUIRED_MESSAGE, CONSENT_VERSION } from "@/lib/consent-text";
 import { dayKey, type DayClock } from "@/lib/day";
 import { useDesktop } from "@/lib/desktop";
-import { CROWDED_NOTE, dumpView, laterNote, makesRoomNote } from "@/lib/dump-view";
+import { CROWDED_NOTE, dumpView, laterNote, makesRoomNote, waitingNote } from "@/lib/dump-view";
 import { clearDraft, createDirtyFlag, type DraftStorage, loadDraft, saveDraft, SIGNOUT_EVENT } from "@/lib/draft";
-import { manualItem, splitFragments } from "@/lib/fragments";
+import { isManualItem, manualItem, splitFragments } from "@/lib/fragments";
 import {
   type DayItem,
   type DayProposal,
@@ -40,7 +40,7 @@ import {
   readPlanned,
   rejoinPlan,
   rowKey,
-  waitsForPlace,
+  waitingForPlace,
 } from "@/lib/plan-merge";
 import type { ProposalItem } from "@/lib/proposal";
 import { useStage } from "@/lib/stage";
@@ -78,7 +78,8 @@ const EMPTY_PROPOSAL =
   "Nie udało się wyłowić z tekstu konkretnych spraw. Dopisz coś własnymi słowami i spróbuj jeszcze raz.";
 const MAX_CHARS = 5000;
 const SAVE_DELAY_MS = 300;
-const ALL_PLANNED = "To wszystko jest już w planie na dziś.";
+// Prawda także wtedy, gdy model coś pominął: nie mówimy, że w planie jest wszystko z tekstu.
+const NOTHING_NEW = "Nie widzę tu nowych spraw. Plan na dziś zostaje bez zmian.";
 const NO_FRAGMENTS = "W tekście nie ma jeszcze rzeczy do wybrania. Dopisz coś własnymi słowami.";
 
 /**
@@ -158,19 +159,21 @@ function DoneCard({ item, n }: { item: PlannedItem; n: number }) {
   );
 }
 
-/** Blok propozycji z lawendową krawędzią, sprawa z planu z błękitną; numer 1–3 tylko dla pozycji „Dzisiaj”. */
+/** Blok propozycji z lawendową krawędzią, sprawa z planu i wybrana ręcznie z błękitną; numer 1–3 tylko dla pozycji „Dzisiaj”. */
 function ItemCard({ item, n, children }: { item: DayItem; n?: number; children?: ReactNode }) {
   const planned = item.plan_id !== undefined;
+  // Błękit: sprawa z planu albo wybrana ręcznie; lawenda tylko dla propozycji AI.
+  const calm = planned || isManualItem(item);
   return (
     <li className="border-border bg-card relative flex items-start gap-3 overflow-hidden rounded-2xl border p-4 pl-5 lg:gap-5 lg:rounded-3xl lg:p-6 lg:shadow-sm">
       <span
         aria-hidden="true"
-        className={`absolute inset-y-3 left-0 w-1.5 rounded-r-full lg:hidden ${planned ? "bg-sky-ink" : "bg-lavender-ink"}`}
+        className={`absolute inset-y-3 left-0 w-1.5 rounded-r-full lg:hidden ${calm ? "bg-sky-ink" : "bg-lavender-ink"}`}
       />
       {n ? (
         <span
           aria-hidden="true"
-          className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold lg:h-auto lg:w-9 lg:justify-start lg:bg-transparent lg:text-5xl lg:leading-none lg:tracking-tighter ${planned ? "bg-sky-surface text-sky-ink" : "bg-lavender-surface text-lavender-ink"}`}
+          className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold lg:h-auto lg:w-9 lg:justify-start lg:bg-transparent lg:text-5xl lg:leading-none lg:tracking-tighter ${calm ? "bg-sky-surface text-sky-ink" : "bg-lavender-surface text-lavender-ink"}`}
         >
           {n}
         </span>
@@ -235,11 +238,14 @@ interface DumpFlowProps {
   clock: DayClock;
   /** Plan na dziś, do którego dołączą nowe sprawy (S-12). Pusty także, gdy nie udało się go odczytać. */
   plan: PlannedItem[];
+  /** Dzień tego planu: w karcie otwartej od wczoraj plan z wczoraj nie jest już planem na dziś. */
+  planDay: string;
 }
 
-export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad }: DumpFlowProps) {
+export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, planDay }: DumpFlowProps) {
   // Od wczytania strony plan mógł się zmienić gdzie indziej (telefon): serwer odmawia zapisu i oddaje bieżący.
-  const [plan, setPlan] = useState(planOnLoad);
+  const [saved, setSaved] = useState({ plan: planOnLoad, day: planDay });
+  const plan = saved.plan;
   const [text, setText] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
@@ -248,7 +254,6 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad }
   // Ostatnio przeniesiona sprawa: widoczny komunikat, ten sam dla czytnika ekranu (MovedNote).
   const [moved, setMoved] = useState<Moved | null>(null);
   // Nowa sprawa nie zmieściła się obok planu: „Później” jest od razu otwarte i mówi, jak ją zamienić.
-  const [crowded, setCrowded] = useState(false);
   const [laterOpen, setLaterOpen] = useState(false);
   const [consented, setConsented] = useState(hasConsent);
   const [askConsent, setAskConsent] = useState(false);
@@ -266,6 +271,9 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad }
   const focusResult = useRef(false);
   // To samo po przeniesieniu sprawy, ale bez przewijania strony.
   const focusMoved = useRef(false);
+  // Po odmowie zapisu: przewinięcie i fokus na komunikat.
+  const focusMessage = useRef(false);
+  const messageLine = useRef<HTMLParagraphElement>(null);
   // Zapis szkicu dopiero po odczycie (inaczej pusty stan z serwera nadpisałby szkic) i nie po udanym „Biorę to”.
   const [draftLoaded, setDraftLoaded] = useState(false);
   const draftDone = useRef(false);
@@ -284,6 +292,7 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad }
       setText(draft.text);
       const joined = draft.proposal && rejoinPlan(draft.proposal, planOnLoad, dayKey(new Date(), clock));
       setProposal(joined && hasNew(joined) ? joined : null);
+      setLaterOpen(joined !== null && waitingForPlace(joined).length > 0);
       setRestored(true);
     }
     setDraftLoaded(true);
@@ -357,6 +366,13 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad }
     document.getElementById("proposal-heading")?.focus({ preventScroll: true });
   }, [proposal]);
 
+  useEffect(() => {
+    if (!focusMessage.current || !message) return;
+    focusMessage.current = false;
+    messageLine.current?.focus({ preventScroll: true });
+    messageLine.current?.scrollIntoView({ block: "center" });
+  }, [message]);
+
   // Po „Wstecz” z /dzisiaj przeglądarka może przywrócić stronę z pamięci (bfcache) ze stanem „saving”;
   // bez tego przyciski zostałyby wyłączone do przeładowania (F3 z przeglądu fazy 4).
   useEffect(() => {
@@ -387,17 +403,20 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad }
   }
 
   /** Nowe sprawy dołączają do planu na dziś; te, które się nie mieszczą, czekają w otwartym „Później”. */
-  function showWithPlan(next: DayProposal, current = plan) {
-    const merged = rejoinPlan(next, current, dayKey(new Date(), clock));
+  function showWithPlan(next: DayProposal, given = saved) {
+    const day = dayKey(new Date(), clock);
+    // Karta otwarta od wczoraj: tamten plan już nie jest na dziś. Jeśli dzisiaj powstał inny, odmówi serwer.
+    const current = given.day === day ? given : { plan: [], day };
+    setSaved(current);
+    const merged = rejoinPlan(next, current.plan, day);
     if (!hasNew(merged)) {
       setProposal(null);
-      setMessage(ALL_PLANNED);
-      return;
+      setMessage(NOTHING_NEW);
+      return false;
     }
-    const waiting = waitsForPlace(merged, next);
-    setCrowded(waiting);
-    setLaterOpen(waiting);
+    setLaterOpen(waitingForPlace(merged).length > 0);
     setProposal(merged);
+    return true;
   }
 
   async function requestProposal() {
@@ -469,7 +488,6 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad }
   function applyMove(next: DayProposal, change: Moved) {
     setProposal(next);
     setMoved(change);
-    setCrowded(false);
     setMessage("");
     setQuestion(null);
     focusMoved.current = true;
@@ -548,19 +566,25 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad }
       return;
     }
     setStatus("idle");
+    // Komunikat jest nad kartami, a przycisk pod nimi: bez tego na telefonie nie widać, dlaczego nic się nie zapisało.
+    focusMessage.current = true;
     const current = data.code === "plan_changed" ? readPlanned(data.plan) : null;
     if (current) {
       // Bez zapisu: pokazujemy bieżący plan z tymi samymi nowymi sprawami, a zatwierdza znowu użytkownik.
-      setPlan(current);
+      const next = { plan: current, day: dayKey(new Date(), clock) };
+      setSaved(next);
       setMoved(null);
-      if (proposal) showWithPlan(day, current);
+      // Te same sprawy zapisane już gdzie indziej: nie ma czego zatwierdzać, więc zostaje komunikat o tym.
+      if (proposal && !showWithPlan(day, next)) return;
     }
     // Godzina początku dnia zmieniona w innej karcie: dla serwera termin jest już na dziś, a tu jeszcze nie.
     // Pytamy z dniem serwera, bo sam komunikat zostawiłby użytkownika bez sposobu na potwierdzenie.
     const pending =
       data.code === "deadline_unconfirmed" && typeof data.day === "string" ? unconfirmedDeadline(day, data.day) : null;
-    if (pending) setQuestion({ kind: "deadline", item: pending, then: "save" });
-    else setMessage(errorOf(data));
+    if (pending) {
+      focusMessage.current = false;
+      setQuestion({ kind: "deadline", item: pending, then: "save" });
+    } else setMessage(errorOf(data));
   }
 
   function clearAll() {
@@ -581,10 +605,18 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad }
 
   const busy = status !== "idle";
   const rows = proposal ? dayRows(plan, proposal.today) : [];
-  const note = !proposal ? "" : crowded ? CROWDED_NOTE : laterNote(rows.length, proposal.later.length);
-  const saveNote = proposal
-    ? makesRoomNote(doneInPlan(plan, proposal.today.length).leaving.map((item) => item.title))
-    : "";
+  const waiting = proposal ? waitingForPlace(proposal) : [];
+  const note = !proposal ? "" : waiting.length > 0 ? CROWDED_NOTE : laterNote(rows.length, proposal.later.length);
+  const saveNotes = proposal
+    ? [
+        makesRoomNote(doneInPlan(plan, proposal.today.length).leaving.map((item) => item.title)),
+        waitingNote(waiting.map((item) => item.title)),
+      ].filter(Boolean)
+    : [];
+  // Własny wybór dołączony do planu wygląda tak samo, ale to nie propozycja AI: bez lawendy i jej nagłówka.
+  const byHand =
+    proposal !== null &&
+    [...proposal.today, ...proposal.later].every((item) => item.plan_id !== undefined || isManualItem(item));
   const view = dumpView({ askConsent, hasProposal: proposal !== null, hasFragments: fragments !== null, editing });
 
   // Na komputerze zwinięty tekst idzie do pola koloru po lewej (AppPage), poza drzewo tej wyspy.
@@ -596,7 +628,7 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad }
   }, []);
   const inPanel = desktop && panel !== null;
   // Lawenda tylko przy propozycji AI (nie przy ręcznym wyborze) i nie podczas „Popraw tekst”.
-  useStage(root, proposal && view.textCollapsed ? "proposal" : "start");
+  useStage(root, proposal && view.textCollapsed && !byHand ? "proposal" : "start");
 
   const collapsedText = (
     <div data-testid="dump-collapsed" className={inPanel ? "mt-6" : "bg-muted rounded-2xl p-4"}>
@@ -713,9 +745,11 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad }
 
       {/* Pusty region zostaje w DOM (czytnik ekranu), ale nie odsuwa wyniku od góry, gdy nie ma nad nim pola. */}
       <p
+        ref={messageLine}
+        tabIndex={-1}
         role="status"
         aria-live="polite"
-        className={`text-warning flex items-start gap-2 text-sm lg:empty:-mt-4 ${view.textCollapsed ? "empty:-mt-4" : ""}`}
+        className={`text-warning flex items-start gap-2 text-sm focus:outline-none lg:empty:-mt-4 ${view.textCollapsed ? "empty:-mt-4" : ""}`}
       >
         <StatusText text={message} />
       </p>
@@ -755,9 +789,11 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad }
       {proposal ? (
         <>
           {/* Na komputerze o propozycji mówi nagłówek w polu koloru, więc tu zostają same karty. */}
-          <section className={`bg-lavender-surface rounded-3xl p-4 ${editing ? "" : "lg:bg-transparent lg:p-0"}`}>
+          <section
+            className={`${byHand ? "bg-sky-surface" : "bg-lavender-surface"} rounded-3xl p-4 ${editing ? "" : "lg:bg-transparent lg:p-0"}`}
+          >
             {/* Nagłówek strony mówi wtedy „Propozycja na dziś”; po „Popraw tekst” wraca pytanie, więc etykieta jest tu. */}
-            {editing ? (
+            {editing && !byHand ? (
               <p className="text-lavender-ink flex items-center gap-2 text-sm font-semibold">
                 <Sparkles aria-hidden="true" className="size-4 shrink-0" />
                 Propozycja
@@ -766,12 +802,12 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad }
             <h2
               id="proposal-heading"
               tabIndex={-1}
-              className={`mt-1 text-xl font-bold tracking-tight focus:outline-none ${editing ? "" : "lg:sr-only"}`}
+              className={`mt-1 text-xl font-bold tracking-tight focus:outline-none ${editing || byHand ? "" : "lg:sr-only"}`}
             >
               Dzisiaj
             </h2>
             {rows.length > 0 ? (
-              <ul className={`mt-3 flex flex-col gap-2 lg:gap-3 ${editing ? "" : "lg:mt-0"}`}>
+              <ul className={`mt-3 flex flex-col gap-2 lg:gap-3 ${editing || byHand ? "" : "lg:mt-0"}`}>
                 {rows.map((row, index) =>
                   row.done ? (
                     <DoneCard key={row.item.id} item={row.item} n={index + 1} />
@@ -837,11 +873,11 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad }
           </section>
 
           <div className={SAVE_BAR}>
-            {saveNote ? <SaveNote text={saveNote} /> : null}
+            {saveNotes.length > 0 ? <SaveNote lines={saveNotes} /> : null}
             <Button
               type="button"
               disabled={busy}
-              aria-describedby={saveNote ? SAVE_NOTE_ID : undefined}
+              aria-describedby={saveNotes.length > 0 ? SAVE_NOTE_ID : undefined}
               onClick={() => void accept(proposal)}
               className={primaryPill}
             >
