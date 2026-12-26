@@ -120,6 +120,13 @@ Sięga po produkt rano przed startem dnia oraz w ciągu dnia, gdy wpadają nowe 
 - FR-020: Użytkownik może wygodnie używać Trzy na komputerze: układ wykorzystuje szerokość ekranu, a akcje są dostępne z klawiatury. Telefon pozostaje głównym urządzeniem. Priority: nice-to-have
   > Dodane 2026-12-24 (decyzja autora, D17). Pomysł z 5.12, `context/research/backlog.md`.
 
+### Po teście na telefonie (26.12.2026)
+
+- FR-021: Użytkownik może w ciągu dnia zmieniać zatwierdzony plan: dołożyć sprawę z nowego zrzutu, wziąć sprawę z „Później” i odłożyć sprawę z „Dzisiaj”. Pozostałe sprawy planu zostają na miejscu, a limit 3 obowiązuje. Priority: must-have
+  > Dodane 2026-12-26 po raporcie testerki (priorytet do potwierdzenia przez autora). Dziś drugie „Biorę to” zastępuje cały plan, a „nowe sprawy w ciągu dnia” to jeden z dwóch momentów użycia z opisu problemu.
+- FR-022: Użytkownik po „Uporządkuj” widzi fragmenty zrzutu, które nie stały się sprawą, i może je dodać sam. Priority: must-have
+  > Dodane 2026-12-26 po raporcie testerki (priorytet do potwierdzenia przez autora). Dziś sprawa pominięta przez model albo odrzucona przez walidator znika z propozycji bez słowa. Ton neutralny: fragment może być emocją albo kontekstem, więc nie jest to błąd użytkownika ani zaległość.
+
 ## Non-Functional Requirements
 
 - Treść zrzutów nie jest dostępna w żadnych danych diagnostycznych ani narzędziach operatora; poza przetwarzaniem propozycji nie opuszcza ona przechowywania w regionie UE, a do przetwarzania nie trafia e-mail ani identyfikatory użytkownika.
