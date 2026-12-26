@@ -364,6 +364,28 @@ describe("laterFrom i „Później” w dayView (S-06)", () => {
     expect(ids(dayView(rows, DAY).later)).toEqual(["stary-1"]);
   });
 
+  it("sprawa wpisana jeszcze raz po odhaczeniu nie znika, gdy użytkownik ją odłoży (reguła 7 przy terminie)", () => {
+    const again = (extra: Partial<DayRow>) => [
+      row("rano", 0, T1, "today", "done", { title: "Kupić karmę", ...extra }),
+      row("potem", 0, T2, "later", "active", { title: "Kupić karmę", ...extra }),
+    ];
+    const plain = dayView(again({}), DAY);
+    expect([ids(plain.plan), ids(plain.due), ids(plain.later)]).toEqual([["rano-0"], [], ["potem-0"]]);
+    const due = dayView(again({ is_hard: true, due_date: DAY }), DAY);
+    expect([ids(due.plan), ids(due.due), ids(due.later)]).toEqual([["rano-0"], ["potem-0"], []]);
+  });
+
+  it("starsza kopia sprawy zrobionej w planie dalej nie wraca", () => {
+    const copies = (extra: Partial<DayRow>) => [
+      row("nowy", 0, T2, "today", "done", { title: "Kupić karmę", ...extra }),
+      row("stary", 0, T1, "later", "active", { title: "Kupić karmę", ...extra }),
+    ];
+    for (const extra of [{}, { is_hard: true, due_date: DAY }]) {
+      const view = dayView(copies(extra), DAY);
+      expect([ids(view.due), ids(view.later)]).toEqual([[], []]);
+    }
+  });
+
   it("nieświeża nowsza kopia nie zasłania świeżej starszej", () => {
     const rows = [
       row("nowszy", 0, "2026-11-05T08:00:00Z", "later", "active", { title: "Kupić karmę", day_key: "2026-11-05" }),

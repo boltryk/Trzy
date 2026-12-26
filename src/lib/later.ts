@@ -35,22 +35,26 @@ interface Copy {
  * w nowszej wersji (decyzja autora 24.12). Zrobiona nowsza też zasłania starszą, więc kopia nie wraca po odhaczeniu.
  * Dwie sprawy o tym samym tytule w jednym zrzucie to nie kopie: zostają obie.
  * `newestFirst` to aktywne i zrobione od najnowszego zrzutu; `shown` to sprawy widoczne wyżej na stronie.
+ * Aktywna z `shown` zasłania każdą kopię, a zrobiona tylko starsze: sprawa wpisana jeszcze raz po odhaczeniu
+ * jest do zrobienia i musi być widoczna.
  */
 export function withoutOlderCopies<T extends Copy>(
   newestFirst: T[],
   day: string,
-  shown: { id: string; dump_id: string; title: string; due_date: string | null }[] = [],
+  shown: Pick<Copy, "id" | "dump_id" | "title" | "due_date" | "status">[] = [],
 ): T[] {
   const shownIds = new Set(shown.map((item) => item.id));
   const dumpOf = new Map<string, string>();
-  for (const item of shown) if (!dumpOf.has(copyKey(item))) dumpOf.set(copyKey(item), item.dump_id);
+  for (const item of shown) {
+    if (item.status === "active" && !dumpOf.has(copyKey(item))) dumpOf.set(copyKey(item), item.dump_id);
+  }
   return newestFirst.filter((row) => {
     // Nieświeża kopia nie może zasłonić świeżej (np. starszej, wziętej ostatnio na dziś).
-    if (shownIds.has(row.id) || !isFreshLater(row, day)) return false;
+    if (!isFreshLater(row, day)) return false;
     const dump = dumpOf.get(copyKey(row));
     if (dump !== undefined && dump !== row.dump_id) return false;
     dumpOf.set(copyKey(row), row.dump_id);
-    return row.status === "active";
+    return row.status === "active" && !shownIds.has(row.id);
   });
 }
 
