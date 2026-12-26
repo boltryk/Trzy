@@ -1,7 +1,8 @@
 import { type RefObject, useEffect } from "react";
 
 /**
- * Etap dnia: na komputerze decyduje o kolorze i treści pola po lewej (S-16, klasy `stage-*` w global.css).
+ * Etap dnia: na komputerze decyduje o kolorze i treści pola po lewej (S-16, klasy `stage-*` w global.css),
+ * a na telefonie tylko o nagłówku przy propozycji (S-24).
  * „start” to plan i wpisywanie, „empty” to dzień bez planu (jedno pole na całą szerokość).
  */
 export type Stage = "start" | "empty" | "proposal" | "done";

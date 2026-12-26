@@ -138,8 +138,8 @@ test("zwężenie okna w połowie pracy niczego nie gubi", async ({ page }) => {
   await question.getByRole("button", { name: "Zostaw na dziś" }).click();
   await expect(question).toHaveCount(0);
 
-  // Układ telefonu: jego nagłówek i ramka z tekstem przy propozycji, tylko raz.
-  await expect(h1(page, "Co masz teraz w głowie?")).toBeVisible();
+  // Układ telefonu: ten sam nagłówek, a ramka z tekstem pod propozycją, tylko raz.
+  await expect(h1(page, "Propozycja na dziś")).toBeVisible();
   await expect(page.getByTestId("dump-collapsed")).toHaveCount(1);
   await page.getByRole("button", { name: "Popraw tekst" }).click();
   await expect(box(page)).toHaveValue(SAMPLE_DUMP);
