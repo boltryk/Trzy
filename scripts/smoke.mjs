@@ -151,7 +151,10 @@ async function laterSection() {
     id: /\bdata-item-id="([^"]+)"/.exec(m[0])?.[1] ?? "",
     html: m[1],
   }));
-  const label = summary.replace(/<[^>]*>/g, "").trim();
+  const label = summary
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   return { status: response.status, collapsed: tag !== "" && !/\sopen\b/.test(tag), label, cards };
 }
 
@@ -164,7 +167,7 @@ async function laterShowsEachItemOnce() {
   const ok =
     page.status === 200 &&
     page.collapsed &&
-    page.label === "Później" &&
+    page.label === "Później To nie na dziś. Może poczekać." &&
     page.cards.length === titles.length &&
     eachOnce &&
     laterItemId !== "";

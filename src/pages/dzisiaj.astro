@@ -57,6 +57,8 @@ if (db && user) await readDay(db, user.id);
 
 const { weekday, date } = dayLabel(day);
 const empty = !unavailable && items.length === 0;
+// „Trzy” nad jedną sprawą wygląda, jakby reszta zginęła (S-24). Bez planu zostaje zwykła nazwa strony.
+const heading = items.length === 1 || items.length === 2 ? "Twój plan na dziś" : "Twoje trzy na dziś";
 // Bez planu na komputerze (S-16) mówi o tym pole koloru z przyciskiem; gdy nie ma też żadnych spraw niżej, zostaje samo pole.
 const nothing = empty && continuation.length === 0 && dueItems.length === 0 && laterItems.length === 0;
 const allDone = items.length > 0 && [...items, ...dueItems].every((item) => item.status === "done");
@@ -65,7 +67,7 @@ const allDone = items.length > 0 && [...items, ...dueItems].every((item) => item
 <AppPage
   title="Dzisiaj · Trzy"
   eyebrow={`${weekday} · ${date}`}
-  heading="Twoje trzy na dziś"
+  heading={heading}
   stage={nothing ? "empty" : allDone ? "done" : "start"}
   panelEyebrow={`${weekday}, ${date}`}
   panelHeading={empty ? "Na dziś nie masz jeszcze planu" : undefined}

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 
 import { SAMPLE_DUMP } from "../src/lib/ai/mock-provider";
 import { islandsReady, LATER_TITLES, reload, signIn, sortDump, takePlan, TODAY_TITLES } from "./helpers";
@@ -9,7 +9,7 @@ test("zrzut trafia do „Dzisiaj” dopiero po „Biorę to”", async ({ page }
 
   for (const title of TODAY_TITLES) await expect(page.getByText(title, { exact: true })).toBeVisible();
 
-  await expect(page.getByText("Na dziś trzy, reszta poczeka w „Później”.")).toBeVisible();
+  await expect(page.getByText("Na dziś trzy. Reszta może poczekać.")).toBeVisible();
 
   // Reguła 3: sama propozycja niczego nie zapisuje.
   await page.goto("/dzisiaj");
@@ -63,6 +63,8 @@ test("„Później” jest zwinięte, a odhaczona sprawa z niego znika", async (
 
   await expect(later).toBeVisible();
   await expect(items.first()).toBeHidden();
+  // Zwinięte „Później” samo mówi, że nie należy do planu (raport z 26.12).
+  await expect(later.getByText("To nie na dziś. Może poczekać.")).toBeVisible();
   await later.getByRole("heading", { name: "Później" }).click();
   await expect(items).toHaveCount(2);
   await expect(items.filter({ hasText: ticked })).toBeVisible();
@@ -94,4 +96,21 @@ test("drugi plan tego dnia mówi, że zastąpi obecny, a pierwszy nie", async ({
   await expect(note).toBeInViewport();
   await takePlan(page);
   await expect(page.getByTestId("today-item")).toHaveCount(3);
+});
+
+// Raport z 26.12 (S-24): najpierw wynik, potem własny tekst; nagłówek nie obiecuje trzech spraw, gdy jest ich mniej.
+test("propozycja stoi nad wpisanym tekstem, a krótszy plan ma własny nagłówek", async ({ page }) => {
+  await signIn(page);
+  await sortDump(page);
+  const text = page.getByTestId("dump-collapsed");
+  const top = async (locator: Locator) => (await locator.boundingBox())?.y ?? Number.NaN;
+
+  expect(await top(page.getByRole("heading", { name: "Dzisiaj" }))).toBeLessThan(await top(text));
+  // Każda linia zrzutu w swoim wierszu, bez sklejania w jedno zdanie.
+  expect((await text.locator("p").innerText()).split("\n").length).toBeGreaterThan(3);
+
+  await page.getByRole("button", { name: `Na później: ${TODAY_TITLES[1]}` }).click();
+  await takePlan(page);
+  await expect(page.getByTestId("today-item")).toHaveCount(2);
+  await expect(page.getByRole("heading", { level: 1, name: "Twój plan na dziś" })).toBeVisible();
 });
