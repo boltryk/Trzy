@@ -110,11 +110,17 @@ test("propozycja stoi nad wpisanym tekstem, a krótszy plan ma własny nagłówe
   const top = async (locator: Locator) => (await locator.boundingBox())?.y ?? Number.NaN;
 
   expect(await top(page.getByRole("heading", { name: "Dzisiaj" }))).toBeLessThan(await top(text));
+  // Pytanie nad gotową odpowiedzią myliłoby; wraca razem z polem po „Popraw tekst”.
+  const h1 = page.getByRole("heading", { level: 1 });
+  await expect(h1).toHaveText("Propozycja na dziś", { useInnerText: true });
   // W kolejności strony, nie na ekranie: „Biorę to” jest przyklejone, więc jego położenie nic nie mówi.
   const saveAndText = page.getByRole("button", { name: "Biorę to" }).or(text);
   expect(await saveAndText.evaluateAll((all) => all.map((el) => el.tagName))).toEqual(["BUTTON", "DIV"]);
   // Każda linia zrzutu w swoim wierszu, bez sklejania w jedno zdanie.
   expect((await text.locator("p").innerText()).split("\n").length).toBeGreaterThan(3);
+
+  await page.getByRole("button", { name: "Popraw tekst" }).click();
+  await expect(h1).toHaveText("Co masz teraz w głowie?", { useInnerText: true });
 
   await page.getByRole("button", { name: `Na później: ${TODAY_TITLES[1]}` }).click();
   await takePlan(page);

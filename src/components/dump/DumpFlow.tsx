@@ -684,12 +684,13 @@ export default function DumpFlow({ hasConsent, userId, clock, replacesPlan }: Du
         <>
           {/* Na komputerze o propozycji mówi nagłówek w polu koloru, więc tu zostają same karty. */}
           <section className={`bg-lavender-surface rounded-3xl p-4 ${editing ? "" : "lg:bg-transparent lg:p-0"}`}>
-            <p
-              className={`text-lavender-ink ${editing ? "" : "lg:hidden"} flex items-center gap-2 text-sm font-semibold`}
-            >
-              <Sparkles aria-hidden="true" className="size-4 shrink-0" />
-              Propozycja
-            </p>
+            {/* Nagłówek strony mówi wtedy „Propozycja na dziś”; po „Popraw tekst” wraca pytanie, więc etykieta jest tu. */}
+            {editing ? (
+              <p className="text-lavender-ink flex items-center gap-2 text-sm font-semibold">
+                <Sparkles aria-hidden="true" className="size-4 shrink-0" />
+                Propozycja
+              </p>
+            ) : null}
             <h2
               id="proposal-heading"
               tabIndex={-1}

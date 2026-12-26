@@ -34,6 +34,8 @@ Odpowiedź na uwagi 1, 3 i 4 z raportu testerki z telefonu (26.12.2026).
 - Wariant dla trzech spraw zostaje, bo mówi, że limit jest celowy (uwaga testerki z 5.12, S-10).
 - Teksty i spokojniejsze karty działają też na komputerze; kolejność zmienia się tylko na telefonie.
 
+- Przy gotowej propozycji nagłówek strony na telefonie to „Propozycja na dziś”, jak na komputerze (decyzja autora 26.12). Etykieta „Propozycja” w karcie zostaje tylko podczas „Popraw tekst”, żeby się nie powtarzała.
+
 ## Test autora na iPhonie
 
 - [ ] Propozycja jest od razu na górze, tekst pod „Biorę to”, każda sprawa w swojej linii.

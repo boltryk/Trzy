@@ -22,8 +22,9 @@ interface Props {
   stage?: Stage;
   /** Etykieta w polu koloru: data zwykłym zapisem. */
   panelEyebrow?: string;
-  /** Nagłówek w polu, gdy na komputerze ma być inny niż na telefonie: na stałe albo tylko przy propozycji. */
+  /** Nagłówek w polu, gdy na komputerze ma być inny niż na telefonie. */
   panelHeading?: string;
+  /** Nagłówek na czas gotowej propozycji, na telefonie i komputerze. */
   proposalHeading?: string;
   /** Fale na dole pola. */
   waves?: boolean;
@@ -95,8 +96,8 @@ const whole = stage === "empty";
             </>
           ) : proposalHeading ? (
             <>
-              <span class="lg:stage-proposal:hidden">{heading}</span>
-              <span class="hidden lg:stage-proposal:inline">{proposalHeading}</span>
+              <span class="stage-proposal:hidden">{heading}</span>
+              <span class="hidden stage-proposal:inline">{proposalHeading}</span>
             </>
           ) : (
             heading
