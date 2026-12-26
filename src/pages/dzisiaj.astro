@@ -112,7 +112,7 @@ const allDone = items.length > 0 && [...items, ...dueItems].every((item) => item
   ) : null}
   {!unavailable && (items.length > 0 || dueItems.length > 0 || laterItems.length > 0) ? (
     <div class:list={["mt-6", continuation.length === 0 && "lg:mt-0"]}>
-      <TodayList client:load items={items} dueItems={dueItems} laterItems={laterItems} />
+      <TodayList client:load items={items} dueItems={dueItems} laterItems={laterItems} day={day} />
     </div>
   ) : null}
 </AppPage>
