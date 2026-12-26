@@ -223,7 +223,8 @@ function MoveButton({
       disabled={disabled}
       onClick={onClick}
       aria-label={`${label}: ${item.title}`}
-      className="mt-3 lg:mt-0"
+      // Zapas na przyklejony pasek z dwoma zdaniami: przycisk z fokusem klawiatury nie chowa się pod nim.
+      className="mt-3 scroll-mb-28 lg:mt-0"
     >
       <Icon aria-hidden="true" />
       {label}
@@ -843,7 +844,7 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
                 className="group bg-card lg:bg-muted mt-3 rounded-2xl px-4 lg:px-6"
               >
                 <summary
-                  className={`flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl py-3 lg:min-h-14 ${focus}`}
+                  className={`flex min-h-12 cursor-pointer scroll-mb-28 list-none items-center justify-between gap-3 rounded-2xl py-3 lg:min-h-14 ${focus}`}
                 >
                   <span className="min-w-0">
                     <span className="block font-medium lg:font-semibold">Później</span>

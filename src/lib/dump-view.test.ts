@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dumpView, LATER_NOTE, laterNote, type DumpViewState } from "./dump-view";
+import { dumpView, LATER_NOTE, laterNote, makesRoomNote, type DumpViewState, waitingNote } from "./dump-view";
 
 const base: DumpViewState = { askConsent: false, hasProposal: false, hasFragments: false, editing: false };
 
@@ -82,5 +82,20 @@ describe("laterNote (uwaga Karoliny, 5.12)", () => {
 
   it("nie podaje liczby odłożonych spraw (reguła 2)", () => {
     expect(laterNote(3, 17)).not.toMatch(/\d/);
+  });
+});
+
+describe("zdania przy „Biorę to” (S-12)", () => {
+  it("bez spraw nie ma zdania, a krótkie tytuły są całe", () => {
+    expect(makesRoomNote([])).toBe("");
+    expect(waitingNote([])).toBe("");
+    expect(waitingNote(["Kawa"])).toBe("Na dziś są już trzy. W „Później” czeka: „Kawa”.");
+  });
+
+  it("z długich tytułów widać początek każdego, a nie tylko pierwszego", () => {
+    const long = ["Raport", "Prezent", "Przegląd"].map((title) => `${title} ${"bardzo długi opis ".repeat(5)}`);
+    const note = makesRoomNote(long);
+    for (const start of ["„Raport ", "„Prezent ", "„Przegląd "]) expect(note).toContain(start);
+    expect(note.length).toBeLessThan(160);
   });
 });

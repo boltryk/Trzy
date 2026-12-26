@@ -5,7 +5,7 @@ export const SAVE_NOTE_ID = "save-note";
 
 /**
  * Zdania o skutku zapisu przy „Biorę to” (na telefonie nad, na komputerze obok), przyklejone razem z przyciskiem.
- * Długie tytuły są przycięte, żeby pasek nie zasłonił kart; całe są w kartach i dla czytnika ekranu.
+ * Długie tytuły skraca dump-view.ts, a spraw jest tu najwyżej trzy, więc pasek nie zasłania kart.
  */
 export default function SaveNote({ lines, id = SAVE_NOTE_ID }: { lines: string[]; id?: string }) {
   return (
@@ -16,9 +16,7 @@ export default function SaveNote({ lines, id = SAVE_NOTE_ID }: { lines: string[]
       <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       <div className="flex min-w-0 flex-col gap-1">
         {lines.map((line) => (
-          <p key={line} className="line-clamp-2">
-            {line}
-          </p>
+          <p key={line}>{line}</p>
         ))}
       </div>
     </div>

@@ -3,7 +3,7 @@
 // sprawdzały te reguły bez renderowania komponentu (DumpFlow tylko z niej korzysta).
 
 // Limit 3 z fragments.ts, a nie z proposal.ts: tamten plik wciągnąłby zod do paczki przeglądarki.
-import { MAX_MANUAL } from "./fragments";
+import { MAX_MANUAL, truncate } from "./fragments";
 
 /** Główna akcja ekranu: jedyny fioletowy przycisk. */
 export type PrimaryAction = "sort" | "consent" | "accept" | "manual-save";
@@ -44,17 +44,20 @@ export function laterNote(todayCount: number, laterCount: number): string {
 /** Opis pod otwartym „Później”, gdy nowa sprawa nie zmieściła się obok planu (S-12): co z nią zrobić. */
 export const CROWDED_NOTE = "Na dziś są już trzy. Wybierz „Na dziś”, żeby którąś zamienić.";
 
+/** Każdy tytuł skrócony osobno: przycięcie całego zdania schowałoby sprawy, których nie ma już na kartach. */
+const MAX_NOTE_TITLE = 32;
+const quoted = (titles: string[]) =>
+  titles
+    .map((title) => (title.length > MAX_NOTE_TITLE ? `„${truncate(title, MAX_NOTE_TITLE - 1)}…”` : `„${title}”`))
+    .join(", ");
+
 /** Zdanie przy „Biorę to”: co z nowych spraw nie weszło na dziś. Lista niżej bywa pod krawędzią ekranu telefonu. */
 export const waitingNote = (titles: string[]) =>
-  titles.length === 0
-    ? ""
-    : `Na dziś są już trzy. W „Później” czeka: ${titles.map((title) => `„${title}”`).join(", ")}.`;
+  titles.length === 0 ? "" : `Na dziś są już trzy. W „Później” czeka: ${quoted(titles)}.`;
 
 /** Zdanie przy „Biorę to”: zrobione z planu, które schodzą z „Dzisiaj”, bo nowe sprawy zajmują ich miejsca (S-12). */
 export const makesRoomNote = (titles: string[]) =>
-  titles.length === 0
-    ? ""
-    : `Zrobione schodzi z listy i robi miejsce: ${titles.map((title) => `„${title}”`).join(", ")}.`;
+  titles.length === 0 ? "" : `Zrobione schodzi z listy i robi miejsce: ${quoted(titles)}.`;
 
 export function dumpView(state: DumpViewState): DumpView {
   // Karta zgody: jej przycisk jest jedyną główną akcją, drugi „Uporządkuj” pod nią znika (uwaga 1).

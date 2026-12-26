@@ -58,6 +58,8 @@ Porównanie z SQL: to `update … where wersja = ta, którą czytałem`, tylko w
 
 Poprawione: czekająca sprawa nie wracała na dziś (także w karcie otwartej od wczoraj), odznaczona gdzie indziej sprawa schodziła z listy bez słowa, komunikaty poza ekranem telefonu, luki w testach.
 
+Ponowny przegląd poprawek: sprawa z terminem odłożona świadomie wracała na dziś po zmianie planu, długie tytuły chowały się w zdaniu przy „Biorę to”, a przycisk z fokusem klawiatury pod paskiem. Wszystkie trzy poprawione.
+
 Zostaje świadomie:
 
 - **Sprawa odłożona z planu trafia do modelu jako tytuł z „Później”**, jak każda inna z tej listy. Wpisana drugi raz może więc zostać pominięta przez AI. „Na dziś” na stronie „Dzisiaj” daje PR 2.

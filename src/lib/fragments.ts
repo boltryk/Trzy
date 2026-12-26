@@ -53,7 +53,7 @@ export function splitFragments(text: string): string[] {
 }
 
 /** Przycięcie do `max` jednostek UTF-16 bez rozcinania pary zastępczej (emoji). */
-function truncate(s: string, max: number): string {
+export function truncate(s: string, max: number): string {
   if (s.length <= max) return s;
   const cut = s.slice(0, max);
   const last = cut.charCodeAt(cut.length - 1);

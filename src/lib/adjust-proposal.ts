@@ -26,11 +26,11 @@ function asToday(item: PlanDraftItem & { waiting?: boolean }): PlanDraftItem {
   return { ...rest, bucket: "today" };
 }
 
-const asLater = (item: PlanDraftItem, confirmed: boolean): PlanDraftItem => ({
-  ...item,
-  bucket: "later",
-  ...(confirmed ? { later_confirmed: true } : {}),
-});
+function asLater(item: PlanDraftItem & { waiting?: boolean }, confirmed: boolean): PlanDraftItem {
+  // Odłożona świadomie nie czeka już na miejsce: po zmianie planu nie może sama wrócić na dziś.
+  const { waiting: _waiting, ...rest } = item;
+  return { ...rest, bucket: "later", ...(confirmed ? { later_confirmed: true } : {}) };
+}
 
 /** Odłożona sprawa jest pierwsza w „Później”, żeby było widać, dokąd trafiła. */
 export function moveToLater<T extends AdjustableProposal>(proposal: T, item: PlanDraftItem, confirmed: boolean): T {

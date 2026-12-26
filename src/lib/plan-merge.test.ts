@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { moveToLater, swapToday } from "./adjust-proposal";
+import { confirmLater, moveToLater, moveToToday, swapToday } from "./adjust-proposal";
 import {
   dayRows,
   type DayItem,
@@ -174,6 +174,26 @@ describe("rejoinPlan: szkic i plan zmieniony gdzie indziej", () => {
     const merged = mergeIntoPlan([planned("a")], { today: [fresh("Kawa")], later: [] }, DAY);
     const put = moveToLater(merged, merged.today[1], false);
     expect(titles(rejoinPlan(put, [], DAY).later)).toEqual(["Kawa"]);
+  });
+
+  it("czekająca, którą użytkownik odłożył mimo terminu, już nie wraca sama", () => {
+    const urgent = fresh("Raport", "today", { is_hard: true, due_date: DAY });
+    const merged = mergeIntoPlan(plan, { today: [urgent], later: [] }, DAY);
+    expect(titles(waitingForPlace(merged))).toEqual(["Raport"]);
+    const put = confirmLater(merged, merged.later[0]);
+    expect(waitingForPlace(put)).toEqual([]);
+    const again = rejoinPlan(put, [planned("a"), planned("b"), planned("c", "done")], DAY);
+    expect(titles(again.today)).toEqual(["Plan a", "Plan b"]);
+    expect(titles(again.later)).toEqual(["Raport"]);
+  });
+
+  it("nic nie czeka, gdy jest wolne miejsce, a wzięta na dziś i znów odłożona nie wraca sama", () => {
+    const merged = mergeIntoPlan(plan, { today: [fresh("Kawa")], later: [] }, DAY);
+    const room = moveToLater(merged, merged.today[2], false);
+    expect(waitingForPlace(room)).toEqual([]);
+    const taken = moveToToday(room, room.later[1]);
+    expect(titles(taken.today)).toEqual(["Plan a", "Plan b", "Kawa"]);
+    expect(taken.today[2]).not.toHaveProperty("waiting");
   });
 
   it("sprawa z planu odłożona ręcznie nie wraca sama, gdy odhaczono inną", () => {
