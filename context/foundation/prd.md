@@ -123,9 +123,9 @@ Sięga po produkt rano przed startem dnia oraz w ciągu dnia, gdy wpadają nowe 
 ### Po teście na telefonie (26.12.2026)
 
 - FR-021: Użytkownik może w ciągu dnia zmieniać zatwierdzony plan: dołożyć sprawę z nowego zrzutu, wziąć sprawę z „Później” i odłożyć sprawę z „Dzisiaj”. Pozostałe sprawy planu zostają na miejscu, a limit 3 obowiązuje. Priority: must-have
-  > Dodane 2026-12-26 po raporcie testerki (priorytet do potwierdzenia przez autora). Dziś drugie „Biorę to” zastępuje cały plan, a „nowe sprawy w ciągu dnia” to jeden z dwóch momentów użycia z opisu problemu.
+  > Dodane 2026-12-26 po raporcie testerki, priorytet potwierdzony przez autora 26.12. Przed S-12 drugie „Biorę to” zastępowało cały plan, a „nowe sprawy w ciągu dnia” to jeden z dwóch momentów użycia z opisu problemu.
 - FR-022: Użytkownik po „Uporządkuj” widzi fragmenty zrzutu, które nie stały się sprawą, i może je dodać sam. Priority: must-have
-  > Dodane 2026-12-26 po raporcie testerki (priorytet do potwierdzenia przez autora). Dziś sprawa pominięta przez model albo odrzucona przez walidator znika z propozycji bez słowa. Ton neutralny: fragment może być emocją albo kontekstem, więc nie jest to błąd użytkownika ani zaległość.
+  > Dodane 2026-12-26 po raporcie testerki, priorytet potwierdzony przez autora 26.12. Dziś sprawa pominięta przez model albo odrzucona przez walidator znika z propozycji bez słowa. Ton neutralny: fragment może być emocją albo kontekstem, więc nie jest to błąd użytkownika ani zaległość.
 
 ## Non-Functional Requirements
 

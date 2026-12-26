@@ -4,7 +4,8 @@ import { AIProviderError, type AIProvider } from "./ai/provider";
 import { hasCurrentConsent, type ConsentStore } from "./consent";
 import { CONSENT_REQUIRED_MESSAGE } from "./consent-text";
 import { dayKey, type DayClock } from "./day";
-import { InvalidProposalError, validatePlan, validateProposal, type ProposalItem } from "./proposal";
+import type { PlannedItem } from "./plan-merge";
+import { InvalidProposalError, MAX_TODAY, validatePlan, validateProposal, type ProposalItem } from "./proposal";
 
 // Logika „Uporządkuj” i „Biorę to” bez HTTP i bez Supabase: endpointy w src/pages/api/ tylko
 // tłumaczą żądanie i odpowiedź, a baza jest za interfejsem PlanStore (adapter: plan-store.ts).
@@ -19,9 +20,23 @@ export interface PlanStore {
   /** Do 30 tytułów aktywnych pozycji z „Później”, najnowsze najpierw. */
   laterTitles(day: string): Promise<string[]>;
   recordRun(run: AiRun): Promise<void>;
-  /** Czy na ten dzień jest już plan, który „Dzisiaj” pokazuje. */
-  hasPlan(day: string): Promise<boolean>;
-  createPlan(content: string, day: string, items: PlanItem[]): Promise<void>;
+  /** Plan dnia, który „Dzisiaj” teraz pokazuje; pusta lista, gdy go nie ma. */
+  todayPlan(day: string): Promise<PlannedItem[]>;
+  /** Zapisuje zrzut i zmienia plan w jednej transakcji. Plan inny niż `seen` → StoreError `PLAN_CHANGED`. */
+  changePlan(change: PlanChange): Promise<void>;
+}
+
+/** Kod bazy (change_plan): plan zmienił się między odczytem a zapisem. */
+export const PLAN_CHANGED = "55000";
+
+export interface PlanChange {
+  day: string;
+  content: string;
+  items: PlanItem[];
+  /** Id spraw, z których składał się plan na ekranie użytkownika. */
+  seen: string[];
+  /** Co z niego zostaje i na którym miejscu; reszta idzie do „Później”. */
+  keep: { id: string; position: number }[];
 }
 
 export interface AiRun {
@@ -74,7 +89,8 @@ export const MESSAGES = {
   nothingToSave: "Nie ma czego zapisać. Uporządkuj tekst jeszcze raz.",
   tooMany: "Na dziś mieszczą się trzy sprawy. Odłóż jedną i spróbuj jeszcze raz.",
   deadline: "W „Później” jest sprawa z terminem na dziś. Weź ją na dziś albo odłóż jeszcze raz.",
-  planExists: "Na dziś jest już zapisany plan. Na razie nic się nie zmieniło.",
+  planChanged: "Plan na dziś zmienił się w międzyczasie. Sprawdź go i zatwierdź jeszcze raz.",
+  stalePage: "Na dziś jest już zapisany plan. Odśwież stronę; Twój tekst na niej zostanie.",
   saveFailed: "Nie udało się zapisać planu. Spróbuj jeszcze raz.",
   failed: "Coś poszło nie tak. Twój tekst zostaje w polu — spróbuj jeszcze raz.",
   consentRequired: CONSENT_REQUIRED_MESSAGE,
@@ -85,8 +101,35 @@ const proposalRequest = z.object({ dumpText });
 const planRequest = z.object({
   dumpText,
   items: z.array(z.unknown()).max(30),
-  // `false` = ekran nie pokazał zdania o zastąpieniu planu (S-16). Brak pola = strona otwarta przed tą zmianą, bez sprawdzania.
-  replaces_plan: z.boolean().optional(),
+  // Plan, który widział użytkownik (S-12). Brak pola = strona otwarta przed tą zmianą: zapis przejdzie tylko
+  // bez planu na dziś, bo tamten ekran nie pokazywał, co z nim będzie.
+  plan: z
+    .object({
+      seen: z.array(z.guid()).max(MAX_TODAY),
+      /** Które z nich były na ekranie zrobione: odznaczona w międzyczasie nie może zejść z listy bez słowa. */
+      done: z.array(z.guid()).max(MAX_TODAY),
+      keep: z
+        .array(
+          z.object({
+            id: z.guid(),
+            position: z
+              .number()
+              .int()
+              .min(0)
+              .max(MAX_TODAY - 1),
+          }),
+        )
+        .max(MAX_TODAY),
+      /** Odłożone z planu mimo terminu na dziś, z potwierdzeniem użytkownika (reguła 7). */
+      confirmed: z.array(z.guid()).max(MAX_TODAY),
+    })
+    .refine(
+      ({ seen, keep }) =>
+        new Set(keep.map((item) => item.id)).size === keep.length &&
+        new Set(keep.map((item) => item.position)).size === keep.length &&
+        keep.every((item) => seen.includes(item.id)),
+    )
+    .optional(),
 });
 
 const error = (status: number, message: string): ServiceResult => ({ status, body: { error: message } });
@@ -173,35 +216,81 @@ export async function runProposal(input: unknown, deps: ProposalDeps): Promise<S
   return result;
 }
 
+const sameIds = (a: string[], b: string[]) => a.length === new Set(b).size && b.every((id) => a.includes(id));
+
+/** Nowe sprawy na dziś zajmują wolne miejsca po kolei, obok tych, które zostają z planu. */
+function withPositions(today: ProposalItem[], later: ProposalItem[], taken: number[]): PlanItem[] {
+  const free = Array.from({ length: MAX_TODAY }, (_, place) => place).filter((place) => !taken.includes(place));
+  return [
+    ...today.map((item, index) => ({ ...item, position: free[index] })),
+    ...later.map((item, position) => ({ ...item, position })),
+  ];
+}
+
 /**
  * „Biorę to”: dane z przeglądarki są niezaufane, więc walidujemy je ponownie, z bieżącym dniem.
  * Podział ustalił użytkownik (S-02): serwer go nie poprawia, tylko odmawia, gdy łamie regułę 1 albo 7.
- * Tak samo odmawia, gdy ekran nie wiedział o planie na dziś (np. z telefonu), a zapis by go zastąpił (S-16).
+ * Nowe sprawy dołączają do planu dnia (S-12). Gdy plan jest inny niż ten, który widział użytkownik (np. zmienił go
+ * na telefonie), serwer odmawia i oddaje bieżący plan; to samo sprawdza baza w chwili zapisu.
  * Odmowa z powodu terminu podaje `day`, bo przeglądarka mogła liczyć dzień ze starej godziny (B3).
  */
 export async function runPlan(input: unknown, deps: PlanDeps): Promise<ServiceResult> {
   const parsed = planRequest.safeParse(input);
   if (!parsed.success) return error(400, MESSAGES.badDump);
+  const {
+    dumpText: content,
+    items,
+    plan: { seen, done, keep, confirmed } = { seen: [], done: [], keep: [], confirmed: [] },
+  } = parsed.data;
+
+  const changed = (plan: PlannedItem[]): ServiceResult =>
+    parsed.data.plan
+      ? { status: 409, body: { error: MESSAGES.planChanged, code: "plan_changed", plan } }
+      : { status: 409, body: { error: MESSAGES.stalePage, code: "plan_changed" } };
 
   const today = dayKey((deps.now ?? (() => new Date()))(), deps.clock);
-  const plan = validatePlan({ items: parsed.data.items }, parsed.data.dumpText, today);
-  if (!plan.ok) {
-    return plan.reason === "limit"
-      ? { status: 422, body: { error: MESSAGES.tooMany, code: "too_many_today" } }
-      : { status: 409, body: { error: MESSAGES.deadline, code: "deadline_unconfirmed", day: today } };
-  }
-  if (plan.today.length + plan.later.length === 0) return error(422, MESSAGES.nothingToSave);
-
-  const items: PlanItem[] = [
-    ...plan.today.map((item, position) => ({ ...item, position })),
-    ...plan.later.map((item, position) => ({ ...item, position })),
-  ];
   try {
-    if (parsed.data.replaces_plan === false && (await deps.store.hasPlan(today))) {
-      return { status: 409, body: { error: MESSAGES.planExists, code: "plan_exists" } };
+    const current = await deps.store.todayPlan(today);
+    const idsOf = (items: PlannedItem[]) => items.map((item) => item.id);
+    const doneNow = current.filter((item) => item.status === "done");
+    if (!sameIds(idsOf(current), seen) || !sameIds(idsOf(doneNow), done)) return changed(current);
+
+    const stays = new Set(keep.map((item) => item.id));
+    const plan = validatePlan({ items }, content, today, {
+      kept: current.filter((item) => stays.has(item.id)),
+      // Zrobiona schodzi z listy bez pytania o termin, bo nie ma już czego pilnować.
+      putOff: current
+        .filter((item) => !stays.has(item.id) && item.status === "active")
+        .map((item) => ({ ...item, later_confirmed: confirmed.includes(item.id) })),
+    });
+    if (!plan.ok) {
+      return plan.reason === "limit"
+        ? { status: 422, body: { error: MESSAGES.tooMany, code: "too_many_today" } }
+        : { status: 409, body: { error: MESSAGES.deadline, code: "deadline_unconfirmed", day: today } };
     }
-    await deps.store.createPlan(parsed.data.dumpText, today, items);
+    if (plan.today.length + plan.later.length === 0) return error(422, MESSAGES.nothingToSave);
+
+    await deps.store.changePlan({
+      day: today,
+      content,
+      items: withPositions(
+        plan.today,
+        plan.later,
+        keep.map((item) => item.position),
+      ),
+      seen,
+      keep,
+    });
   } catch (err) {
+    if (err instanceof StoreError && err.code === PLAN_CHANGED) {
+      // Ktoś zapisał między naszym odczytem a zapisem: oddajemy to, co jest teraz.
+      try {
+        return changed(await deps.store.todayPlan(today));
+      } catch (readErr) {
+        logStoreError("plan.reread.failed", readErr);
+        return error(500, MESSAGES.saveFailed);
+      }
+    }
     logStoreError("plan.create.failed", err);
     return error(500, MESSAGES.saveFailed);
   }

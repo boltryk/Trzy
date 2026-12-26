@@ -98,10 +98,19 @@ async function requestProposal() {
   return { status: ok ? 200 : result.status || 0, location: ok ? "" : JSON.stringify(proposal) };
 }
 
-// „Biorę to”: zapis przez create_plan na prawdziwym Supabase (adapter plan-store.ts, RLS).
+// Plan, który widzi ekran „Wpisz” (S-12): id spraw z „Dzisiaj” bieżącego użytkownika i które z nich są zrobione.
+async function seenPlan() {
+  const { cards } = await todayCardTags();
+  return { seen: cards.map((card) => card.id), done: cards.filter((c) => c.status === "done").map((c) => c.id) };
+}
+
+// „Biorę to”: zapis przez change_plan na prawdziwym Supabase (adapter plan-store.ts, RLS). Cały dotychczasowy plan
+// jest odkładany (z potwierdzeniem terminu), więc drugi zapis daje znowu trzy sprawy, a pierwsze są w „Później”.
 async function savePlan() {
   const items = [...(proposal?.today ?? []), ...(proposal?.later ?? [])];
-  const result = await request("/api/plan", { method: "POST", json: { dumpText: SAMPLE_DUMP, items } });
+  const shown = await seenPlan();
+  const plan = { ...shown, keep: [], confirmed: shown.seen };
+  const result = await request("/api/plan", { method: "POST", json: { dumpText: SAMPLE_DUMP, items, plan } });
   const ok = result.status === 200 && result.body?.redirect === "/dzisiaj";
   return { status: ok ? 200 : result.status || 0, location: ok ? "" : JSON.stringify(result.body) };
 }
@@ -123,7 +132,7 @@ const planRefused =
 const todayCards = (html) =>
   [...html.matchAll(/<li\b[^>]*data-testid="today-item"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
 
-// Reguła 1 przy odczycie: po dwóch „Biorę to” jednego dnia /dzisiaj pokazuje 3 pozycje najnowszego planu, nie 6.
+// Reguła 1: po dwóch „Biorę to” jednego dnia /dzisiaj pokazuje 3 pozycje, nie 6, bo pierwsze zostały odłożone.
 async function todayShowsLatestPlan() {
   const response = await fetch(BASE_URL + "/dzisiaj", { redirect: "manual", headers: { Cookie: cookieHeader() } });
   const html = await response.text();
@@ -346,6 +355,11 @@ const withdrawConsent = () => request("/api/consent", { method: "DELETE", json: 
 // S-03 (FR-009, reguła 5): ręczny plan bez AI. Pozycja ma kształt manualItem z src/lib/fragments.ts
 // (smoke celowo nie importuje kodu aplikacji): fragment tekstu jako tytuł i jako source_text.
 const MANUAL_FRAGMENT = "Kupić karmę dla Sadika";
+const [SECOND_FRAGMENT, THIRD_FRAGMENT, FOURTH_FRAGMENT] = [
+  "Umówić przegląd auta",
+  "Przeczytać artykuł o śnie",
+  "Odpisać Michałowi w sprawie weekendu",
+];
 const manualItem = (fragment) => ({
   title: fragment,
   next_action: "Zacznij od najmniejszego kroku.",
@@ -385,7 +399,27 @@ const signInC = asC(() =>
 );
 const requestLinkC = asC(() => request("/api/auth/signin", { method: "POST", form: { email: emailC } }));
 
-const saveManualPlan = (items) => request("/api/plan", { method: "POST", json: { dumpText: SAMPLE_DUMP, items } });
+const saveManualPlan = (items, plan) =>
+  request("/api/plan", { method: "POST", json: { dumpText: SAMPLE_DUMP, items, plan } });
+
+// S-12 (FR-021): kolejny zrzut tego dnia. `change` decyduje, co z planem widzianym na stronie; brak planu to porażka,
+// bo krok miał dokładać do czegoś.
+const addToPlan = (fragment, change) => async () => {
+  const shown = await seenPlan();
+  if (shown.seen.length === 0) return { status: 0, location: "no plan to add to" };
+  return saveManualPlan([manualItem(fragment)], { ...shown, confirmed: [], ...change(shown.seen) });
+};
+const keepAll = (seen) => ({ keep: seen.map((id, position) => ({ id, position })) });
+const keepNothing = () => ({ keep: [] });
+
+// Tytuły w kartach planu, dokładnie te i w tej kolejności; w diagnostyce sama liczba kart (reguła 6).
+const todayShows = (titles) => async () => {
+  const response = await fetch(BASE_URL + "/dzisiaj", { redirect: "manual", headers: { Cookie: cookieHeader() } });
+  const cards = todayCards(await response.text());
+  const ok =
+    response.status === 200 && cards.length === titles.length && titles.every((title, n) => cards[n].includes(title));
+  return { status: ok ? 200 : response.status, location: ok ? "" : `cards=${String(cards.length)}` };
+};
 
 // Pozytywny strażnik wcześniejszego „0 kart” B: po ręcznym planie B widzi dokładnie 1 kartę z tym fragmentem.
 async function todayOfBShowsManualItem() {
@@ -618,10 +652,10 @@ const steps = [
     { status: 409 },
   ],
   ["plan is saved", () => savePlan(), { status: 200 }],
-  // S-16: strona nie wiedziała o planie (np. z drugiego urządzenia), więc serwer nie zastępuje go po cichu.
+  // S-12: ekran nie wiedział o planie (np. z drugiego urządzenia), więc serwer nie zmienia go po cichu.
   [
-    "unannounced replacement of today's plan is refused",
-    planRefused((item) => item, 409, "plan_exists", { replaces_plan: false }),
+    "saving over a plan the screen has not seen is refused",
+    planRefused((item) => item, 409, "plan_changed", { plan: { seen: [], done: [], keep: [], confirmed: [] } }),
     { status: 409 },
   ],
   ["second plan the same day is saved", () => savePlan(), { status: 200 }],
@@ -671,9 +705,21 @@ const steps = [
   ["user B today shows the manual item", asB(todayOfBShowsManualItem), { status: 200 }],
   [
     "manual item quoting text outside the dump is refused",
-    asB(() => saveManualPlan([manualItem("Zjeść obiad z prezydentem")])),
+    asB(addToPlan("Zjeść obiad z prezydentem", keepAll)),
     { status: 422 },
   ],
+  // S-12: strażnikiem odmowy wyżej jest ten sam krok z fragmentem ze zrzutu. Potem plan rośnie do trzech i dalej nie.
+  ["user B adds a second item to the plan", asB(addToPlan(SECOND_FRAGMENT, keepAll)), { status: 200 }],
+  ["user B today shows both items in order", asB(todayShows([MANUAL_FRAGMENT, SECOND_FRAGMENT])), { status: 200 }],
+  ["user B adds a third item", asB(addToPlan(THIRD_FRAGMENT, keepAll)), { status: 200 }],
+  ["fourth item for today is refused", asB(addToPlan(FOURTH_FRAGMENT, keepAll)), { status: 422 }],
+  [
+    "user B today still shows three items",
+    asB(todayShows([MANUAL_FRAGMENT, SECOND_FRAGMENT, THIRD_FRAGMENT])),
+    { status: 200 },
+  ],
+  ["user B puts the whole plan off for a new item", asB(addToPlan(FOURTH_FRAGMENT, keepNothing)), { status: 200 }],
+  ["user B today shows only the new item", asB(todayShows([FOURTH_FRAGMENT])), { status: 200 }],
   ["dump of A is unchanged after B tried", () => historyShowsEdit(), { status: 200 }],
   // S-08: „Usuń wszystkie dane” na osobnym użytkowniku C, przed końcowymi krokami destrukcyjnymi A.
   [

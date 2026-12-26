@@ -53,7 +53,7 @@ export function splitFragments(text: string): string[] {
 }
 
 /** Przycięcie do `max` jednostek UTF-16 bez rozcinania pary zastępczej (emoji). */
-function truncate(s: string, max: number): string {
+export function truncate(s: string, max: number): string {
   if (s.length <= max) return s;
   const cut = s.slice(0, max);
   const last = cut.charCodeAt(cut.length - 1);
@@ -71,3 +71,6 @@ export function manualItem(fragment: string): ProposalItem {
     due_date: null,
   };
 }
+
+/** Czy sprawa pochodzi z ręcznego wyboru, a nie od AI (ekran nie daje jej koloru propozycji). */
+export const isManualItem = (item: { next_action: string }) => item.next_action === MANUAL_NEXT_ACTION;

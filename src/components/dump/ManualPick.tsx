@@ -4,12 +4,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MAX_MANUAL } from "@/lib/fragments";
 
-import ReplacesPlanNote, { REPLACES_PLAN_ID } from "./ReplacesPlanNote";
 import { DESKTOP_PILL, SAVE_BAR } from "./save-bar";
 
 // Tryb bez AI (FR-009, reguła 5): użytkownik sam wybiera do 3 fragmentów swojego zrzutu na dziś.
 // Komponent tylko zbiera wybór; kiedy go pokazać i jak zapisać, decyduje DumpFlow.
-// Limit 3 pilnuje UI (czwarte pole zablokowane) i drugi raz serwer (walidator i create_plan, reguła 1).
+// Limit 3 pilnuje UI (czwarte pole zablokowane) i drugi raz serwer (walidator i change_plan, reguła 1).
 // Koncepcja A · Agenda: fragmenty jako wiersze-pigułki z natywnym, okrągłym polem wyboru (appearance-none,
 // semantyka i klawiatura bez zmian), ptaszek jako ikona nałożona przez peer-checked; zablokowane pola
 // bez przezroczystości tekstu, tylko kolorem tokenu muted-foreground.
@@ -18,11 +17,11 @@ interface Props {
   fragments: string[];
   onSave: (selected: string[]) => void;
   busy: boolean;
-  /** Na dziś jest już plan, a zapis go zastąpi (S-16). */
-  replacesPlan: boolean;
+  /** Na dziś jest już plan: wybór dołączy do niego, więc najpierw pokazujemy wszystko razem (S-12). */
+  joinsPlan: boolean;
 }
 
-export default function ManualPick({ fragments, onSave, busy, replacesPlan }: Props) {
+export default function ManualPick({ fragments, onSave, busy, joinsPlan }: Props) {
   // Wybór po indeksie, żeby kolejność zapisu była kolejnością z tekstu, nie kolejnością kliknięć.
   const [selected, setSelected] = useState<number[]>([]);
   const full = selected.length >= MAX_MANUAL;
@@ -78,17 +77,15 @@ export default function ManualPick({ fragments, onSave, busy, replacesPlan }: Pr
         })}
       </ul>
       <div className={SAVE_BAR}>
-        {replacesPlan ? <ReplacesPlanNote /> : null}
         <Button
           type="button"
-          aria-describedby={replacesPlan ? REPLACES_PLAN_ID : undefined}
           disabled={busy || selected.length === 0}
           onClick={() => {
             onSave(selected.map((i) => fragments[i]));
           }}
           className={`min-h-12 w-full text-base shadow-lg ${DESKTOP_PILL}`}
         >
-          {busy ? "Zapisuję…" : "Biorę te rzeczy"}
+          {busy ? "Zapisuję…" : joinsPlan ? "Pokaż z planem" : "Biorę te rzeczy"}
         </Button>
       </div>
     </section>

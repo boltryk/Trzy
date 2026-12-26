@@ -2,8 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { SWITCHABLE_STATUSES } from "./item-status";
 import { freshLaterFilter, withoutOlderCopies } from "./later";
-import { StoreError, type AiRun, type PlanItem, type PlanStore } from "./plan-service";
-import { hasTodayPlan, TodayReadError } from "./today-plan";
+import { StoreError, type AiRun, type PlanChange, type PlanStore } from "./plan-service";
+import { readPlan, TodayReadError } from "./today-plan";
 
 // Adapter PlanStore na kliencie Supabase z sesją użytkownika: każde zapytanie przechodzi przez RLS.
 // Nigdy service_role (F3 z przeglądu fazy 1). Z błędów przenosimy tylko `code`.
@@ -52,16 +52,32 @@ export function supabaseStore(db: SupabaseClient, userId: string): PlanStore {
       if (error) fail(error);
     },
 
-    async hasPlan(day: string) {
+    async todayPlan(day: string) {
       try {
-        return await hasTodayPlan(db, userId, day);
+        const plan = await readPlan(db, userId, day);
+        // Tylko pola dla ekranu „Wpisz”: ten plan trafia też do odpowiedzi 409.
+        return plan.map(({ id, title, next_action, is_hard, due_date, status }) => ({
+          id,
+          title,
+          next_action,
+          is_hard,
+          due_date,
+          status,
+        }));
       } catch (error) {
         return fail(error instanceof TodayReadError ? error : null);
       }
     },
 
-    async createPlan(content: string, day: string, items: PlanItem[]) {
-      const { error } = await db.rpc("create_plan", { p_content: content, p_day_key: day, p_items: items });
+    // Funkcja SQL (security invoker, RLS): limit 3 dla całego dnia i zgodność z `seen` w jednej transakcji.
+    async changePlan({ day, content, items, seen, keep }: PlanChange) {
+      const { error } = await db.rpc("change_plan", {
+        p_day_key: day,
+        p_seen: seen,
+        p_plan: keep,
+        p_content: content,
+        p_items: items,
+      });
       if (error) fail(error);
     },
   };

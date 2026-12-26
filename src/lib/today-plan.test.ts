@@ -9,9 +9,9 @@ import {
   dueFromLater,
   isLater,
   laterFrom,
-  latestPlan,
+  dayPlan,
   loadDay,
-  planOrder,
+  readPlan,
   type DayRow,
 } from "./today-plan";
 
@@ -37,66 +37,44 @@ const row = (
   bucket,
   status,
   day_key: DAY,
-  planned_at: created,
   ...over,
 });
 
 const ids = (items: { id: string }[]) => items.map((i) => i.id);
 
-describe("planOrder", () => {
-  it("sortuje planned_at desc, potem created_at desc, potem dump_id asc", () => {
-    const rows = [
-      row("b", 0, "2026-11-29T08:00:00Z"),
-      row("a", 0, "2026-11-29T08:00:00Z"),
-      row("c", 0, "2026-11-29T09:00:00Z", "today", "active", { planned_at: "2026-11-29T07:00:00Z" }),
-      row("d", 0, "2026-11-29T06:00:00Z", "today", "active", { planned_at: "2026-11-29T10:00:00Z" }),
-    ];
-    expect(ids([...rows].sort(planOrder))).toEqual(["d-0", "a-0", "b-0", "c-0"]);
-  });
-
-  // F3 z przeglądu implementacji: PostgREST obcina zera ułamka sekundy, a localeCompare stawia „.” przed „+”.
-  // Kolejność ma być czasowa, jak `order by planned_at desc` w take_for_today.
-  it("porównuje znaczniki czasu jako czas, także z ułamkiem sekundy i bez niego", () => {
-    const rows = [
-      row("whole", 0, "2026-12-04T11:00:00+00:00", "today", "active", { planned_at: "2026-12-04T12:00:00+00:00" }),
-      row("frac", 0, "2026-12-04T11:00:00+00:00", "today", "active", { planned_at: "2026-12-04T12:00:00.5+00:00" }),
-    ];
-    expect(ids([...rows].sort(planOrder))).toEqual(["frac-0", "whole-0"]);
-  });
-});
-
-describe("latestPlan", () => {
+describe("dayPlan", () => {
   it("zwraca pustą listę bez planu", () => {
-    expect(latestPlan([], DAY)).toEqual([]);
+    expect(dayPlan([], DAY)).toEqual([]);
   });
 
-  it("po dwóch planach jednego dnia pokazuje tylko najnowszy (reguła 1)", () => {
+  it("łączy sprawy z różnych zrzutów, w kolejności miejsc (S-12)", () => {
     const rows = [
       row("drugi", 2, "2026-11-29T12:00:00Z"),
-      row("drugi", 0, "2026-11-29T12:00:00Z"),
-      row("drugi", 1, "2026-11-29T12:00:00Z"),
-      row("pierwszy", 0, "2026-11-29T08:00:00Z"),
       row("pierwszy", 1, "2026-11-29T08:00:00Z"),
-      row("pierwszy", 2, "2026-11-29T08:00:00Z"),
+      row("pierwszy", 0, "2026-11-29T08:00:00Z"),
     ];
-    expect(ids(latestPlan(rows, DAY))).toEqual(["drugi-0", "drugi-1", "drugi-2"]);
+    expect(ids(dayPlan(rows, DAY))).toEqual(["pierwszy-0", "pierwszy-1", "drugi-2"]);
+  });
+
+  // „Weź na dziś” zostawia miejsca z różnych planów, więc remis jest możliwy; SQL: position, created_at, id.
+  it("remis miejsc rozstrzyga czas utworzenia liczony jako czas, potem id", () => {
+    const rows = [
+      row("c", 0, "2026-12-04T12:00:00.5+00:00"),
+      row("b", 0, "2026-12-04T12:00:00+00:00"),
+      row("a", 0, "2026-12-04T12:00:00+00:00"),
+    ];
+    expect(ids(dayPlan(rows, DAY))).toEqual(["a-0", "b-0", "c-0"]);
   });
 
   it("nigdy nie zwraca więcej niż 3 pozycji", () => {
     const rows = [0, 1, 2, 3].map((p) => row("jeden", p, "2026-11-29T08:00:00Z"));
-    expect(ids(latestPlan(rows, DAY))).toEqual(["jeden-0", "jeden-1", "jeden-2"]);
+    expect(ids(dayPlan(rows, DAY))).toEqual(["jeden-0", "jeden-1", "jeden-2"]);
   });
 
-  it("najnowszy plan bez pozycji na dziś daje puste „Dzisiaj”, nie wskrzesza starszego (F1)", () => {
-    const rows = [
-      row("wieczorny", 0, "2026-11-29T18:00:00Z", "later"),
-      row("wieczorny", 1, "2026-11-29T18:00:00Z", "later"),
-      row("poranny", 0, "2026-11-29T08:00:00Z"),
-      row("poranny", 1, "2026-11-29T08:00:00Z"),
-    ];
-    // Strażnik: bez wieczornego planu poranny jest planem dnia.
-    expect(ids(latestPlan(rows.slice(2), DAY))).toEqual(["poranny-0", "poranny-1"]);
-    expect(latestPlan(rows, DAY)).toEqual([]);
+  it("sprawa odłożona do „Później” nie jest w planie, a reszta zostaje", () => {
+    const rows = [row("rano", 0, "2026-11-29T08:00:00Z", "later"), row("rano", 1, "2026-11-29T08:00:00Z")];
+    expect(ids(dayPlan(rows, DAY))).toEqual(["rano-1"]);
+    expect(dayPlan(rows.slice(0, 1), DAY)).toEqual([]);
   });
 
   it("pomija wiersze z innego dnia", () => {
@@ -104,19 +82,19 @@ describe("latestPlan", () => {
       row("dzis", 0, "2026-11-29T08:00:00Z"),
       row("wczoraj", 0, "2026-11-28T20:00:00Z", "today", "active", { day_key: YESTERDAY }),
     ];
-    expect(ids(latestPlan(rows, DAY))).toEqual(["dzis-0"]);
-    expect(latestPlan(rows.slice(1), DAY)).toEqual([]);
+    expect(ids(dayPlan(rows, DAY))).toEqual(["dzis-0"]);
+    expect(dayPlan(rows.slice(1), DAY)).toEqual([]);
   });
 
   it("zwraca zrobione pozycje planu razem z ich statusem", () => {
     const rows = [row("jeden", 0, "2026-11-29T08:00:00Z"), row("jeden", 1, "2026-11-29T08:00:00Z", "today", "done")];
-    expect(latestPlan(rows, DAY).map((r) => [r.id, r.status])).toEqual([
+    expect(dayPlan(rows, DAY).map((r) => [r.id, r.status])).toEqual([
       ["jeden-0", "active"],
       ["jeden-1", "done"],
     ]);
   });
 
-  it("pomija pozycje „Później”, odrzucone i zarchiwizowane z najnowszego planu", () => {
+  it("pomija pozycje „Później”, odrzucone i zarchiwizowane z tego dnia", () => {
     const rows = [
       row("jeden", 0, "2026-11-29T08:00:00Z"),
       row("jeden", 1, "2026-11-29T08:00:00Z", "today", "dismissed"),
@@ -124,7 +102,7 @@ describe("latestPlan", () => {
       row("jeden", 3, "2026-11-29T08:00:00Z", "later"),
     ];
     // Strażnik: ta sama funkcja widzi aktywną pozycję z tego planu.
-    expect(ids(latestPlan(rows, DAY))).toEqual(["jeden-0"]);
+    expect(ids(dayPlan(rows, DAY))).toEqual(["jeden-0"]);
   });
 
   it("limit 3 liczy też zrobione", () => {
@@ -134,19 +112,18 @@ describe("latestPlan", () => {
       row("jeden", 2, "2026-11-29T08:00:00Z"),
       row("jeden", 3, "2026-11-29T08:00:00Z"),
     ];
-    expect(latestPlan(rows, DAY).map((r) => [r.id, r.status])).toEqual([
+    expect(dayPlan(rows, DAY).map((r) => [r.id, r.status])).toEqual([
       ["jeden-0", "done"],
       ["jeden-1", "done"],
       ["jeden-2", "active"],
     ]);
   });
 
-  it("zwraca pozycje bez pól bucket, day_key i planned_at, ze statusem", () => {
-    const [item] = latestPlan([row("jeden", 0, "2026-11-29T08:00:00Z")], DAY);
+  it("zwraca pozycje bez pól bucket i day_key, ze statusem", () => {
+    const [item] = dayPlan([row("jeden", 0, "2026-11-29T08:00:00Z")], DAY);
     expect(item.status).toBe("active");
     expect(Object.keys(item)).not.toContain("bucket");
     expect(Object.keys(item)).not.toContain("day_key");
-    expect(Object.keys(item)).not.toContain("planned_at");
   });
 });
 
@@ -218,29 +195,35 @@ describe("dayView (nowy dzień o 4:00, S-05)", () => {
     expect(ids(view.continuation)).toEqual(["wczoraj-0", "wczoraj-2"]);
   });
 
-  it("kontynuacja bierze tylko najnowszy plan sprzed dnia", () => {
+  it("kontynuacja bierze plan z ostatniego dnia, z dowolnych zrzutów", () => {
     const rows = [
       row("przedwczoraj", 0, "2026-11-27T09:00:00Z", "today", "active", { day_key: "2026-11-27" }),
-      yesterday("rano", 0, "active", { planned_at: "2026-11-28T08:00:00Z" }),
-      yesterday("wieczor", 0, "active", { planned_at: "2026-11-28T19:00:00Z" }),
+      yesterday("wieczor", 1),
+      yesterday("rano", 0),
     ];
-    expect(ids(dayView(rows, DAY).continuation)).toEqual(["wieczor-0"]);
+    expect(ids(dayView(rows, DAY).continuation)).toEqual(["rano-0", "wieczor-1"]);
   });
 
-  it("dwa plany dziś: starszy aktywny „today” jest w „Później”, a jego is_hard ≤ dziś w terminach (F2)", () => {
-    const older = [
-      row("poranny", 0, "2026-11-29T08:00:00Z", "today", "active", { is_hard: true, due_date: DAY }),
-      row("poranny", 1, "2026-11-29T08:00:00Z"),
-      row("poranny", 2, "2026-11-29T08:00:00Z", "today", "done", { is_hard: true, due_date: DAY }),
+  it("gdy ostatniego dnia wszystko odłożono, starszy plan nie wraca na kartę", () => {
+    const rows = [
+      row("przedwczoraj", 0, "2026-11-27T09:00:00Z", "today", "active", { day_key: "2026-11-27" }),
+      yesterday("wczoraj", 0, "active", { bucket: "later" }),
     ];
-    const newer = [row("popoludniowy", 0, "2026-11-29T14:00:00Z"), row("popoludniowy", 1, "2026-11-29T14:00:00Z")];
-    const view = dayView([...older, ...newer], DAY);
-    const planIds = new Set(ids(view.plan));
-    expect(ids(view.plan)).toEqual(["popoludniowy-0", "popoludniowy-1"]);
-    expect(isLater(older[0], planIds)).toBe(true);
-    expect(isLater(older[1], planIds)).toBe(true);
-    expect(isLater(newer[0], planIds)).toBe(false);
+    expect(dayView(rows, DAY).continuation).toEqual([]);
+    // Strażnik: bez wczorajszego dnia starszy plan jest kandydatem.
+    expect(ids(dayView(rows.slice(0, 1), DAY).continuation)).toEqual(["przedwczoraj-0"]);
+  });
+
+  it("sprawa odłożona z planu jest w „Później”, a jej twardy termin na dziś w terminach (F2)", () => {
+    const rows = [
+      row("poranny", 0, "2026-11-29T08:00:00Z", "later", "active", { is_hard: true, due_date: DAY }),
+      row("poranny", 1, "2026-11-29T08:00:00Z", "later"),
+      row("popoludniowy", 0, "2026-11-29T14:00:00Z"),
+    ];
+    const view = dayView(rows, DAY);
+    expect(ids(view.plan)).toEqual(["popoludniowy-0"]);
     expect(ids(view.due)).toEqual(["poranny-0"]);
+    expect(ids(view.later)).toEqual(["poranny-1"]);
     expect(view.continuation).toEqual([]);
   });
 
@@ -255,12 +238,12 @@ describe("dayView (nowy dzień o 4:00, S-05)", () => {
     expect(ids(view.continuation)).toEqual(["wczoraj-2"]);
   });
 
-  it("zrobione (z wczoraj, ze starszego planu dnia, z „Później”) nie wracają ani do terminów, ani do kontynuacji", () => {
+  it("zrobione (z wczoraj, zdjęte z planu, z „Później”) nie wracają ani do terminów, ani do kontynuacji", () => {
     const hard = { is_hard: true, due_date: DAY };
     const rows = [
       yesterday("wczoraj", 0, "done", hard),
       yesterday("wczoraj", 1, "done"),
-      row("poranny", 0, "2026-11-29T08:00:00Z", "today", "done", hard),
+      row("poranny", 0, "2026-11-29T08:00:00Z", "later", "done", hard),
       row("poranny", 1, "2026-11-29T08:00:00Z", "later", "done", hard),
       row("popoludniowy", 0, "2026-11-29T14:00:00Z"),
     ];
@@ -277,33 +260,11 @@ describe("dayView (nowy dzień o 4:00, S-05)", () => {
     expect(ids(active.continuation)).toEqual(["wczoraj-1"]);
   });
 
-  it("najnowszy plan dnia bez pozycji „today” daje pusty plan (F1)", () => {
-    const rows = [
-      row("poranny", 0, "2026-11-29T08:00:00Z"),
-      row("wieczorny", 0, "2026-11-29T18:00:00Z", "later"),
-      yesterday("wczoraj", 0),
-    ];
-    const view = dayView(rows, DAY);
-    expect(view.plan).toEqual([]);
-    expect(ids(view.continuation)).toEqual(["wczoraj-0"]);
-  });
-
-  it("grupa przeniesiona (stary dump i created_at, nowy planned_at) wygrywa z dzisiejszym planem bez „today”", () => {
-    const moved = [0, 1].map((p) =>
-      row("wczorajszy", p, "2026-11-28T09:00:00Z", "today", "active", { planned_at: "2026-11-29T15:00:00Z" }),
-    );
-    const todayLater = row("dzisiejszy", 0, "2026-11-29T10:00:00Z", "later");
-    // Strażnik: bez nowego planned_at przeniesiona grupa przegrywa (stare created_at) i plan jest pusty.
-    const stale = moved.map((r) => ({ ...r, planned_at: r.created_at }));
-    expect(dayView([...stale, todayLater], DAY).plan).toEqual([]);
-    expect(ids(dayView([...moved, todayLater], DAY).plan)).toEqual(["wczorajszy-0", "wczorajszy-1"]);
-  });
-
   it("wiersze w dowolnej kolejności (i zdublowane z kilku zapytań) dają ten sam wynik", () => {
     const rows = [
       row("drugi", 1, "2026-11-29T12:00:00Z"),
       row("drugi", 0, "2026-11-29T12:00:00Z"),
-      row("pierwszy", 0, "2026-11-29T08:00:00Z", "today", "active", { is_hard: true, due_date: DAY }),
+      row("pierwszy", 0, "2026-11-29T08:00:00Z", "later", "active", { is_hard: true, due_date: DAY }),
       row("pierwszy", 1, "2026-11-29T08:00:00Z", "later", "active", { is_hard: true, due_date: "2026-11-27" }),
       yesterday("wczoraj", 0),
       yesterday("wczoraj", 1),
@@ -348,7 +309,7 @@ describe("laterFrom i „Później” w dayView (S-06)", () => {
       row("nowy", 0, T2),
       row("nowy", 0, T2, "later", "active", { id: "nowy-l0", title: "na potem" }),
       row("nowy", 1, T2, "later", "active", { id: "nowy-l1", title: "bank", is_hard: true, due_date: DAY }),
-      row("rano", 0, T1),
+      row("rano", 0, T1, "later"),
       row("wczoraj", 0, "2026-11-28T08:00:00Z", "today", "active", { day_key: YESTERDAY }),
     ];
     const view = dayView(rows, DAY);
@@ -421,7 +382,7 @@ describe("laterFrom i „Później” w dayView (S-06)", () => {
   });
 });
 
-// Atrapa PostgREST w pamięci: wykonuje eq/lt/lte/gte/or/order/limit na tablicy wierszy, żeby test sprawdzał
+// Atrapa PostgREST w pamięci: wykonuje eq/in/lt/lte/gte/or/order/limit na tablicy wierszy, żeby test sprawdzał
 // zapytania loadDay (w tym limity), a nie tylko czystą funkcję dayView.
 type Cell = string | number | boolean | null;
 type Row = Record<string, Cell>;
@@ -435,6 +396,7 @@ function fakeDb(rows: DayRow[]): SupabaseClient {
     const builder = {
       select: () => builder,
       eq: (col: string, v: unknown) => (filters.push((r) => r[col] === v), builder),
+      in: (col: string, v: unknown[]) => (filters.push((r) => v.includes(r[col])), builder),
       lt: (col: string, v: string) => (filters.push((r) => r[col] !== null && text(r[col]) < v), builder),
       lte: (col: string, v: string) => (filters.push((r) => r[col] !== null && text(r[col]) <= v), builder),
       gte: (col: string, v: string) => (filters.push((r) => r[col] !== null && text(r[col]) >= v), builder),
@@ -478,7 +440,6 @@ describe("loadDay", () => {
         is_hard: true,
         due_date: "2026-11-15",
         day_key: "2026-11-01",
-        planned_at: "2026-11-01T08:00:00Z",
       }),
     );
     const today = row("bank", 0, "2026-11-20T08:00:00Z", "later", "active", {
@@ -486,14 +447,12 @@ describe("loadDay", () => {
       is_hard: true,
       due_date: DAY,
       day_key: "2026-11-20",
-      planned_at: "2026-11-20T08:00:00Z",
     });
     // Wczorajszy plan wypełnia całe okno zapytania o poprzedni plan (30 wierszy), więc bank i zaległe
     // są osiągalne tylko przez zapytanie terminów — jak u kogoś, kto codziennie robi zrzuty.
     const yesterday = Array.from({ length: 30 }, (_, n) =>
       row("y", n, "2026-11-28T08:00:00Z", "later", "active", {
         day_key: "2026-11-28",
-        planned_at: "2026-11-28T08:00:00Z",
       }),
     );
     const view = await loadDay(fakeDb([...overdue, today, ...yesterday]), "u1", DAY);
@@ -546,5 +505,31 @@ describe("loadDay", () => {
       DAY,
     );
     expect(ids(view.later)).toEqual(["swieza-0", "stara-z-data-0"]);
+  });
+
+  // S-12: jednego dnia może być kilka zrzutów, więc „Później” z wczoraj nie może wypchnąć wczorajszego planu z limitu.
+  it("plan z wczoraj jest na karcie kontynuacji także przy ponad 30 sprawach z tego dnia", async () => {
+    const later = Array.from({ length: 40 }, (_, n) =>
+      row("a", n, "2026-11-28T08:00:00Z", "later", "active", { day_key: YESTERDAY }),
+    );
+    const plan = [
+      row("b", 0, "2026-11-28T18:00:00Z", "today", "active", { day_key: YESTERDAY }),
+      row("c", 1, "2026-11-28T19:00:00Z", "today", "active", { day_key: YESTERDAY }),
+    ];
+    const view = await loadDay(fakeDb([...later, ...plan]), "u1", DAY);
+    expect(ids(view.continuation)).toEqual(["b-0", "c-1"]);
+  });
+});
+
+describe("readPlan", () => {
+  it("oddaje sam plan dnia, bez spraw z „Później”, z innych dni i cudzych statusów", async () => {
+    const rows = [
+      row("b", 1, "2026-11-29T12:00:00Z", "today", "done"),
+      row("a", 0, "2026-11-29T08:00:00Z"),
+      row("a", 2, "2026-11-29T08:00:00Z", "later"),
+      row("a", 3, "2026-11-29T08:00:00Z", "today", "dismissed"),
+      row("w", 0, "2026-11-28T08:00:00Z", "today", "active", { day_key: YESTERDAY }),
+    ];
+    expect(ids(await readPlan(fakeDb(rows), "u1", DAY))).toEqual(["a-0", "b-1"]);
   });
 });

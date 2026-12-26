@@ -6,11 +6,11 @@ import {
   clearDraft,
   createDirtyFlag,
   DRAFT_PREFIX,
-  type DraftProposal,
   type DraftStorage,
   loadDraft,
   saveDraft,
 } from "./draft";
+import type { DayProposal } from "./plan-merge";
 
 /** Magazyn w pamięci o kształcie `Storage` (testy działają w node, bez przeglądarki). */
 class MemoryStorage implements DraftStorage {
@@ -43,7 +43,7 @@ const BEFORE_FOUR = new Date("2026-11-29T02:59:00Z");
 const AT_FOUR = new Date("2026-11-29T03:00:00Z");
 
 const TEXT = "Zadzwonić do mamy, oddać książkę";
-const PROPOSAL: DraftProposal = {
+const PROPOSAL: DayProposal = {
   today: [
     {
       title: "Zadzwonić do mamy",
@@ -67,6 +67,18 @@ const PROPOSAL: DraftProposal = {
 };
 
 describe("saveDraft / loadDraft", () => {
+  it("pamięta, która sprawa jest z zapisanego planu, a zepsute id odrzuca (S-12)", () => {
+    const storage = new MemoryStorage();
+    const planned = { ...PROPOSAL.today[0], source_text: "", plan_id: "p1" };
+    const proposal = { ...PROPOSAL, today: [planned, ...PROPOSAL.today] };
+    saveDraft(storage, USER, { text: TEXT, proposal }, MORNING, DEFAULT_CLOCK);
+    expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)?.proposal).toEqual(proposal);
+
+    const raw = storage.getItem(`${DRAFT_PREFIX}${USER}`) ?? "";
+    storage.setItem(`${DRAFT_PREFIX}${USER}`, raw.replace('"plan_id":"p1"', '"plan_id":1'));
+    expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)).toBeNull();
+  });
+
   it("zapisuje i odczytuje tekst z propozycją pod kluczem użytkownika", () => {
     const storage = new MemoryStorage();
     saveDraft(storage, USER, { text: TEXT, proposal: PROPOSAL }, MORNING, DEFAULT_CLOCK);

@@ -1,18 +1,19 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import type { ItemStatus } from "./item-status";
+import { SWITCHABLE_STATUSES, type ItemStatus } from "./item-status";
 import { freshLaterFilter, withoutOlderCopies } from "./later";
 import { MAX_TODAY } from "./proposal";
 
-/** Jeden plan ma najwyżej 30 pozycji (MAX_ITEMS w proposal.ts), więc 30 wierszy mieści całą grupę planu. */
+/** Plan ma najwyżej 3 pozycje (pilnuje tego change_plan), więc tyle wierszy na pewno go mieści, z zapasem. */
 const MAX_PLAN_ROWS = 30;
 
 /** Najwięcej minionych terminów w sekcji pod planem (terminy na dziś bez limitu); reszta jest w „Później” (S-06). */
 const MAX_DUE_ROWS = 20;
 
 // Widok dnia liczony przy odczycie (S-05, decyzje 2 i 3): bez crona i bez zapisu przy otwarciu /dzisiaj.
-// Plan dnia = najnowsza grupa (day_key, dump_id) według planned_at. create_plan pilnuje limitu 3 w jednym
-// wywołaniu; dwa „Biorę to” tego samego dnia dałyby 6 pozycji, więc reguła 1 jest egzekwowana tu przy odczycie.
+// Plan dnia = pozycje „today” z tego dnia, z dowolnych zrzutów (S-12). Limitu 3 pilnuje baza przy zapisie
+// (change_plan), a odczyt jest drugą linią obrony. Lustro SQL: change_plan i take_for_today w migracji
+// 20261226150000_plan_across_dumps.sql; zmiana tutaj wymaga zmiany tam (i odwrotnie).
 // Niezrobione pozycje spoza bieżącego planu to „Później” (isLater), także wczorajsze pozycje „today”.
 
 export interface TodayItem {
@@ -33,8 +34,6 @@ export type DayRow = Omit<TodayItem, "status"> & {
   bucket: "today" | "later";
   status: string;
   day_key: string;
-  /** Chwila wejścia pozycji do planu dnia; „Weź na dziś” ustawia ją na nowo (stare created_at zostaje). */
-  planned_at: string;
 };
 
 export interface DayView {
@@ -48,42 +47,24 @@ export interface DayView {
 const isShownStatus = (status: string): status is ItemStatus => status === "active" || status === "done";
 
 const toItem = (
-  { bucket: _bucket, status: _status, day_key: _dayKey, planned_at: _plannedAt, ...item }: DayRow,
+  { bucket: _bucket, status: _status, day_key: _dayKey, ...item }: DayRow,
   status: ItemStatus,
 ): TodayItem => ({ ...item, status });
-
-/**
- * Kolejność „najnowszy plan pierwszy”: planned_at desc, created_at desc, dump_id asc.
- * Lustro SQL: funkcja take_for_today (migracja 20261204130000_take_for_today.sql, faza 3) wybiera
- * najnowszy plan dnia tak samo. Zmiana tutaj wymaga zmiany tam (i odwrotnie).
- */
-export function planOrder(a: DayRow, b: DayRow): number {
-  return (
-    toTime(b.planned_at) - toTime(a.planned_at) ||
-    toTime(b.created_at) - toTime(a.created_at) ||
-    a.dump_id.localeCompare(b.dump_id)
-  );
-}
 
 // Czas, nie tekst: PostgREST obcina zera ułamka sekundy („…:00+00:00” obok „…:00.5+00:00”),
 // a porównanie napisów stawiałoby je w innej kolejności niż Postgres (F3 z przeglądu implementacji).
 const toTime = (value: string) => Date.parse(value);
 
-const sameGroup = (a: DayRow, b: DayRow) => a.day_key === b.day_key && a.dump_id === b.dump_id;
+/** Kolejność w planie: miejsce, a przy remisie (sprawy wzięte z różnych planów) starsza pierwsza. */
+const planOrder = (a: DayRow, b: DayRow) =>
+  a.position - b.position || toTime(a.created_at) - toTime(b.created_at) || a.id.localeCompare(b.id);
 
-/**
- * Plan dnia: najnowsza grupa wierszy z day_key === day (dowolny koszyk i status), z niej pozycje „today”
- * aktywne i zrobione, najwyżej 3. Najnowszy plan bez pozycji na dziś daje puste „Dzisiaj”, nie wskrzesza
- * starszego planu (F1 z przeglądu fazy 4 S-01).
- */
-export function latestPlan(rows: DayRow[], day: string): TodayItem[] {
-  const dayRows = rows.filter((row) => row.day_key === day).sort(planOrder);
-  if (dayRows.length === 0) return [];
-  const newest = dayRows[0];
+/** Plan dnia: pozycje „today” z tego dnia, aktywne i zrobione, z dowolnego zrzutu, najwyżej 3. */
+export function dayPlan(rows: DayRow[], day: string): TodayItem[] {
   // Zrobione liczą się do limitu 3 tak samo jak aktywne; dismissed i archived pomijamy.
-  return dayRows
-    .filter((row) => sameGroup(row, newest) && row.bucket === "today" && isShownStatus(row.status))
-    .sort((a, b) => a.position - b.position)
+  return rows
+    .filter((row) => row.day_key === day && row.bucket === "today" && isShownStatus(row.status))
+    .sort(planOrder)
     .slice(0, MAX_TODAY)
     .map((row) => toItem(row, row.status as ItemStatus));
 }
@@ -130,19 +111,18 @@ export function dueFromLater(rows: DayRow[], day: string, plan: TodayItem[]): To
 }
 
 /**
- * Kandydaci do „Z wczoraj możesz kontynuować”: najnowsza grupa sprzed dnia (day_key desc, potem planOrder),
- * z niej aktywne pozycje „today” bez tych z sekcji terminów (jedna pozycja w jednym miejscu), najwyżej 3.
+ * Kandydaci do „Z wczoraj możesz kontynuować”: aktywne pozycje „today” z ostatniego dnia sprzed `day`, w którym
+ * cokolwiek jest, bez tych z sekcji terminów (jedna pozycja w jednym miejscu), najwyżej 3.
  */
 export function continuationFrom(rows: DayRow[], day: string, due: TodayItem[]): TodayItem[] {
-  const before = rows
-    .filter((row) => row.day_key < day)
-    .sort((a, b) => b.day_key.localeCompare(a.day_key) || planOrder(a, b));
-  if (before.length === 0) return [];
-  const newest = before[0];
+  const before = rows.filter((row) => row.day_key < day);
+  const lastDay = before.reduce((last, row) => (row.day_key > last ? row.day_key : last), "");
   const dueIds = new Set(due.map((item) => item.id));
   return before
-    .filter((row) => sameGroup(row, newest) && row.bucket === "today" && row.status === "active" && !dueIds.has(row.id))
-    .sort((a, b) => a.position - b.position)
+    .filter(
+      (row) => row.day_key === lastDay && row.bucket === "today" && row.status === "active" && !dueIds.has(row.id),
+    )
+    .sort(planOrder)
     .slice(0, MAX_TODAY)
     .map((row) => toItem(row, "active"));
 }
@@ -159,7 +139,8 @@ export function laterFrom(rows: DayRow[], day: string, shown: TodayItem[]): Toda
       (a, b) =>
         toTime(b.created_at) - toTime(a.created_at) ||
         a.dump_id.localeCompare(b.dump_id) ||
-        // W jednym zrzucie numeracja jest osobna dla „today” i „later”: najpierw sprawy, które były w planie.
+        // W jednym zrzucie numeracja jest osobna dla „today” i „later”: najpierw sprawy z planu poprzedniego dnia.
+        // Odłożona z planu ma numer z planu, więc staje obok sprawy z „Później” o tym samym numerze.
         b.bucket.localeCompare(a.bucket) ||
         a.position - b.position,
     );
@@ -169,7 +150,7 @@ export function laterFrom(rows: DayRow[], day: string, shown: TodayItem[]): Toda
 /** Plan, terminy, kandydaci do kontynuacji i „Później” z jednego zbioru wierszy (duplikaty z kilku zapytań po id). */
 export function dayView(rows: DayRow[], day: string): DayView {
   const unique = [...new Map(rows.map((row) => [row.id, row])).values()];
-  const plan = latestPlan(unique, day);
+  const plan = dayPlan(unique, day);
   const due = dueFromLater(unique, day, plan);
   const continuation = continuationFrom(unique, day, due);
   // Karta z wczoraj jest na ekranie tylko przy pustym planie; w innym razie jej sprawy są w „Później”.
@@ -185,29 +166,31 @@ export class TodayReadError extends Error {
 }
 
 const DAY_ROW_COLUMNS =
-  "id, dump_id, title, next_action, is_hard, due_date, position, created_at, bucket, status, day_key, planned_at";
+  "id, dump_id, title, next_action, is_hard, due_date, position, created_at, bucket, status, day_key";
 
-/** Wiersze dnia, najnowszy plan pierwszy: z nich `latestPlan` wybiera plan. */
-const rowsOf = (db: SupabaseClient, userId: string, day: string) =>
+/** Wiersze planu dnia; reszta spraw z tego dnia przychodzi z zapytaniami o „Później” i zrobione. */
+const planRows = (db: SupabaseClient, userId: string, day: string) =>
   db
     .from("items")
     .select(DAY_ROW_COLUMNS)
     .eq("user_id", userId)
     .eq("day_key", day)
-    .order("planned_at", { ascending: false })
+    .eq("bucket", "today")
+    .in("status", [...SWITCHABLE_STATUSES])
+    .order("position")
     .limit(MAX_PLAN_ROWS);
 
-/** Czy „Dzisiaj” pokazuje teraz jakiś plan (S-16): ten sam odczyt i ta sama reguła co na stronie. */
-export async function hasTodayPlan(db: SupabaseClient, userId: string, day: string): Promise<boolean> {
-  const { data, error } = await rowsOf(db, userId, day);
+/** Sam plan dnia (S-12), dla ekranu „Wpisz” i dla zapisu: ten sam odczyt i ta sama reguła co na „Dzisiaj”. */
+export async function readPlan(db: SupabaseClient, userId: string, day: string): Promise<TodayItem[]> {
+  const { data, error } = await planRows(db, userId, day);
   if (error) throw new TodayReadError(error.code);
-  return latestPlan(data, day).length > 0;
+  return dayPlan(data, day);
 }
 
 /** Klient z sesją użytkownika (RLS). Tylko odczyt. Z błędu przenosimy tylko `code` (reguła 6). */
 export async function loadDay(db: SupabaseClient, userId: string, day: string): Promise<DayView> {
   const [today, fresh, done, previous] = await Promise.all([
-    rowsOf(db, userId, day),
+    planRows(db, userId, day),
     // Wszystko, co aktywne i widoczne (S-06): sprawy z 14 dni, z datą od dziś i minione twarde terminy.
     // Bez własnego limitu (PostgREST oddaje do 1000 wierszy) i bez filtra bucket: zaległe nie mogą wypchnąć
     // terminu na dziś (F1 z przeglądu S-05, reguła 7), a sprawa ze starszego planu dnia albo z wczoraj też jest
@@ -229,16 +212,15 @@ export async function loadDay(db: SupabaseClient, userId: string, day: string): 
       .eq("status", "done")
       .or(freshLaterFilter(day))
       .order("created_at", { ascending: false }),
-    // Sortowanie trzyma grupę planu w jednym ciągu, a grupa ma najwyżej 30 wierszy.
+    // Ostatni dzień sprzed dzisiaj, jego „today” na początku („today” > „later”), więc limit nie utnie planu.
     db
       .from("items")
       .select(DAY_ROW_COLUMNS)
       .eq("user_id", userId)
       .lt("day_key", day)
       .order("day_key", { ascending: false })
-      .order("planned_at", { ascending: false })
-      .order("created_at", { ascending: false })
-      .order("dump_id")
+      .order("bucket", { ascending: false })
+      .order("position")
       .limit(MAX_PLAN_ROWS),
   ]);
   const results = [today, fresh, done, previous];

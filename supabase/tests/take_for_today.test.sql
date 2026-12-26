@@ -15,7 +15,7 @@ create extension if not exists pgtap with schema extensions;
 
 set local search_path = public, extensions;
 
-select plan(17);
+select plan(19);
 
 insert into auth.users (id, instance_id, aud, role, email, created_at, updated_at)
 values
@@ -215,6 +215,34 @@ select throws_ok(
   'P0002'::char(5),
   null::text,
   'ponowne wzięcie u właściciela → P0002'
+);
+
+-- S-12: plan dnia łączy zrzuty. Najnowszy zrzut dnia D ma tylko „później”, a sprawa na dziś jest ze starszego.
+insert into public.dumps (id, content, created_at)
+values ('d2000000-0000-4000-8000-000000000007', 'Zrzut U2 najnowszy', timestamptz '2040-01-10 09:00:00+00');
+
+insert into public.items (id, dump_id, bucket, status, title, next_action, source_text, day_key, position, created_at, planned_at)
+values
+  ('b2000000-0000-4000-8000-000000000071', 'd2000000-0000-4000-8000-000000000007', 'later', 'active',
+   'Najnowsza później', 'p', 'Zrzut', date '2026-12-10', 0, timestamptz '2040-01-10 09:00:00+00', timestamptz '2040-01-10 09:00:00+00');
+
+select throws_ok(
+  $$ select public.take_for_today(array['b2000000-0000-4000-8000-000000000092']::uuid[], date '2026-12-10') $$,
+  '55000'::char(5),
+  null::text,
+  'plan ze starszego zrzutu też blokuje (reguła 1 dla całego dnia)'
+);
+
+-- Dzień później kandydatami są sprawy z planu dnia D z obu zrzutów naraz.
+update public.items set bucket = 'today', position = 1 where id = 'b2000000-0000-4000-8000-000000000071';
+
+select is(
+  public.take_for_today(
+    array['b2000000-0000-4000-8000-000000000091', 'b2000000-0000-4000-8000-000000000071']::uuid[],
+    date '2026-12-11'
+  ),
+  2,
+  'kontynuacja bierze sprawy z dwóch zrzutów jednego dnia'
 );
 
 select * from finish();

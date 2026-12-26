@@ -2,12 +2,13 @@
 import { CircleAlert } from "lucide-react";
 
 import MovedNote from "@/components/dump/MovedNote";
-import ReplacesPlanNote from "@/components/dump/ReplacesPlanNote";
+import SaveNote from "@/components/dump/SaveNote";
 import ContinueCard, { ContinueCardView } from "@/components/today/ContinueCard";
 import TodayList, { ActionBar, ItemCard } from "@/components/today/TodayList";
 import { buttonVariants } from "@/components/ui/button";
 import Layout from "@/layouts/Layout.astro";
 import type { TodayItem } from "@/lib/today-plan";
+import { makesRoomNote, waitingNote } from "@/lib/dump-view";
 import { STAGE_SURFACE } from "@/lib/stage";
 import { SAVE_ERROR } from "@/lib/today-undo";
 
@@ -208,10 +209,15 @@ const heading = "text-sm font-semibold tracking-widest text-muted-foreground upp
           </p>
           <TodayList client:load items={[]} dueItems={[]} laterItems={column.laterItems} />
 
-          <h3 class:list={[heading, "mt-8"]}>10. Nowy plan zastąpi obecny</h3>
-          <p class="mt-2 text-sm">Gdy na dziś jest już plan: zdanie przy „Biorę to”, na telefonie i na komputerze.</p>
+          <h3 class:list={[heading, "mt-8"]}>10. Zrobiona sprawa robi miejsce</h3>
+          <p class="mt-2 text-sm">
+            Gdy nowa sprawa dołącza do planu, w którym nie ma już wolnego miejsca: zdanie przy „Biorę to”.
+          </p>
           <div class="mt-3">
-            <ReplacesPlanNote id={`${column.theme}-replaces-plan`} />
+            <SaveNote
+              id={`${column.theme}-save-note`}
+              lines={[makesRoomNote(["Kupić karmę"]), waitingNote(["Umówić przegląd auta"])]}
+            />
           </div>
 
           <h3 class:list={[heading, "mt-8"]}>11. Pole koloru na komputerze</h3>
