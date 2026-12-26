@@ -38,15 +38,30 @@ const toDayItem = ({ id, status: _status, ...item }: PlannedItem): DayItem => ({
   plan_id: id,
 });
 
+const isNew = (item: DayItem) => item.plan_id === undefined;
+
+/** Czy jest co dołożyć do planu. */
+export const hasNew = ({ today, later }: DayProposal) => [...today, ...later].some(isNew);
+
 /** Klucz listy na ekranie: sprawa z planu ma id, nowa ma cytat ze zrzutu. */
 export const rowKey = (item: DayItem) => item.plan_id ?? item.source_text + item.title;
+
+const sameThing = (item: { title: string; due_date: string | null }) =>
+  `${item.title.trim().toLowerCase()}|${item.due_date ?? ""}`;
 
 /**
  * Nowe sprawy dołączają za tymi z planu, które są jeszcze do zrobienia. Gdy nie ma miejsca dla wszystkich,
  * pierwszeństwo mają terminy na dziś (reguła 1), a reszta idzie na początek „Później”. Plan się nie zmienia.
+ * Sprawa wpisana drugi raz (ten sam tytuł i data), którą plan już ma do zrobienia, jest tylko w planie.
  */
-export function mergeIntoPlan(plan: PlannedItem[], next: DayProposal, day: string): DayProposal {
+export function mergeIntoPlan(plan: PlannedItem[], proposal: DayProposal, day: string): DayProposal {
   const current = plan.filter((item) => item.status === "active").map(toDayItem);
+  const planned = new Set(current.map(sameThing));
+  const isKnown = (item: DayItem) => planned.has(sameThing(item));
+  const next = {
+    today: proposal.today.filter((item) => !isKnown(item)),
+    later: proposal.later.filter((item) => !isKnown(item)),
+  };
   const free = Math.max(0, MAX_MANUAL - current.length);
   const urgentFirst = [
     ...next.today.filter((item) => isUrgent(item, day)),
@@ -62,6 +77,12 @@ export function mergeIntoPlan(plan: PlannedItem[], next: DayProposal, day: strin
   };
 }
 
+/** Czy jakaś sprawa, która miała być na dziś, czeka w „Później”, bo zabrakło miejsca. */
+export function waitsForPlace(merged: DayProposal, proposal: DayProposal): boolean {
+  const wanted = new Set(proposal.today.filter(isNew).map(rowKey));
+  return merged.later.some((item) => wanted.has(rowKey(item)));
+}
+
 /**
  * Ta sama propozycja przy planie odczytanym na nowo (szkic po przeładowaniu, plan zmieniony na innym urządzeniu).
  * Gdy do zrobienia są te same sprawy, zostają też przeniesienia użytkownika; inaczej łączymy od nowa.
@@ -71,7 +92,6 @@ export function rejoinPlan(proposal: DayProposal, plan: PlannedItem[], day: stri
   const linked = [...proposal.today, ...proposal.later].flatMap((item) => item.plan_id ?? []);
   const samePlan = linked.length === active.size && new Set(linked).size === linked.length;
   if (samePlan && linked.every((id) => active.has(id)) && proposal.today.length <= MAX_MANUAL) return proposal;
-  const isNew = (item: DayItem) => item.plan_id === undefined;
   return mergeIntoPlan(plan, { today: proposal.today.filter(isNew), later: proposal.later.filter(isNew) }, day);
 }
 
@@ -101,7 +121,6 @@ export function dayRows(plan: PlannedItem[], today: DayItem[]): DayRow[] {
 
 /** Co wysyła „Biorę to”: nowe sprawy oraz plan, który widział użytkownik, i co z niego zostaje na którym miejscu. */
 export function planRequest(plan: PlannedItem[], proposal: DayProposal) {
-  const isNew = (item: DayItem) => item.plan_id === undefined;
   return {
     items: [...proposal.today, ...proposal.later].filter(isNew),
     plan: {

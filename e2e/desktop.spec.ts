@@ -9,7 +9,6 @@ import { islandsReady, reload, signIn, sortDump, takePlan, TODAY_TITLES } from "
 const box = (page: Page) => page.getByRole("textbox", { name: "Co masz teraz w głowie?" });
 const h1 = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
 const stage = (page: Page, name: string) => page.locator(`[data-stage="${name}"]`);
-const NOTE = "Ten plan zastąpi obecny. Niezrobione sprawy poczekają w „Później”.";
 const DONE = "Na dziś zrobione. Reszta może poczekać.";
 
 test("od pustego dnia do planu: pole koloru mówi, na jakim jesteś etapie", async ({ page }) => {
@@ -30,8 +29,6 @@ test("od pustego dnia do planu: pole koloru mówi, na jakim jesteś etapie", asy
   await expect(stage(page, "proposal")).toBeVisible();
   await expect(h1(page, "Propozycja na dziś")).toBeVisible();
   await expect(page.locator("[data-stage-slot]").getByTestId("dump-collapsed")).toContainText("Kupić karmę dla Sadika");
-  // Pierwszy plan niczego nie zastępuje.
-  await expect(page.getByText(NOTE)).toHaveCount(0);
 
   // „Popraw tekst” wraca do pisania; propozycja zostaje, dopóki tekst się nie zmieni.
   await page.getByRole("button", { name: "Popraw tekst" }).click();
@@ -66,64 +63,6 @@ test("zdanie na koniec dnia pojawia się dopiero, gdy wszystko jest zrobione", a
 
   await page.getByRole("checkbox", { name: TODAY_TITLES[1] }).click();
   await expect(page.getByText(DONE)).toBeHidden();
-});
-
-test("drugi plan tego dnia mówi, że zastąpi obecny", async ({ page }) => {
-  await signIn(page);
-  await sortDump(page);
-  await takePlan(page);
-
-  await page.getByRole("link", { name: "Wpisz", exact: true }).click();
-  await islandsReady(page);
-  await box(page).fill(SAMPLE_DUMP);
-  await expect(page.getByText(NOTE)).toHaveCount(0);
-  await page.getByRole("button", { name: "Uporządkuj", exact: true }).click();
-  await expect(page.getByText(NOTE)).toBeInViewport();
-  await expect(page.getByRole("button", { name: "Biorę to" })).toHaveAccessibleDescription(NOTE);
-
-  // Tak samo bez AI: tekst, którego model nie rozumie, daje wybór fragmentów. To nie jest propozycja, więc bez lawendy.
-  await page.getByRole("button", { name: "Popraw tekst" }).click();
-  await box(page).fill("Umyć okna, podlać kwiaty");
-  await page.getByRole("button", { name: "Uporządkuj", exact: true }).click();
-  await page.getByRole("button", { name: "Wybierz sam do 3 rzeczy" }).click();
-  await expect(page.getByRole("button", { name: "Biorę te rzeczy" })).toHaveAccessibleDescription(NOTE);
-  await expect(page.getByText(NOTE)).toBeInViewport();
-  await expect(stage(page, "start")).toBeVisible();
-});
-
-test("plan z innego okna nie znika bez uprzedzenia", async ({ page, context }) => {
-  await signIn(page);
-  await sortDump(page);
-
-  // Szkic zapisuje się z opóźnieniem: druga karta otwarta wcześniej nie miałaby propozycji (padło w CI, PR #68).
-  const draftHasProposal = () =>
-    page.evaluate(
-      (title) =>
-        Object.keys(window.localStorage).some(
-          (key) => key.startsWith("trzy:draft:") && window.localStorage.getItem(key)?.includes(title),
-        ),
-      TODAY_TITLES[0],
-    );
-  await expect.poll(draftHasProposal).toBe(true);
-
-  // Druga karta zapisuje plan ze wspólnego szkicu; pierwsza dalej myśli, że dzień jest pusty.
-  const other = await context.newPage();
-  await other.goto("/");
-  await islandsReady(other);
-  await takePlan(other);
-  await other.getByRole("checkbox", { name: TODAY_TITLES[0] }).click();
-  await expect(other.getByRole("status").filter({ hasText: /Zrobione/ })).toBeVisible();
-
-  await page.getByRole("button", { name: "Biorę to" }).click();
-  await expect(page.getByText(NOTE)).toBeInViewport();
-  await expect(page.getByText("Na dziś jest już zapisany plan.")).toBeVisible();
-  await reload(other);
-  await expect(other.getByRole("checkbox", { name: TODAY_TITLES[0] })).toBeChecked();
-
-  // Drugie kliknięcie jest już świadome.
-  await takePlan(page);
-  await expect(page.getByTestId("today-item")).toHaveCount(3);
-  await expect(page.getByRole("checkbox", { name: TODAY_TITLES[0] })).not.toBeChecked();
 });
 
 test("zwężenie okna w połowie pracy niczego nie gubi", async ({ page }) => {

@@ -50,12 +50,24 @@ export async function signIn(page: Page) {
   await islandsReady(page);
 }
 
+const SAMPLE_LINES = SAMPLE_DUMP.split("\n");
+/** Linie SAMPLE_DUMP, z których MockProvider robi kolejne sprawy: trzy na dziś i dwie na później. */
+export const [REPORT_LINE, REPLY_LINE, CAT_FOOD_LINE, CAR_LINE, ARTICLE_LINE] = SAMPLE_LINES;
+
 /** Zrzut → zgoda na AI → propozycja. Zostawia ekran przed „Biorę to”. */
-export async function sortDump(page: Page) {
-  await page.getByRole("textbox", { name: "Co masz teraz w głowie?" }).fill(SAMPLE_DUMP);
+export async function sortDump(page: Page, text = SAMPLE_DUMP) {
+  await page.getByRole("textbox", { name: "Co masz teraz w głowie?" }).fill(text);
   await page.getByRole("button", { name: "Uporządkuj", exact: true }).click();
   await page.getByRole("button", { name: "Zgadzam się i porządkuj" }).click();
   await expect(page.getByRole("button", { name: "Biorę to" })).toBeVisible();
+}
+
+/** Kolejny zrzut tego samego dnia (zgoda już jest). MockProvider daje sprawy tylko z linii, które są w tekście. */
+export async function sortAnother(page: Page, ...lines: string[]) {
+  await page.goto("/");
+  await islandsReady(page);
+  await page.getByRole("textbox", { name: "Co masz teraz w głowie?" }).fill(lines.join("\n"));
+  await page.getByRole("button", { name: "Uporządkuj", exact: true }).click();
 }
 
 export async function takePlan(page: Page) {

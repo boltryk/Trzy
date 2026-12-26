@@ -6,11 +6,13 @@ import {
   type DayItem,
   type DayProposal,
   doneInPlan,
+  hasNew,
   mergeIntoPlan,
   type PlannedItem,
   planRequest,
   readPlanned,
   rejoinPlan,
+  waitsForPlace,
 } from "./plan-merge";
 
 const DAY = "2026-12-26";
@@ -54,6 +56,24 @@ describe("mergeIntoPlan (FR-021)", () => {
       ["Kawa", "later"],
       ["Książki", "later"],
     ]);
+  });
+
+  it("mówi, że coś czeka na miejsce, tylko gdy sprawa miała być na dziś", () => {
+    const plan = [planned("a"), planned("b")];
+    const next = (...today: DayItem[]) => ({ today, later: [fresh("Książki", "later")] });
+    const waits = (proposal: DayProposal) => waitsForPlace(mergeIntoPlan(plan, proposal, DAY), proposal);
+    expect(waits(next(fresh("Kawa")))).toBe(false);
+    expect(waits(next(fresh("Kawa"), fresh("Herbata")))).toBe(true);
+  });
+
+  it("sprawa wpisana drugi raz jest tylko w planie, a zrobioną można wpisać od nowa", () => {
+    const plan = [planned("a"), planned("b", "done")];
+    const again = { today: [fresh(" plan A "), fresh("Plan b")], later: [] };
+    expect(shown(plan, mergeIntoPlan(plan, again, DAY))).toEqual(["Plan a", "✓ Plan b", "Plan b"]);
+    expect(hasNew(mergeIntoPlan(plan, { today: [fresh("Plan a")], later: [] }, DAY))).toBe(false);
+    // Ten sam tytuł z inną datą to inna sprawa (jak w „Później”).
+    const dated = { today: [fresh("Plan a", "today", { due_date: "2026-12-30" })], later: [] };
+    expect(hasNew(mergeIntoPlan(plan, dated, DAY))).toBe(true);
   });
 
   it("jedno wolne miejsce dostaje termin na dziś, choć jest dalej na liście", () => {

@@ -34,11 +34,13 @@ import {
   type DayProposal,
   dayRows,
   doneInPlan,
+  hasNew,
   type PlannedItem,
   planRequest,
   readPlanned,
   rejoinPlan,
   rowKey,
+  waitsForPlace,
 } from "@/lib/plan-merge";
 import type { ProposalItem } from "@/lib/proposal";
 import { useStage } from "@/lib/stage";
@@ -76,6 +78,7 @@ const EMPTY_PROPOSAL =
   "Nie udało się wyłowić z tekstu konkretnych spraw. Dopisz coś własnymi słowami i spróbuj jeszcze raz.";
 const MAX_CHARS = 5000;
 const SAVE_DELAY_MS = 300;
+const ALL_PLANNED = "To wszystko jest już w planie na dziś.";
 const NO_FRAGMENTS = "W tekście nie ma jeszcze rzeczy do wybrania. Dopisz coś własnymi słowami.";
 
 /**
@@ -177,8 +180,12 @@ function ItemCard({ item, n, children }: { item: DayItem; n?: number; children?:
           <p className="font-semibold break-words lg:text-xl lg:tracking-tight lg:text-pretty 2xl:text-2xl">
             {item.title}
           </p>
-          <p className="text-muted-foreground mt-1 text-sm break-words lg:text-base">{item.next_action}</p>
-          {planned ? <p className="text-sky-ink mt-2 text-xs font-medium">Już w planie</p> : null}
+          {/* Sprawę z planu użytkownik już zna: krótsza karta zostawia miejsce nowej, żeby było ją widać od razu. */}
+          {planned ? (
+            <p className="text-sky-ink mt-1 text-sm font-medium lg:text-base">Już w planie</p>
+          ) : (
+            <p className="text-muted-foreground mt-1 text-sm break-words lg:text-base">{item.next_action}</p>
+          )}
           {item.is_hard && item.due_date ? (
             <p className="bg-peach-surface text-peach-ink ring-peach-ink/20 mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1">
               <CalendarDays aria-hidden="true" className="size-3.5 shrink-0" />
@@ -275,7 +282,8 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad }
     const draft = storage && userId ? loadDraft(storage, userId, new Date(), clock) : null;
     if (draft) {
       setText(draft.text);
-      setProposal(draft.proposal && rejoinPlan(draft.proposal, planOnLoad, dayKey(new Date(), clock)));
+      const joined = draft.proposal && rejoinPlan(draft.proposal, planOnLoad, dayKey(new Date(), clock));
+      setProposal(joined && hasNew(joined) ? joined : null);
       setRestored(true);
     }
     setDraftLoaded(true);
@@ -381,8 +389,12 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad }
   /** Nowe sprawy dołączają do planu na dziś; te, które się nie mieszczą, czekają w otwartym „Później”. */
   function showWithPlan(next: DayProposal, current = plan) {
     const merged = rejoinPlan(next, current, dayKey(new Date(), clock));
-    const added = ({ today }: DayProposal) => today.filter((item) => item.plan_id === undefined).length;
-    const waiting = added(merged) < added(next);
+    if (!hasNew(merged)) {
+      setProposal(null);
+      setMessage(ALL_PLANNED);
+      return;
+    }
+    const waiting = waitsForPlace(merged, next);
     setCrowded(waiting);
     setLaterOpen(waiting);
     setProposal(merged);
