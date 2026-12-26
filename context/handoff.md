@@ -1,4 +1,4 @@
-# Handoff: stan projektu Trzy (2026-12-24, projekt zaliczony)
+# Handoff: stan projektu Trzy (2026-12-26, projekt zaliczony)
 
 Punkt startowy dla nowej sesji agenta. Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
@@ -14,9 +14,9 @@ Punkt startowy dla nowej sesji agenta. Czytaj razem z `CLAUDE.md` (tryb nauki), 
 - **G-2 polityka prywatności (PR #65):** na produkcji 25.12, zgoda w wersji 2. Zostaje panel Supabase (Audit Logs, limit maili, region) i przegląd po fakcie.
 - **B3 / S-11 godzina początku dnia (PR #66):** na produkcji 25.12, migracja `user_settings` przed merge'em. Zostaje test autora na iPhonie i jedna propozycja nocą na prawdziwym modelu (karta `context/changes/day-start-setting/`).
 - **F-03 wspólny szkielet stron (PR #67):** na produkcji 25.12, bez zmian w wyglądzie. Zostaje rzut oka na iPhonie (karta `context/changes/page-shell/`).
-- **W toku: S-16 układ na komputer, układ F** (`feat/uklad-komputer-f`, karta `context/changes/desktop-layout/`): górny pasek i pole koloru zamiast bocznej kolumny i notatnika z PR #68. Bez migracji i nowej zgody. Na telefonie nowe jest tylko zdanie o zastąpieniu planu.
-- **Po wdrożeniu układu F:** instrukcja testów na telefonie dla Karoliny (dokument „Trzy: test na telefonie” u autora).
-- **Następne:** S-14 (dzielenie tekstu bez AI) i S-12 („Weź na dziś” z „Później”, dokładanie do planu, z migracją), każde z planem do akceptacji.
+- **S-16 układ na komputer, układ F (PR #70):** na produkcji 25.12 (karta `context/changes/desktop-layout/`). Zostaje test autora na komputerze (pełny dzień, oba motywy) i przegląd po fakcie.
+- **Raport Karoliny z telefonu (26.12):** 5 uwag w `context/research/backlog.md`, dwa nowe wymagania w PRD: FR-021 (dokładanie do planu, S-12) i FR-022 (nic nie znika bez słowa, S-25). Jeśli autor potwierdzi ich priorytet, na produkcji jest 15 z 17 koniecznych FR.
+- **Następne:** S-24 (czytelna propozycja, bez migracji) → S-12 (z migracją) → S-14 → S-25, każde z planem do akceptacji.
 - **Smoke:** do 24.12 kroki sprawdzające treść strony przechodziły zawsze; od PR #60 niepusta diagnostyka oblewa krok.
 - **Otwarte ręcznie:** test 3.8 S-05 na telefonie rano po 4:00 (karta „Z wczoraj możesz kontynuować”, `wrangler tail` przez hotspot).
 - **Biblioteki:** `npm audit fix` z wersjami sprzed co najmniej 7 dni. Zostaje 6 zgłoszeń z jednego źródła: `svgo` (zależność Astro) nie dopuszcza jeszcze poprawionych wersji głównych `css-what` i `domutils`. Paczek nie ma w `dist`; wrócić po nowym wydaniu `svgo`.

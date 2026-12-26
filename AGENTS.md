@@ -2,7 +2,7 @@
 
 Trzy to asystent dnia: „Masz dziś trzy rzeczy. Reszta może poczekać.” Użytkownik wpisuje wszystko, co ma w głowie, AI proponuje podział, człowiek zatwierdza. Aplikacja jest projektowana z myślą o trudnościach wykonawczych (często związanych z ADHD). Nie diagnozuje i nie leczy.
 
-Źródła prawdy: `context/foundation/prd.md` (wymagania FR-001–FR-018) i `context/foundation/tech-stack.md`. Mają pierwszeństwo przed notatkami w `context/research/` (decyzje: `context/research/decisions.md`).
+Źródła prawdy: `context/foundation/prd.md` (wymagania FR-001–FR-022) i `context/foundation/tech-stack.md`. Mają pierwszeństwo przed notatkami w `context/research/` (decyzje: `context/research/decisions.md`).
 
 ## Reguły, których nie wolno łamać
 

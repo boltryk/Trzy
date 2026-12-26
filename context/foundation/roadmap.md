@@ -3,7 +3,7 @@ project: Trzy
 version: 1
 status: draft
 created: 2026-11-28
-updated: 2026-12-24
+updated: 2026-12-26
 prd_version: 1
 main_goal: speed
 top_blocker: time
@@ -243,27 +243,29 @@ Zaakceptowany przez autora 24.12.2026 (decyzje D17, D18). Każdy wiersz to osobn
 
 ### M-2: Dzień po mojemu
 
-| ID   | Change ID             | Outcome (user can …)                                                   | Prerequisites | Refs                | Uwaga                                                                            |
-| ---- | --------------------- | ---------------------------------------------------------------------- | ------------- | ------------------- | -------------------------------------------------------------------------------- |
-| S-11 | day-start-setting     | ustawić godzinę początku dnia                                          | S-02          | FR-012, B3          | ✅ PR #66, 25.12; migracja `user_settings`, bez zmiany zgody                     |
-| S-12 | take-from-later       | wziąć na dziś sprawę z „Później” i odłożyć sprawę z „Dzisiaj”          | S-11          | US-004              | migracja: plan dnia to dziś grupa `(day_key, dump_id)`, musi łączyć różne zrzuty |
-| S-13 | history-item-status   | zobaczyć w historii, co jest w planie, w „Później” i zrobione          | S-06          | backlog (5.12)      | bez liczników (reguła 2)                                                         |
-| S-14 | manual-split-by-comma | wybrać rzeczy bez AI także z tekstu z przecinkami                      | S-02          | FR-009              | warianty A i B z backlogu                                                        |
-| S-15 | small-ui-fixes        | drobne: motyw „Jak w telefonie”, powrót pod adres po logowaniu, D3, D4 | —             | backlog, follow-ups | 2–3 małe PR; także podwójny przycisk bez AI, F4 z S-05, wspólny `focus-ring`     |
-| S-18 | proposal-tone         | wybrać ton pierwszego kroku                                            | S-11          | FR-019              | migracja, `CONSENT_VERSION`                                                      |
-| S-19 | evening-plan          | wieczorem ułożyć plan na jutro                                         | S-11, S-12    | B2                  | wpis w `decisions.md`                                                            |
+| ID   | Change ID             | Outcome (user can …)                                                                         | Prerequisites | Refs                         | Uwaga                                                                             |
+| ---- | --------------------- | -------------------------------------------------------------------------------------------- | ------------- | ---------------------------- | --------------------------------------------------------------------------------- |
+| S-11 | day-start-setting     | ustawić godzinę początku dnia                                                                | S-02          | FR-012, B3                   | ✅ PR #66, 25.12; migracja `user_settings`, bez zmiany zgody                      |
+| S-24 | clear-proposal        | od razu zobaczyć propozycję i odróżnić zmianę od stałego opisu, a „Dzisiaj” od „Później”     | S-02, S-16    | FR-006, FR-013, raport 26.12 | bez migracji i zgody; świadomie zmienia wygląd telefonu                           |
+| S-12 | take-from-later       | dołożyć sprawę do planu, wziąć ją z „Później” i odłożyć z „Dzisiaj”, bez utraty reszty planu | S-11          | FR-021, US-004               | migracja: plan dnia to dziś grupa `(day_key, dump_id)`, musi łączyć różne zrzuty  |
+| S-25 | nothing-lost          | zobaczyć fragmenty zrzutu, które nie stały się sprawą, i dodać je samodzielnie               | S-14          | FR-022                       | bez migracji, zmiany promptu i zgody; porównanie `splitFragments` z `source_text` |
+| S-13 | history-item-status   | zobaczyć w historii, co jest w planie, w „Później” i zrobione                                | S-06          | backlog (5.12)               | bez liczników (reguła 2)                                                          |
+| S-14 | manual-split-by-comma | wybrać rzeczy bez AI także z tekstu z przecinkami                                            | S-02          | FR-009                       | warianty A i B z backlogu                                                         |
+| S-15 | small-ui-fixes        | drobne: motyw „Jak w telefonie”, powrót pod adres po logowaniu, D3, D4                       | —             | backlog, follow-ups          | 2–3 małe PR; także podwójny przycisk bez AI, F4 z S-05, wspólny `focus-ring`      |
+| S-18 | proposal-tone         | wybrać ton pierwszego kroku                                                                  | S-11          | FR-019                       | migracja, `CONSENT_VERSION`                                                       |
+| S-19 | evening-plan          | wieczorem ułożyć plan na jutro                                                               | S-11, S-12    | B2                           | wpis w `decisions.md`                                                             |
 
 ### M-3: Zawsze pod ręką
 
-| ID   | Change ID         | Outcome (user can …)                              | Prerequisites | Refs   | Uwaga                                                  |
-| ---- | ----------------- | ------------------------------------------------- | ------------- | ------ | ------------------------------------------------------ |
-| F-03 | page-shell        | (foundation) wspólny szkielet stron               | S-11          | FR-020 | ✅ PR #67, 25.12; `AppPage` i `AuthPage`               |
-| S-16 | desktop-layout    | wygodnie używać Trzy na komputerze                | F-03          | FR-020 | w toku; układ F, zastępuje „Dzień i notatnik” (PR #68) |
-| S-17 | desktop-shortcuts | używać skrótów klawiaturowych i przeciągania      | S-02, S-16    | FR-020 |                                                        |
-| S-20 | installable-app   | zainstalować aplikację na telefonie               | F-03          | FR-017 | sprawdzić logowanie z maila na iPhonie                 |
-| S-21 | one-thing-mode    | wybrać „Nie ogarniam” i dostać jedną rzecz        | S-12          | FR-016 | bez AI i bez migracji                                  |
-| S-22 | gentle-day-close  | łagodnie zamknąć dzień                            | S-12          | US-004 | bez liczb i serii (reguła 2)                           |
-| S-23 | reply-section     | zobaczyć „Do odpisania” i dostać szkic odpowiedzi | S-02          | FR-018 | migracja (`items.type`), `CONSENT_VERSION`             |
+| ID   | Change ID         | Outcome (user can …)                              | Prerequisites | Refs   | Uwaga                                                         |
+| ---- | ----------------- | ------------------------------------------------- | ------------- | ------ | ------------------------------------------------------------- |
+| F-03 | page-shell        | (foundation) wspólny szkielet stron               | S-11          | FR-020 | ✅ PR #67, 25.12; `AppPage` i `AuthPage`                      |
+| S-16 | desktop-layout    | wygodnie używać Trzy na komputerze                | F-03          | FR-020 | ✅ PR #70, 25.12; układ F zamiast „Dzień i notatnik” (PR #68) |
+| S-17 | desktop-shortcuts | używać skrótów klawiaturowych i przeciągania      | S-02, S-16    | FR-020 |                                                               |
+| S-20 | installable-app   | zainstalować aplikację na telefonie               | F-03          | FR-017 | sprawdzić logowanie z maila na iPhonie                        |
+| S-21 | one-thing-mode    | wybrać „Nie ogarniam” i dostać jedną rzecz        | S-12          | FR-016 | bez AI i bez migracji                                         |
+| S-22 | gentle-day-close  | łagodnie zamknąć dzień                            | S-12          | US-004 | bez liczb i serii (reguła 2)                                  |
+| S-23 | reply-section     | zobaczyć „Do odpisania” i dostać szkic odpowiedzi | S-02          | FR-018 | migracja (`items.type`), `CONSENT_VERSION`                    |
 
 ### Przerwa: 2 tygodnie używania
 
@@ -285,9 +287,10 @@ Najwyżej dwie gałęzie z kodem aplikacji i jedna lekka naraz. Merge pojedynczo
 | ---- | ---------------------- | ------------------------------------ |
 | 1    | S-06, F-02, G-1        | S-06 pierwsze                        |
 | 2    | S-10, potem S-02; G-2  | S-10 → S-02 (ten sam `DumpFlow.tsx`) |
-| 3    | S-11, S-14             | dowolna                              |
+| 3    | S-11                   | —                                    |
 | 4    | F-03, potem S-16       | F-03 → S-16                          |
-| 5    | S-12, S-20             | dowolna                              |
+| 5    | S-24, potem S-12; S-20 | S-24 → S-12 (ten sam `DumpFlow.tsx`) |
+| 5a   | S-14, potem S-25       | S-14 → S-25 (ten sam `fragments.ts`) |
 | 6    | S-13, S-21, S-22       | S-21 → S-22                          |
 | 7    | S-23, S-15             | dowolna                              |
 | 8    | S-18, potem S-19; S-17 | S-18 → S-19                          |
