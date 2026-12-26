@@ -42,6 +42,30 @@ Porównanie z SQL: to `update … where wersja = ta, którą czytałem`, tylko w
 | same powtórzenia              | Nie widzę tu nowych spraw. Plan na dziś zostaje bez zmian.    |
 | usunięte                      | Ten plan zastąpi obecny…                                      |
 
+## PR 2: przyciski na „Dzisiaj”
+
+| Ruch                           | Co się dzieje                                                        |
+| ------------------------------ | -------------------------------------------------------------------- |
+| „Na później” przy sprawie      | schodzi z planu; termin na dziś lub miniony najpierw pyta (reguła 7) |
+| „Na dziś”, jest miejsce        | wchodzi na koniec planu                                              |
+| „Na dziś”, trzy, jedna gotowa  | zrobiona schodzi i robi miejsce, pasek o tym mówi                    |
+| „Na dziś”, trzy do zrobienia   | pyta, którą odłożyć; nowa wchodzi na jej miejsce                     |
+| „Cofnij”                       | zapisuje plan sprzed ruchu, z tą samą kolejnością                    |
+| plan zmienił się gdzie indziej | nic nie zapisuje, wczytuje aktualny plan i mówi o tym                |
+
+- Zapis idzie od razu po kliknięciu, tak jak odhaczanie: to wybór człowieka, a nie propozycja AI (reguła 3).
+- Po zapisie strona wczytuje się od nowa. Nagłówek, etap dnia, terminy, „Później” i kartę z wczoraj liczy serwer, więc przeglądarka nie zgaduje drugi raz. Miejsce na stronie, otwarte „Później” i pasek z „Cofnij” wracają.
+- Zrobiona sprawa nie ma „Na później”: przy braku miejsca i tak ustępuje sama.
+
+| Miejsce                  | Tekst                                          |
+| ------------------------ | ---------------------------------------------- |
+| po „Na później”          | Przeniesione do „Później”                      |
+| po odłożeniu terminu     | Odłożone do „Z terminem na dziś”               |
+| po „Na dziś”             | Przeniesione na dziś                           |
+| zrobiona zrobiła miejsce | Przeniesione na dziś. Zrobione robi miejsce.   |
+| po „Cofnij”              | Cofnięte                                       |
+| plan zmieniony           | Plan zmienił się w międzyczasie. Oto aktualny. |
+
 ## Ustalenia
 
 - Nowa sprawa z tym samym tytułem i datą co sprawa do zrobienia w planie nie pojawia się drugi raz.
@@ -86,4 +110,6 @@ select
 - [ ] Mając plan z jedną lub dwiema sprawami, dopisz nową: po „Biorę to” stare zostają, nowa dołącza.
 - [ ] Przy trzech sprawach dopisz czwartą: czeka w „Później”, a „Na dziś” pyta, którą odłożyć.
 - [ ] Odhacz jedną z trzech i dopisz nową: zrobiona schodzi z listy, nowa wchodzi, a zrobioną widać w historii.
+- [ ] „Dzisiaj”: „Na później” przy sprawie, potem „Cofnij”. Sprawa wraca na to samo miejsce.
+- [ ] Otwórz „Później” i weź sprawę „Na dziś” przy pełnym planie: pytanie, którą odłożyć. Po ruchu strona nie skacze na górę.
 - [ ] Oba motywy są czytelne, a „Już w planie” od razu widać.
