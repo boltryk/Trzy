@@ -52,6 +52,95 @@ export function splitFragments(text: string): string[] {
   return fragments;
 }
 
+/**
+ * Część zaczynająca się od takiego słowa nie jest osobną sprawą („…, bo ma urodziny”), więc przed nim nie tniemy.
+ * Słowa bez ogonków, bo na telefonie często pisze się „zeby” i „ktora” (zob. `withoutDiacritics`).
+ */
+const CONTINUES = new RegExp(
+  "^\\s*(?:" +
+    // „…, który”, „…, w którym”, „…, dzięki czemu”; sam rzeczownik przed „który” to już osobna sprawa („płyn, który…”)
+    "(?:(?:bez|dla|do|dzieki|ku|miedzy|na|nad|o|obok|od|po|pod|podczas|przed|przez|przy|sposrod|u|w|we|wedlug|wsrod|z|za|ze)\\s+)?" +
+    "(?:ktor[a-z]*|czego|czemu|czym|co|kogo|kim)|" +
+    "(?:aby|gdyby|jakby|zeby)[a-z]*|" +
+    "a|albo|ale|az|bo|by|choc|chociaz|czy|czyli|dlatego|dopoki|gdy|gdyz|gdzie|i|ile|iz|jak|jesli|jezeli|kiedy|kto|" +
+    "lecz|lub|mimo|oraz|poki|pomimo|poniewaz|skad|to|tylko|wiec|zanim|ze" +
+    ")(?![\\p{L}\\p{N}])",
+  "iu",
+);
+/** Do porównania z listą wyżej. „Zęby” bez ogonków wyglądałyby jak „żeby”, więc najpierw znikają. */
+const withoutDiacritics = (s: string) =>
+  s.replace(/zęby/giu, "zęb").normalize("NFD").replace(/\p{M}/gu, "").replace(/[łŁ]/gu, "l");
+
+/** Nawias otwarty przed przecinkiem i zamknięty za nim. Sam „)” (uśmiech, „2)”) nie liczy się. */
+const isInParentheses = (before: string, after: string) =>
+  before.lastIndexOf("(") > before.lastIndexOf(")") && /^[^()]*\)/u.test(after);
+
+/** Czy przecinek pod `index` rozdziela rzeczy. Bez lookbehind: starszy Safari nie wczytałby przez niego całej wyspy. */
+function isSeparator(fragment: string, index: number): boolean {
+  const before = fragment.slice(0, index);
+  const after = fragment.slice(index + 1);
+  const isDecimal = /\d$/u.test(before) && /^\d/u.test(after);
+  // Do rozpoznania słowa wystarczy początek; cały tekst przy każdym przecinku to zbędna praca w przeglądarce.
+  return !isDecimal && !isInParentheses(before, after) && !CONTINUES.test(withoutDiacritics(after.slice(0, 40)));
+}
+
+/**
+ * Części jednego fragmentu po przecinkach (S-14), np. „mleko, karma, spacer”. Pusta lista, gdy nie ma co dzielić,
+ * czyli gdy mniej niż dwie części mają treść. Każda część to dosłowny wycinek, tak jak fragment (reguła 4).
+ * Po „i” nie tniemy: „do Ani i Tomka” dałoby sprawę „Tomka”.
+ */
+export function splitParts(fragment: string): string[] {
+  const pieces: string[] = [];
+  let start = 0;
+  for (let index = fragment.indexOf(","); index !== -1; index = fragment.indexOf(",", index + 1)) {
+    if (!isSeparator(fragment, index)) continue;
+    pieces.push(fragment.slice(start, index));
+    start = index + 1;
+  }
+  pieces.push(fragment.slice(start));
+  const parts = pieces.map(clean).filter(hasContent);
+  return parts.length > 1 ? parts : [];
+}
+
+/** Pole do zaznaczenia w trybie bez AI: cały fragment albo jego część. */
+export interface ManualOption {
+  text: string;
+  /** Pozycja całego fragmentu na liście, gdy to jego część; null, gdy to cały fragment. */
+  partOf: number | null;
+}
+
+/**
+ * Wszystko, co można zaznaczyć, w kolejności z tekstu: fragment, a zaraz po nim jego części. Całość zostaje do wyboru,
+ * więc lista zakupów nie musi się rozpaść. Część o treści innego pola jest pomijana; części najwyżej 30 łącznie.
+ */
+export function manualOptions(text: string): ManualOption[] {
+  const fragments = splitFragments(text);
+  const seen = new Set(fragments.map(normalizeKey));
+  const options: ManualOption[] = [];
+  let left = MAX_FRAGMENTS;
+  for (const fragment of fragments) {
+    const whole = options.push({ text: fragment, partOf: null }) - 1;
+    for (const part of splitParts(fragment)) {
+      const key = normalizeKey(part);
+      if (left === 0 || seen.has(key)) continue;
+      seen.add(key);
+      left -= 1;
+      options.push({ text: part, partOf: whole });
+    }
+  }
+  return options;
+}
+
+/**
+ * Wybór po zaznaczeniu albo odznaczeniu pola, w kolejności z tekstu. Całość i jej części się wykluczają (ta sama rzecz
+ * dwa razy w planie), więc nowe zaznaczenie zastępuje poprzednie. null: na dziś są już trzy inne (reguła 1).
+ */
+export function togglePick(options: ManualOption[], selected: number[], index: number): number[] | null {
+  if (selected.includes(index)) return selected.filter((other) => other !== index);
+  const kept = selected.filter((other) => options[other]?.partOf !== index && options[index]?.partOf !== other);
+  return kept.length < MAX_MANUAL ? [...kept, index].sort((a, b) => a - b) : null;
+}
+
 /** Przycięcie do `max` jednostek UTF-16 bez rozcinania pary zastępczej (emoji). */
 export function truncate(s: string, max: number): string {
   if (s.length <= max) return s;

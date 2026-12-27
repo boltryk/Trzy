@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import { SAMPLE_DUMP } from "./ai/mock-provider";
-import { MANUAL_NEXT_ACTION, manualItem, MAX_FRAGMENTS, MAX_MANUAL, splitFragments } from "./fragments";
+import {
+  MANUAL_NEXT_ACTION,
+  manualItem,
+  manualOptions,
+  MAX_FRAGMENTS,
+  MAX_MANUAL,
+  splitFragments,
+  splitParts,
+  togglePick,
+} from "./fragments";
 import { MAX_TODAY, validateProposal } from "./proposal";
 
 const TODAY = "2026-11-30";
@@ -20,6 +29,7 @@ const DUMPS: Record<string, string> = {
   ].join("\n"),
   duplikaty: "Kupić chleb.\nkupić   CHLEB!\nKupić chleb",
   "bardzo długie zdanie": `${LONG_SENTENCE}.\nKrótko: odpisać Ani.`,
+  "lista po przecinkach": "- mleko, karma dla psa , telefon do mamy,spacer.\nKupić (chleb, masło), znaczki za 3,50 zł",
   "CRLF i puste linie": "Wynieść śmieci\r\n\r\n\r\nPodlać kwiaty;;  ok\r\n",
 };
 
@@ -58,6 +68,144 @@ describe("splitFragments", () => {
   });
 });
 
+describe("splitParts (S-14)", () => {
+  it.each([
+    ["mleko, karma, telefon do mamy, spacer", ["mleko", "karma", "telefon do mamy", "spacer"]],
+    ["mleko,karma,2 bułki", ["mleko", "karma", "2 bułki"]],
+    ["kupić 5 jajek, 2 mleka", ["kupić 5 jajek", "2 mleka"]],
+  ])("tnie po przecinkach, także bez spacji: %s", (fragment, parts) => {
+    expect(splitParts(fragment)).toEqual(parts);
+  });
+
+  it.each([
+    ["liczby z przecinkiem", "zapłacić 3,50 zł, odebrać paczkę", ["zapłacić 3,50 zł", "odebrać paczkę"]],
+    [
+      "dalszego ciągu zdania",
+      "zadzwonić do mamy, bo ma urodziny, spacer",
+      ["zadzwonić do mamy, bo ma urodziny", "spacer"],
+    ],
+    ["„który”", "oddać książkę, którą mam od Ani, spacer", ["oddać książkę, którą mam od Ani", "spacer"]],
+    [
+      "„który” z przyimkiem",
+      "znaleźć pudło, w którym są lampki, spacer",
+      ["znaleźć pudło, w którym są lampki", "spacer"],
+    ],
+    [
+      "zdania z rzeczownikiem i „który”",
+      "mleko, płyn który się skończył, chleb",
+      ["mleko", "płyn który się skończył", "chleb"],
+    ],
+    [
+      "„dzięki któremu”",
+      "znaleźć lekarza, dzięki któremu schudnę, spacer",
+      ["znaleźć lekarza, dzięki któremu schudnę", "spacer"],
+    ],
+    ["„żebym”", "nastawić budzik, żebym nie zaspał, spacer", ["nastawić budzik, żebym nie zaspał", "spacer"]],
+    [
+      "„aż” i „chociaż”",
+      "czekać, aż zadzwonią, chociaż pada, spacer",
+      ["czekać, aż zadzwonią, chociaż pada", "spacer"],
+    ],
+    [
+      "bez ogonków",
+      "zadzwonic do pani, ktora dzwonila, zeby spytac, spacer",
+      ["zadzwonic do pani, ktora dzwonila, zeby spytac", "spacer"],
+    ],
+    ["wielką literą", "dentysta, Bo ząb, spacer", ["dentysta, Bo ząb", "spacer"]],
+    [
+      "„i” oraz „oraz” po przecinku",
+      "zadzwonić do Ani, i Tomka, oraz Oli, spacer",
+      ["zadzwonić do Ani, i Tomka, oraz Oli", "spacer"],
+    ],
+    ["nawiasu", "kupić (chleb, masło), odebrać paczkę", ["kupić (chleb, masło)", "odebrać paczkę"]],
+  ])("nie tnie w środku: %s", (_name, fragment, parts) => {
+    expect(splitParts(fragment)).toEqual(parts);
+  });
+
+  it.each([
+    ["mleko, karma, spacer :)", ["mleko", "karma", "spacer :)"]],
+    ["1) mleko, karma, 2) spacer", ["mleko", "karma", "spacer"]],
+    ["kupić (chleb), mleko", ["kupić (chleb)", "mleko"]],
+  ])("sam „)” to nie nawias: %s", (fragment, parts) => {
+    expect(splitParts(fragment)).toEqual(parts);
+  });
+
+  it("spójnik to całe słowo, a nie początek innego", () => {
+    expect(splitParts("mleko, bombki, cola, zęby, tort, iść na spacer")).toEqual([
+      "mleko",
+      "bombki",
+      "cola",
+      "zęby",
+      "tort",
+      "iść na spacer",
+    ]);
+  });
+
+  it("nie tnie po „i”: zostaje „kino i spacer”", () => {
+    expect(splitParts("teatr, kino i spacer")).toEqual(["teatr", "kino i spacer"]);
+  });
+
+  it("jedna część z treścią to nie podział", () => {
+    // Strażnik: z drugą częścią z treścią ten sam początek się dzieli.
+    expect(splitParts("Zadzwonić do Ani, spacer")).toHaveLength(2);
+    expect(splitParts("Zadzwonić do Ani, ok")).toEqual([]);
+    expect(splitParts("Zadzwonić do Ani")).toEqual([]);
+  });
+});
+
+describe("manualOptions (S-14)", () => {
+  it("całe zdanie zostaje do wyboru, a części stoją zaraz po nim", () => {
+    expect(manualOptions("Odebrać paczkę.\nmleko, karma, spacer\nUmyć okna")).toEqual([
+      { text: "Odebrać paczkę", partOf: null },
+      { text: "mleko, karma, spacer", partOf: null },
+      { text: "mleko", partOf: 1 },
+      { text: "karma", partOf: 1 },
+      { text: "spacer", partOf: 1 },
+      { text: "Umyć okna", partOf: null },
+    ]);
+  });
+
+  it("ta sama treść jest do wyboru raz: linia wygrywa z częścią, a wcześniejsza część z późniejszą", () => {
+    expect(manualOptions("mleko, karma, spacer\nKarma\nspacer, okna").map((option) => option.text)).toEqual([
+      "mleko, karma, spacer",
+      "mleko",
+      "spacer",
+      "Karma",
+      "spacer, okna",
+      "okna",
+    ]);
+  });
+
+  it(`części jest najwyżej ${String(MAX_FRAGMENTS)}, a całość zostaje`, () => {
+    const text = Array.from({ length: 40 }, (_, i) => `sprawa ${String(i + 1)}`).join(", ");
+    const options = manualOptions(text);
+    expect(options).toHaveLength(MAX_FRAGMENTS + 1);
+    expect(options[0]?.text).toBe(text);
+  });
+});
+
+describe("togglePick (S-14)", () => {
+  // 0: całość, 1–3: jej części, 4 i 5: osobne linie
+  const options = manualOptions("mleko, karma, spacer\nUmyć okna\nOdebrać paczkę");
+
+  it("zaznacza w kolejności z tekstu i odznacza", () => {
+    expect(togglePick(options, [4], 1)).toEqual([1, 4]);
+    expect(togglePick(options, [1, 4], 1)).toEqual([4]);
+  });
+
+  it("całość zastępuje swoje części, a część całość; inne pola zostają", () => {
+    expect(togglePick(options, [1, 2, 4], 0)).toEqual([0, 4]);
+    expect(togglePick(options, [0, 4], 3)).toEqual([3, 4]);
+  });
+
+  it("czwarta rzecz nie wchodzi, ale całość może zastąpić trzy swoje części", () => {
+    expect(togglePick(options, [1, 2, 3], 4)).toBeNull();
+    expect(togglePick(options, [1, 4, 5], 2)).toBeNull();
+    expect(togglePick(options, [1, 2, 3], 0)).toEqual([0]);
+    expect(togglePick(options, [0, 4, 5], 1)).toEqual([1, 4, 5]);
+  });
+});
+
 describe("manualItem", () => {
   it("fragment jako tytuł i source_text, stały pierwszy krok, na dziś, bez terminu", () => {
     expect(manualItem("Kupić chleb")).toEqual({
@@ -87,7 +235,7 @@ describe("manualItem", () => {
 
 describe("kontrakt z walidatorem (reguła 4)", () => {
   it.each(Object.entries(DUMPS))("%s: każda pozycja ręczna przechodzi validateProposal bez odrzuceń", (_name, text) => {
-    const fragments = splitFragments(text);
+    const fragments = manualOptions(text).map((option) => option.text);
     // Strażnik: kontrakt sprawdzamy na niepustej liście.
     expect(fragments.length).toBeGreaterThan(0);
     for (const fragment of fragments) {
@@ -96,6 +244,18 @@ describe("kontrakt z walidatorem (reguła 4)", () => {
       expect(result.today).toHaveLength(1);
       expect(result.today[0]?.source_text).toBe(fragment);
     }
+  });
+
+  it("kontrakt obejmuje też części po przecinkach", () => {
+    const parts = manualOptions(DUMPS["lista po przecinkach"]).filter((option) => option.partOf !== null);
+    expect(parts.map((option) => option.text)).toEqual([
+      "mleko",
+      "karma dla psa",
+      "telefon do mamy",
+      "spacer",
+      "Kupić (chleb, masło)",
+      "znaczki za 3,50 zł",
+    ]);
   });
 
   it("limit wyboru ręcznego to limit „Dzisiaj”", () => {
