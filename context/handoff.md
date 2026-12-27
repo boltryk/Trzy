@@ -1,4 +1,4 @@
-# Handoff: stan projektu Trzy (2026-12-26, projekt zaliczony)
+# Handoff: stan projektu Trzy (2026-12-27, projekt zaliczony)
 
 Punkt startowy dla nowej sesji agenta. Czytaj razem z `CLAUDE.md` (tryb nauki), `AGENTS.md`, `context/foundation/` i `context/deployment/deploy-plan.md`. Aktualizuj przy każdej zmianie sesji; starsze wersje są w historii gita. Na starcie sesji: lekcja „Sprawdź gałąź i HEAD” z `lessons.md`.
 
@@ -17,8 +17,9 @@ Punkt startowy dla nowej sesji agenta. Czytaj razem z `CLAUDE.md` (tryb nauki), 
 - **S-16 układ na komputer, układ F (PR #70):** na produkcji 25.12 (karta `context/changes/desktop-layout/`). Zostaje test autora na komputerze (pełny dzień, oba motywy) i przegląd po fakcie.
 - **Raport Karoliny z telefonu (26.12):** 5 uwag w `context/research/backlog.md`, dwa nowe wymagania w PRD: FR-021 (dokładanie do planu, S-12) i FR-022 (nic nie znika bez słowa, S-25). Priorytet potwierdzony przez autora 26.12: na produkcji jest 15 z 17 koniecznych FR.
 - **S-24 czytelna propozycja (PR #72, #73):** na produkcji 26.12 (karta `context/changes/clear-proposal/`). Zostaje test autora na iPhonie i przegląd #72 po fakcie.
-- **S-12 zmienianie planu w ciągu dnia:** PR 1 dokładanie z „Wpisz” (#74, z migracją) na produkcji 26.12. PR 2 (#75) to przyciski „Na później”, „Na dziś” i „Cofnij” na „Dzisiaj”, bez migracji; po jego wdrożeniu FR-021 jest domknięte (16 z 17 koniecznych FR). Karta: `context/changes/take-from-later/`.
-- **Następne:** S-14 → S-25, każde z planem do akceptacji. Osobna mała migracja po S-12: usunąć `create_plan`.
+- **S-12 zmienianie planu w ciągu dnia (PR #74 z migracją, #75):** na produkcji 26.12, FR-021 domknięte: 16 z 17 koniecznych FR. Karta: `context/changes/take-from-later/`. Zostaje test autora na iPhonie i porcja 2 przeglądu #75 po fakcie.
+- **S-14 wybór bez AI z części po przecinkach:** gałąź `feat/czesci-po-przecinkach`, bez migracji (karta `context/changes/manual-split-by-comma/`).
+- **Następne:** S-25 (FR-022, ostatni konieczny FR), z planem do akceptacji. Osobna mała migracja po S-12: usunąć `create_plan`.
 - **Smoke:** do 24.12 kroki sprawdzające treść strony przechodziły zawsze; od PR #60 niepusta diagnostyka oblewa krok.
 - **Otwarte ręcznie:** test 3.8 S-05 na telefonie rano po 4:00 (karta „Z wczoraj możesz kontynuować”, `wrangler tail` przez hotspot).
 - **Biblioteki:** `npm audit fix` z wersjami sprzed co najmniej 7 dni. Zostaje 6 zgłoszeń z jednego źródła: `svgo` (zależność Astro) nie dopuszcza jeszcze poprawionych wersji głównych `css-what` i `domutils`. Paczek nie ma w `dist`; wrócić po nowym wydaniu `svgo`.
