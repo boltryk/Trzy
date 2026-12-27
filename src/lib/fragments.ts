@@ -52,6 +52,76 @@ export function splitFragments(text: string): string[] {
   return fragments;
 }
 
+/** Część zaczynająca się od takiego słowa nie jest osobną sprawą („…, bo ma urodziny”), więc przed nim nie tniemy. */
+const CONTINUES =
+  /^\s*(?:(?:\p{L}{1,5}\s+)?któr\p{L}*|a|aby|albo|ale|bo|by|choć|co|czy|dopóki|gdy|gdyż|gdzie|i|ile|jak|jeśli|jeżeli|kiedy|lecz|lub|oraz|ponieważ|więc|zanim|że|żeby)(?![\p{L}\p{N}])/iu;
+/** Przecinek w nawiasie: nawias zamyka się, zanim otworzy się następny. */
+const INSIDE_PARENTHESES = /^[^()]*\)/u;
+
+/** Czy przecinek pod `index` rozdziela rzeczy. Bez lookbehind: starszy Safari nie wczytałby przez niego całej wyspy. */
+function isSeparator(fragment: string, index: number): boolean {
+  const rest = fragment.slice(index + 1);
+  const isDecimal = /\d$/u.test(fragment.slice(0, index)) && /^\d/u.test(rest);
+  return !isDecimal && !CONTINUES.test(rest) && !INSIDE_PARENTHESES.test(rest);
+}
+
+/**
+ * Części jednego fragmentu po przecinkach (S-14), np. „mleko, karma, spacer”. Pusta lista, gdy nie ma co dzielić,
+ * czyli gdy mniej niż dwie części mają treść. Każda część to dosłowny wycinek, tak jak fragment (reguła 4).
+ * Po „i” nie tniemy: „do Ani i Tomka” dałoby sprawę „Tomka”.
+ */
+export function splitParts(fragment: string): string[] {
+  const pieces: string[] = [];
+  let start = 0;
+  for (let index = fragment.indexOf(","); index !== -1; index = fragment.indexOf(",", index + 1)) {
+    if (!isSeparator(fragment, index)) continue;
+    pieces.push(fragment.slice(start, index));
+    start = index + 1;
+  }
+  pieces.push(fragment.slice(start));
+  const parts = pieces.map(clean).filter(hasContent);
+  return parts.length > 1 ? parts : [];
+}
+
+/** Pole do zaznaczenia w trybie bez AI: cały fragment albo jego część. */
+export interface ManualOption {
+  text: string;
+  /** Pozycja całego fragmentu na liście, gdy to jego część; null, gdy to cały fragment. */
+  partOf: number | null;
+}
+
+/**
+ * Wszystko, co można zaznaczyć, w kolejności z tekstu: fragment, a zaraz po nim jego części. Całość zostaje do wyboru,
+ * więc lista zakupów nie musi się rozpaść. Część o treści innego pola jest pomijana; części najwyżej 30 łącznie.
+ */
+export function manualOptions(text: string): ManualOption[] {
+  const fragments = splitFragments(text);
+  const seen = new Set(fragments.map(normalizeKey));
+  const options: ManualOption[] = [];
+  let left = MAX_FRAGMENTS;
+  for (const fragment of fragments) {
+    const whole = options.push({ text: fragment, partOf: null }) - 1;
+    for (const part of splitParts(fragment)) {
+      const key = normalizeKey(part);
+      if (left === 0 || seen.has(key)) continue;
+      seen.add(key);
+      left -= 1;
+      options.push({ text: part, partOf: whole });
+    }
+  }
+  return options;
+}
+
+/**
+ * Wybór po zaznaczeniu albo odznaczeniu pola, w kolejności z tekstu. Całość i jej części się wykluczają (ta sama rzecz
+ * dwa razy w planie), więc nowe zaznaczenie zastępuje poprzednie. null: na dziś są już trzy inne (reguła 1).
+ */
+export function togglePick(options: ManualOption[], selected: number[], index: number): number[] | null {
+  if (selected.includes(index)) return selected.filter((other) => other !== index);
+  const kept = selected.filter((other) => options[other]?.partOf !== index && options[index]?.partOf !== other);
+  return kept.length < MAX_MANUAL ? [...kept, index].sort((a, b) => a - b) : null;
+}
+
 /** Przycięcie do `max` jednostek UTF-16 bez rozcinania pary zastępczej (emoji). */
 export function truncate(s: string, max: number): string {
   if (s.length <= max) return s;
