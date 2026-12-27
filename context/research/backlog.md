@@ -307,6 +307,7 @@ Jako użytkownik chcę, żeby aplikacja działała bez zasięgu i mogła wysyła
 
 ## NOT NOW (poza MVP, nowe pomysły lądują tutaj)
 
+- **„Zapisz na później” bez układania planu (decyzja autora 27.12).** Myśl w środku dnia: jedno dotknięcie na „Wpisz” i sprawa ląduje w „Później”, plan bez zmian, bez AI i bez przeglądu propozycji. Dziś (po S-12) plan też nie ginie, ale trzeba przejść „Uporządkuj” → ewentualnie „Na później” → „Biorę to”. Warunek „po S-06” spełniony (PR #60). Do rozstrzygnięcia w planie: tytuł i pierwszy krok bez modelu (jak w trybie ręcznym), `source_text` (reguła 4) i to, że po 14 dniach sprawa znika z „Później”.
 - **Raport testerki (Karolina, 26.12, iPhone, oba motywy; 5 uwag, treść spraw pominięta, bo repo jest publiczne):**
   - **1. Najpierw propozycja, potem tekst → S-24.** Po „Uporządkuj” wpisany tekst z „Popraw tekst” spycha wynik w dół, a „Biorę to” i dolny pasek zasłaniają drugą sprawę. Przy okazji usterka: podgląd tekstu na telefonie gubi podział na linie (`DumpFlow.tsx`, brak `whitespace-pre-line`; na komputerze jest).
   - **2. „Logika się zgubiła” → S-12, FR-021.** Nowa sprawa dodana w ciągu dnia zastąpiła cały plan, więc wcześniejsza trafiła do „Później”. Działa zgodnie z zasadą, ale wygląda jak błąd.
