@@ -52,17 +52,36 @@ export function splitFragments(text: string): string[] {
   return fragments;
 }
 
-/** Część zaczynająca się od takiego słowa nie jest osobną sprawą („…, bo ma urodziny”), więc przed nim nie tniemy. */
-const CONTINUES =
-  /^\s*(?:(?:\p{L}{1,5}\s+)?któr\p{L}*|a|aby|albo|ale|bo|by|choć|co|czy|dopóki|gdy|gdyż|gdzie|i|ile|jak|jeśli|jeżeli|kiedy|lecz|lub|oraz|ponieważ|więc|zanim|że|żeby)(?![\p{L}\p{N}])/iu;
-/** Przecinek w nawiasie: nawias zamyka się, zanim otworzy się następny. */
-const INSIDE_PARENTHESES = /^[^()]*\)/u;
+/**
+ * Część zaczynająca się od takiego słowa nie jest osobną sprawą („…, bo ma urodziny”), więc przed nim nie tniemy.
+ * Słowa bez ogonków, bo na telefonie często pisze się „zeby” i „ktora” (zob. `withoutDiacritics`).
+ */
+const CONTINUES = new RegExp(
+  "^\\s*(?:" +
+    // „…, który”, „…, w którym”, „…, dzięki czemu”; sam rzeczownik przed „który” to już osobna sprawa („płyn, który…”)
+    "(?:(?:bez|dla|do|dzieki|ku|miedzy|na|nad|o|obok|od|po|pod|podczas|przed|przez|przy|sposrod|u|w|we|wedlug|wsrod|z|za|ze)\\s+)?" +
+    "(?:ktor[a-z]*|czego|czemu|czym|co|kogo|kim)|" +
+    "(?:aby|gdyby|jakby|zeby)[a-z]*|" +
+    "a|albo|ale|az|bo|by|choc|chociaz|czy|czyli|dlatego|dopoki|gdy|gdyz|gdzie|i|ile|iz|jak|jesli|jezeli|kiedy|kto|" +
+    "lecz|lub|mimo|oraz|poki|pomimo|poniewaz|skad|to|tylko|wiec|zanim|ze" +
+    ")(?![\\p{L}\\p{N}])",
+  "iu",
+);
+/** Do porównania z listą wyżej. „Zęby” bez ogonków wyglądałyby jak „żeby”, więc najpierw znikają. */
+const withoutDiacritics = (s: string) =>
+  s.replace(/zęby/giu, "zęb").normalize("NFD").replace(/\p{M}/gu, "").replace(/[łŁ]/gu, "l");
+
+/** Nawias otwarty przed przecinkiem i zamknięty za nim. Sam „)” (uśmiech, „2)”) nie liczy się. */
+const isInParentheses = (before: string, after: string) =>
+  before.lastIndexOf("(") > before.lastIndexOf(")") && /^[^()]*\)/u.test(after);
 
 /** Czy przecinek pod `index` rozdziela rzeczy. Bez lookbehind: starszy Safari nie wczytałby przez niego całej wyspy. */
 function isSeparator(fragment: string, index: number): boolean {
-  const rest = fragment.slice(index + 1);
-  const isDecimal = /\d$/u.test(fragment.slice(0, index)) && /^\d/u.test(rest);
-  return !isDecimal && !CONTINUES.test(rest) && !INSIDE_PARENTHESES.test(rest);
+  const before = fragment.slice(0, index);
+  const after = fragment.slice(index + 1);
+  const isDecimal = /\d$/u.test(before) && /^\d/u.test(after);
+  // Do rozpoznania słowa wystarczy początek; cały tekst przy każdym przecinku to zbędna praca w przeglądarce.
+  return !isDecimal && !isInParentheses(before, after) && !CONTINUES.test(withoutDiacritics(after.slice(0, 40)));
 }
 
 /**

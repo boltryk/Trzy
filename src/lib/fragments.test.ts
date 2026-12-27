@@ -90,17 +90,53 @@ describe("splitParts (S-14)", () => {
       "znaleźć pudło, w którym są lampki, spacer",
       ["znaleźć pudło, w którym są lampki", "spacer"],
     ],
+    [
+      "zdania z rzeczownikiem i „który”",
+      "mleko, płyn który się skończył, chleb",
+      ["mleko", "płyn który się skończył", "chleb"],
+    ],
+    [
+      "„dzięki któremu”",
+      "znaleźć lekarza, dzięki któremu schudnę, spacer",
+      ["znaleźć lekarza, dzięki któremu schudnę", "spacer"],
+    ],
+    ["„żebym”", "nastawić budzik, żebym nie zaspał, spacer", ["nastawić budzik, żebym nie zaspał", "spacer"]],
+    [
+      "„aż” i „chociaż”",
+      "czekać, aż zadzwonią, chociaż pada, spacer",
+      ["czekać, aż zadzwonią, chociaż pada", "spacer"],
+    ],
+    [
+      "bez ogonków",
+      "zadzwonic do pani, ktora dzwonila, zeby spytac, spacer",
+      ["zadzwonic do pani, ktora dzwonila, zeby spytac", "spacer"],
+    ],
+    ["wielką literą", "dentysta, Bo ząb, spacer", ["dentysta, Bo ząb", "spacer"]],
+    [
+      "„i” oraz „oraz” po przecinku",
+      "zadzwonić do Ani, i Tomka, oraz Oli, spacer",
+      ["zadzwonić do Ani, i Tomka, oraz Oli", "spacer"],
+    ],
     ["nawiasu", "kupić (chleb, masło), odebrać paczkę", ["kupić (chleb, masło)", "odebrać paczkę"]],
   ])("nie tnie w środku: %s", (_name, fragment, parts) => {
     expect(splitParts(fragment)).toEqual(parts);
   });
 
+  it.each([
+    ["mleko, karma, spacer :)", ["mleko", "karma", "spacer :)"]],
+    ["1) mleko, karma, 2) spacer", ["mleko", "karma", "spacer"]],
+    ["kupić (chleb), mleko", ["kupić (chleb)", "mleko"]],
+  ])("sam „)” to nie nawias: %s", (fragment, parts) => {
+    expect(splitParts(fragment)).toEqual(parts);
+  });
+
   it("spójnik to całe słowo, a nie początek innego", () => {
-    expect(splitParts("mleko, bombki, cola, żelki, iść na spacer")).toEqual([
+    expect(splitParts("mleko, bombki, cola, zęby, tort, iść na spacer")).toEqual([
       "mleko",
       "bombki",
       "cola",
-      "żelki",
+      "zęby",
+      "tort",
       "iść na spacer",
     ]);
   });

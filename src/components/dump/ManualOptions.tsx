@@ -72,9 +72,9 @@ export default function ManualOptions({ options, selected, busy, onToggle }: Pro
             <li key={whole.index}>
               {field(whole.option, whole.index)}
               {parts.length > 0 ? (
-                <div className="mt-2 mb-2 pl-4">
+                <div role="group" aria-label={`Części: ${whole.option.text}`} className="mt-2 mb-2 pl-4">
                   <p className="text-muted-foreground text-sm">albo wybierz części:</p>
-                  <ul aria-label={`Części: ${whole.option.text}`} className="mt-2 flex flex-wrap gap-2">
+                  <ul className="mt-2 flex flex-wrap gap-2">
                     {parts.map(({ option, index }) => (
                       <li key={index} className="max-w-full">
                         {field(option, index)}

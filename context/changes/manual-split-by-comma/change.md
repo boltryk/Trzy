@@ -19,11 +19,24 @@ FR-009. Bez AI tekst „teatr, kino, pianino, spacer” był jedną rzeczą do w
 ## Ustalenia
 
 - Części pokazujemy przy każdym zdaniu z przecinkiem, a nie tylko, gdy fragmentów jest mało (wariant A z backlogu): skoro całość zostaje, zgadywanie nie jest potrzebne.
-- Nie tniemy też w nawiasie ani przed „i”, „a”, „ale”, „oraz”, „lub”, „albo” po przecinku.
+- Nie tniemy też w zamkniętym nawiasie ani przed innym słowem, które ciągnie zdanie („i”, „ale”, „żebym”, „aż”, „tylko”); działa też bez ogonków („zeby”).
 - Ta sama treść jest do wyboru raz: linia wygrywa z częścią. Części jest najwyżej 30 na cały zrzut, jak fragmentów.
 - Część nie dostaje słów, których w niej nie ma: z „kupić mleko, chleb” zostaje samo „chleb”.
 - Serwer bez zmian: część to dosłowny wycinek zrzutu, więc przechodzi ten sam walidator.
 - Bez lookbehind w wyrażeniu: starszy Safari nie wczytałby przez nie całej wyspy.
+
+## Przegląd (Sonnet 5.6, 27.12.2026): do poprawy, nic nie blokuje
+
+| Uwaga                                                                         | Co z nią                                  |
+| ----------------------------------------------------------------------------- | ----------------------------------------- |
+| „:)” na końcu albo „2)” wyłączały podział                                     | poprawione, testy                         |
+| każde krótkie słowo przed „który” liczyło się jak przyimek („płyn który…”)    | poprawione: jawna lista przyimków         |
+| brak „żebym”, „aż”, „chociaż”, „tylko” i podobnych; pisownia bez ogonków      | poprawione, testy                         |
+| nazwa grupy części mogła nie być czytana w VoiceOver                          | poprawione (`role="group"`), bez iPhone’a |
+| testy nie wykrywały wielkich liter ani „i” i „oraz” po przecinku              | dopisane                                  |
+| niedomknięty nawias, data po przecinku, jedna część pod zdaniem po duplikacie | zostaje: całe zdanie i tak jest do wyboru |
+
+Recenzja sprawdziła losowo 72 tys. pól: wszystkie przeszły walidator serwera.
 
 ## Test autora na iPhonie
 
