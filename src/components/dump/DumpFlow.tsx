@@ -28,7 +28,7 @@ import { dayKey, type DayClock } from "@/lib/day";
 import { useDesktop } from "@/lib/desktop";
 import { CROWDED_NOTE, dumpView, laterNote, makesRoomNote, waitingNote } from "@/lib/dump-view";
 import { clearDraft, createDirtyFlag, type DraftStorage, loadDraft, saveDraft, SIGNOUT_EVENT } from "@/lib/draft";
-import { isManualItem, manualItem, splitFragments } from "@/lib/fragments";
+import { isManualItem, manualItem, manualOptions, type ManualOption } from "@/lib/fragments";
 import {
   type DayItem,
   type DayProposal,
@@ -261,9 +261,9 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
   const [consentMessage, setConsentMessage] = useState("");
   const consentCard = useRef<HTMLElement>(null);
   // Tryb bez AI: `canManual` pokazuje „Spróbuj ponownie” i „Wybierz sam do 3 rzeczy”,
-  // `fragments` (nie null) pokazuje listę do wyboru zbudowaną z bieżącego tekstu.
+  // `options` (nie null) pokazuje listę do wyboru zbudowaną z bieżącego tekstu.
   const [canManual, setCanManual] = useState(false);
-  const [fragments, setFragments] = useState<string[] | null>(null);
+  const [options, setOptions] = useState<ManualOption[] | null>(null);
   const [restored, setRestored] = useState(false);
   // „Popraw tekst” przy gotowym wyniku: pole wraca, wynik zostaje, dopóki tekst się nie zmieni.
   const [editing, setEditing] = useState(false);
@@ -359,7 +359,7 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
     if (!focusResult.current) return;
     focusResult.current = false;
     document.getElementById(proposal ? "proposal-heading" : "manual-pick-heading")?.focus();
-  }, [proposal, fragments]);
+  }, [proposal, options]);
 
   useEffect(() => {
     if (!focusMoved.current) return;
@@ -395,7 +395,7 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
     setMessage("");
     setProposal(null);
     setCanManual(false);
-    setFragments(null);
+    setOptions(null);
     if (!consented) {
       showConsentCard();
       return;
@@ -426,7 +426,7 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
     setProposal(null);
     setMoved(null);
     setCanManual(false);
-    setFragments(null);
+    setOptions(null);
     const { ok, status: httpStatus, data } = await postJson("/api/proposal", { dumpText: text });
     setStatus("idle");
     if (!ok) {
@@ -475,14 +475,14 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
   }
 
   function pickManually() {
-    const next = splitFragments(text);
+    const next = manualOptions(text);
     if (next.length === 0) {
       setMessage(NO_FRAGMENTS);
       return;
     }
     setEditing(false);
     focusResult.current = true;
-    setFragments(next);
+    setOptions(next);
   }
 
   /** Każda zmiana propozycji: stan, komunikat o skutku i fokus na „Dzisiaj”, bo kliknięty przycisk zniknął. */
@@ -547,7 +547,7 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
     setMessage("");
     setMoved(null);
     setCanManual(false);
-    setFragments(null);
+    setOptions(null);
     focusResult.current = true;
     showWithPlan(picked);
   }
@@ -596,7 +596,7 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
     setMessage("");
     setRestored(false);
     setCanManual(false);
-    setFragments(null);
+    setOptions(null);
     setEditing(false);
   }
 
@@ -618,7 +618,7 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
   const byHand =
     proposal !== null &&
     [...proposal.today, ...proposal.later].every((item) => item.plan_id !== undefined || isManualItem(item));
-  const view = dumpView({ askConsent, hasProposal: proposal !== null, hasFragments: fragments !== null, editing });
+  const view = dumpView({ askConsent, hasProposal: proposal !== null, hasFragments: options !== null, editing });
 
   // Na komputerze zwinięty tekst idzie do pola koloru po lewej (AppPage), poza drzewo tej wyspy.
   const root = useRef<HTMLDivElement>(null);
@@ -704,7 +704,7 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
             draftDone.current = false;
             // Propozycja i fragmenty dotyczą starego tekstu; po zmianie trzeba je zbudować od nowa.
             setProposal(null);
-            setFragments(null);
+            setOptions(null);
           }}
           className="border-input bg-card placeholder:text-muted-foreground focus:outline-ring w-full rounded-2xl border p-4 text-base focus:outline-2 focus:outline-offset-2 lg:min-h-96 lg:rounded-3xl lg:p-7 lg:text-xl lg:leading-relaxed"
         />
@@ -755,7 +755,7 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
         <StatusText text={message} />
       </p>
 
-      {canManual && !fragments ? (
+      {canManual && !options ? (
         <div data-testid="no-ai-options" className="flex flex-col gap-2 lg:flex-row">
           <Button
             type="button"
@@ -778,9 +778,9 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
         </div>
       ) : null}
 
-      {fragments ? (
+      {options ? (
         <ManualPick
-          fragments={fragments}
+          options={options}
           busy={busy}
           joinsPlan={plan.length > 0}
           onSave={(selected) => void saveManual(selected)}

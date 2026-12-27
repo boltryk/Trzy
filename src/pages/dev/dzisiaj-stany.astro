@@ -1,6 +1,7 @@
 ---
 import { CircleAlert } from "lucide-react";
 
+import ManualOptions from "@/components/dump/ManualOptions";
 import MovedNote from "@/components/dump/MovedNote";
 import SaveNote from "@/components/dump/SaveNote";
 import ContinueCard, { ContinueCardView } from "@/components/today/ContinueCard";
@@ -8,6 +9,7 @@ import TodayList, { ActionBar, ItemCard } from "@/components/today/TodayList";
 import { buttonVariants } from "@/components/ui/button";
 import Layout from "@/layouts/Layout.astro";
 import type { TodayItem } from "@/lib/today-plan";
+import { manualOptions } from "@/lib/fragments";
 import { makesRoomNote, waitingNote } from "@/lib/dump-view";
 import { STAGE_SURFACE } from "@/lib/stage";
 import { traceText } from "@/lib/today-move";
@@ -65,6 +67,9 @@ const stages = [
   { stage: "proposal", text: "Propozycja do sprawdzenia: lawenda" },
   { stage: "done", text: "Na dziś zrobione. Reszta może poczekać." },
 ];
+
+// Tryb bez AI (punkt 14): trzy wybrane, więc zablokowane jest wszystko poza całością, która zastąpiłaby swoje części.
+const manual = manualOptions("mleko, karma, telefon do mamy, spacer\nOdebrać paczkę");
 
 const traces = [
   { kind: "later", madeRoom: false, isDue: false },
@@ -265,6 +270,16 @@ const heading = "text-sm font-semibold tracking-widest text-muted-foreground upp
                 />
               </div>
             ))}
+          </div>
+
+          <h3 class:list={[heading, "mt-8"]}>14. Wybór bez AI</h3>
+          <p class="mt-2 text-sm">
+            Całe zdanie, a pod nim jego części po przecinkach. Najpierw część wybrana, potem trzy rzeczy na dziś:
+            zablokowana jest reszta, ale nie całe zdanie, bo zastąpi swoje części.
+          </p>
+          <div class="mt-3 flex flex-col gap-6">
+            <ManualOptions options={manual} selected={[2]} busy={false} onToggle={() => undefined} />
+            <ManualOptions options={manual} selected={[2, 3, 5]} busy={false} onToggle={() => undefined} />
           </div>
         </section>
       ))}
