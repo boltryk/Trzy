@@ -19,7 +19,8 @@ Punkt startowy dla nowej sesji agenta. Czytaj razem z `CLAUDE.md` (tryb nauki), 
 - **S-24 czytelna propozycja (PR #72, #73):** na produkcji 26.12 (karta `context/changes/clear-proposal/`). Zostaje test autora na iPhonie i przegląd #72 po fakcie.
 - **S-12 zmienianie planu w ciągu dnia (PR #74 z migracją, #75):** na produkcji 26.12, FR-021 domknięte: 16 z 17 koniecznych FR. Karta: `context/changes/take-from-later/`. Zostaje test autora na iPhonie i porcja 2 przeglądu #75 po fakcie.
 - **S-14 wybór bez AI z części po przecinkach (PR #76):** na produkcji 27.12 (karta `context/changes/manual-split-by-comma/`). Zostaje test autora na iPhonie.
-- **S-25 nic nie znika bez słowa (FR-022):** gałąź `feat/nic-nie-znika`, bez migracji (karta `context/changes/nothing-lost/`); po wdrożeniu 17 z 17 koniecznych FR.
+- **S-25 nic nie znika bez słowa (FR-022):** PR #77 zielony, decyzją autora czeka na S-26 (karta `context/changes/nothing-lost/`); po wdrożeniu 17 z 17 koniecznych FR.
+- **S-26 nastrój to nie zguba:** gałąź `feat/nastroj-to-nie-zguba` na bazie #77; drugi model (Jev firmy TypeSafe), zgoda w wersji 3, bez migracji (karta `context/changes/mood-not-lost/`). Kolejność merge’u: #77, potem S-26.
 - **Następne:** według fal w roadmapie (S-20, S-13, S-21, S-22), każde z planem do akceptacji. Osobna mała migracja po S-12: usunąć `create_plan`.
 - **Runda 2 testów Karoliny:** instrukcja gotowa 27.12 (7 zadań, zakres S-24, S-12, S-14).
 - **Smoke:** do 24.12 kroki sprawdzające treść strony przechodziły zawsze; od PR #60 niepusta diagnostyka oblewa krok.
