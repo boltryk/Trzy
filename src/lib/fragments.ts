@@ -32,6 +32,9 @@ function clean(piece: string): string {
   return piece.trim().replace(LEADING_MARKER, "").replace(TRAILING_PUNCTUATION, "").trim();
 }
 
+/** Linie i zdania zrzutu z treścią, w kolejności z tekstu, razem z powtórzeniami. */
+const sentences = (text: string) => text.split(BOUNDARY).map(clean).filter(hasContent);
+
 /**
  * Fragmenty zrzutu w kolejności z tekstu: podział na linie i zdania, bez znaczników list
  * i końcowej interpunkcji, bez zbyt krótkich i bez duplikatów, najwyżej 30.
@@ -40,9 +43,7 @@ function clean(piece: string): string {
 export function splitFragments(text: string): string[] {
   const seen = new Set<string>();
   const fragments: string[] = [];
-  for (const piece of text.split(BOUNDARY)) {
-    const fragment = clean(piece);
-    if (!hasContent(fragment)) continue;
+  for (const fragment of sentences(text)) {
     const key = normalizeKey(fragment);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -100,6 +101,54 @@ export function splitParts(fragment: string): string[] {
   pieces.push(fragment.slice(start));
   const parts = pieces.map(clean).filter(hasContent);
   return parts.length > 1 ? parts : [];
+}
+
+/**
+ * Kawałki zrzutu, których nie użyła żadna sprawa z propozycji (S-25, FR-022): zdania, a w zdaniach z przecinkami ich
+ * części. `sources` to cytaty (`source_text`) spraw. Kawałek jest użyty, gdy cytat zachodzi na niego w tekście choć
+ * trochę: model cytuje krótko, więc reszta zdania to zwykle jego szczegóły, a nie osobna sprawa. Bez limitu liczby
+ * kawałków, bo pominięcie nadmiaru też byłoby zniknięciem bez słowa.
+ */
+export function leftOut(text: string, sources: string[]): string[] {
+  const dump = normalizeKey(text);
+  let cursor = 0;
+  const pieces = sentences(text)
+    .flatMap((sentence) => {
+      const parts = splitParts(sentence);
+      return parts.length > 0 ? parts : [sentence];
+    })
+    .map((piece) => {
+      const key = normalizeKey(piece);
+      const start = dump.indexOf(key, cursor);
+      cursor = start + key.length;
+      return { text: piece, key, start, end: cursor };
+    });
+
+  const used = new Set<string>();
+  for (const source of sources) {
+    const quote = normalizeKey(source);
+    if (quote === "") continue;
+    const places: (typeof pieces)[] = [];
+    for (let at = dump.indexOf(quote); at !== -1; at = dump.indexOf(quote, at + quote.length)) {
+      // „spać” w „wyspać” to nie ten cytat.
+      if (/[\p{L}\p{N}]/u.test(dump.charAt(at - 1)) && /^[\p{L}\p{N}]/u.test(quote)) continue;
+      places.push(pieces.filter((piece) => piece.start < at + quote.length && piece.end > at));
+    }
+    // Ten sam cytat w kilku miejscach („mleko” i „odebrać mleko”): cały kawałek przed wyrwanym słowem, a wolny przed
+    // użytym. Lepiej pokazać coś drugi raz, niż przemilczeć.
+    const whole = normalizeKey(clean(source));
+    const place =
+      places.find((covered) => covered.some((piece) => piece.key === whole)) ??
+      places.find((covered) => covered.some((piece) => !used.has(piece.key))) ??
+      [];
+    for (const piece of place) used.add(piece.key);
+  }
+
+  const left = new Map<string, string>();
+  for (const { key, text: piece } of pieces) {
+    if (!used.has(key) && !left.has(key)) left.set(key, piece);
+  }
+  return [...left.values()];
 }
 
 /** Pole do zaznaczenia w trybie bez AI: cały fragment albo jego część. */

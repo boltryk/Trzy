@@ -28,13 +28,17 @@ export interface DraftStorage {
 export interface Draft {
   text: string;
   proposal: DayProposal | null;
+  /** Kawałki tekstu, których nie ma w propozycji (S-25). Bez pola, gdy nic nie zostało. */
+  leftOut?: string[];
 }
 
 interface StoredDraft {
   text: string;
   proposal: DayProposal | null;
+  /** Tekst, z którego powstał wynik (propozycja albo sama lista pominiętych). */
   proposalText: string | null;
   dayKey: string;
+  leftOut?: unknown;
 }
 
 const draftKey = (userId: string) => `${DRAFT_PREFIX}${userId}`;
@@ -74,6 +78,12 @@ function isStoredDraft(value: unknown): value is StoredDraft {
   );
 }
 
+/** Szkic sprzed S-25 nie ma tego pola. Kawałek spoza tekstu serwer i tak by odrzucił, więc go nie pokazujemy. */
+const readLeftOut = (value: unknown, text: string): string[] =>
+  Array.isArray(value)
+    ? value.filter((piece): piece is string => typeof piece === "string" && piece !== "" && text.includes(piece))
+    : [];
+
 function safeRemove(storage: DraftStorage, key: string): void {
   try {
     storage.removeItem(key);
@@ -88,11 +98,13 @@ export function saveDraft(storage: DraftStorage, userId: string, draft: Draft, n
     clearDraft(storage, userId);
     return;
   }
+  const leftOut = draft.leftOut ?? [];
   const stored: StoredDraft = {
     text: draft.text,
     proposal: draft.proposal,
-    proposalText: draft.proposal ? draft.text : null,
+    proposalText: draft.proposal || leftOut.length > 0 ? draft.text : null,
     dayKey: dayKey(now, clock),
+    leftOut,
   };
   try {
     storage.setItem(draftKey(userId), JSON.stringify(stored));
@@ -126,9 +138,13 @@ export function loadDraft(storage: DraftStorage, userId: string, now: Date, cloc
     return null;
   }
 
-  const proposalValid =
-    parsed.proposal !== null && parsed.proposalText === parsed.text && parsed.dayKey === dayKey(now, clock);
-  return { text: parsed.text, proposal: proposalValid ? parsed.proposal : null };
+  const resultValid = parsed.proposalText === parsed.text && parsed.dayKey === dayKey(now, clock);
+  const leftOut = resultValid ? readLeftOut(parsed.leftOut, parsed.text) : [];
+  return {
+    text: parsed.text,
+    proposal: resultValid ? parsed.proposal : null,
+    ...(leftOut.length > 0 ? { leftOut } : {}),
+  };
 }
 
 export function clearDraft(storage: DraftStorage, userId: string): void {

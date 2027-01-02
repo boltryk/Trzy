@@ -125,7 +125,8 @@ test("cały dzień da się obsłużyć klawiaturą, w kolejności widocznej na e
   await signIn(page);
   await reload(page);
   expect(await tab(BAR.length + 1)).toEqual([...BAR, "Co masz teraz w głowie?"]);
-  await page.keyboard.insertText(SAMPLE_DUMP);
+  // Pięć znanych spraw i jeden kawałek, którego AI nie użyło: jego „Dodaj” stoi w kolejności przed „Biorę to” (S-25).
+  await page.keyboard.insertText([...SAMPLE_DUMP.split("\n").slice(0, 5), "umyć okna"].join("\n"));
   expect(await tab(2)).toEqual(["Uporządkuj", "Co wysyłamy do AI"]);
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Enter");
@@ -134,8 +135,9 @@ test("cały dzień da się obsłużyć klawiaturą, w kolejności widocznej na e
 
   // Fokus nie chowa się pod przyklejonym „Biorę to” (WCAG 2.4.11): w środku elementu jest on sam.
   await page.setViewportSize({ width: 1280, height: 560 });
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     await page.keyboard.press("Tab");
+    if (i === 4) await expect(page.getByRole("button", { name: "Dodaj: umyć okna" })).toBeFocused();
     const visible = await page.evaluate(() => {
       const el = document.activeElement;
       if (!el) return false;

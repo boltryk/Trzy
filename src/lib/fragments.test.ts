@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { SAMPLE_DUMP } from "./ai/mock-provider";
 import {
+  leftOut,
   MANUAL_NEXT_ACTION,
   manualItem,
   manualOptions,
@@ -181,6 +182,68 @@ describe("manualOptions (S-14)", () => {
     const options = manualOptions(text);
     expect(options).toHaveLength(MAX_FRAGMENTS + 1);
     expect(options[0]?.text).toBe(text);
+  });
+});
+
+describe("leftOut (S-25)", () => {
+  it("pokazuje część po przecinku, której nie użyła żadna sprawa", () => {
+    const text = "Odpisać Michałowi, kupić karmę, oddać książki";
+    expect(leftOut(text, ["Odpisać Michałowi", "kupić karmę"])).toEqual(["oddać książki"]);
+    expect(leftOut(text, ["Odpisać Michałowi", "kupić karmę", "oddać książki"])).toEqual([]);
+  });
+
+  it("bez żadnej sprawy zostaje wszystko, w kolejności z tekstu", () => {
+    expect(leftOut("Umyć okna.\nmleko, karma", [])).toEqual(["Umyć okna", "mleko", "karma"]);
+  });
+
+  it("krótki cytat zajmuje cały swój kawałek, a długi wszystkie, na które zachodzi", () => {
+    expect(leftOut("Jutro do 12 wysłać raport do Marty. Umyć okna", ["wysłać raport"])).toEqual(["Umyć okna"]);
+    expect(leftOut("mleko, karma, spacer\nUmyć okna", ["mleko, karma, spacer"])).toEqual(["Umyć okna"]);
+  });
+
+  it("wielkość liter, odstępy i interpunkcja cytatu nie mają znaczenia", () => {
+    expect(leftOut("Kupić  chleb!\nUmyć okna", ["kupić chleb!"])).toEqual(["Umyć okna"]);
+  });
+
+  it("powtórzona sprawa nie wraca jako pominięta, a pominięta jest na liście raz", () => {
+    expect(leftOut("Kupić chleb.\nkupić CHLEB!\nUmyć okna", ["kupić CHLEB!"])).toEqual(["Umyć okna"]);
+    expect(leftOut("Umyć okna\numyć okna", [])).toEqual(["Umyć okna"]);
+  });
+
+  it("cytat, który jest w kilku miejscach, zajmuje tylko jedno: najpierw cały kawałek", () => {
+    expect(leftOut("odebrać mleko dla Ani, mleko", ["mleko"])).toEqual(["odebrać mleko dla Ani"]);
+    expect(leftOut("zadzwonić do Ani, napisać do Ani", ["do Ani"])).toEqual(["napisać do Ani"]);
+    expect(leftOut("zadzwonić do Ani, napisać do Ani", ["do Ani", "do Ani"])).toEqual([]);
+  });
+
+  it("cytat stykający się z sąsiadem go nie zajmuje, a interpunkcja cytatu nie zmienia wyboru miejsca", () => {
+    expect(leftOut("mleko,karma", ["mleko,"])).toEqual(["karma"]);
+    expect(leftOut("mleko, karma", [", karma"])).toEqual(["mleko"]);
+    expect(leftOut("odebrać mleko. mleko.", ["mleko."])).toEqual(["odebrać mleko"]);
+  });
+
+  it("cytat ze środka innego słowa to nie ten cytat", () => {
+    const text = "Muszę się w końcu wyspać\nDziś iść wcześniej spać";
+    expect(leftOut(text, ["spać"])).toEqual(["Muszę się w końcu wyspać"]);
+    expect(leftOut("Kupić 12 jajek\nZnaleźć gate 2", ["2"])).toEqual(["Kupić 12 jajek"]);
+  });
+
+  it("cytat spoza tekstu (sprawa odrzucona) niczego nie zajmuje", () => {
+    expect(leftOut("Kupić karmę", ["Kupić masło", ""])).toEqual(["Kupić karmę"]);
+  });
+
+  it("nie ma limitu: 40. sprawa też nie znika", () => {
+    const text = Array.from({ length: 40 }, (_, i) => `Sprawa numer ${String(i + 1)}`).join("\n");
+    expect(leftOut(text, [])).toHaveLength(40);
+  });
+
+  it.each(Object.entries(DUMPS))("%s: każdy pominięty kawałek można dodać (reguła 4)", (_name, text) => {
+    const pieces = leftOut(text, []);
+    expect(pieces.length).toBeGreaterThan(0);
+    for (const piece of pieces) {
+      expect(text).toContain(piece);
+      expect(validateProposal({ items: [manualItem(piece)] }, text, TODAY).rejected).toBe(0);
+    }
   });
 });
 

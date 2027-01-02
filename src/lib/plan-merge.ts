@@ -49,8 +49,11 @@ export const hasNew = ({ today, later }: DayProposal) => [...today, ...later].so
 /** Klucz listy na ekranie: sprawa z planu ma id, nowa ma cytat ze zrzutu. */
 export const rowKey = (item: DayItem) => item.plan_id ?? item.source_text + item.title;
 
+/** Ten sam tytuł bez względu na wielkość liter. */
+export const titleKey = (title: string) => title.trim().toLowerCase();
+
 const sameThing = (item: { title: string; due_date: string | null }) =>
-  `${item.title.trim().toLowerCase()}|${item.due_date ?? ""}`;
+  `${titleKey(item.title)}|${item.due_date ?? ""}`;
 
 /**
  * Nowe sprawy dołączają za tymi z planu, które są jeszcze do zrobienia. Gdy nie ma miejsca dla wszystkich,

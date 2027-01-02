@@ -59,6 +59,13 @@ export const waitingNote = (titles: string[]) =>
 export const makesRoomNote = (titles: string[]) =>
   titles.length === 0 ? "" : `Zrobione schodzi z listy i robi miejsce: ${quoted(titles)}.`;
 
+/** Zdanie przy „Biorę to”: czego z tekstu nie ma w propozycji (S-25). Lista bywa na telefonie pod przyciskiem. */
+export function leftOutNote(pieces: string[]): string {
+  if (pieces.length === 0) return "";
+  // Przy dłuższej liście bez wyliczania i bez liczby (reguła 2): pasek zasłoniłby karty.
+  return pieces.length > 2 ? "Nie wszystko z Twojego tekstu tu jest." : `Nie ma tu: ${quoted(pieces)}.`;
+}
+
 export function dumpView(state: DumpViewState): DumpView {
   // Karta zgody: jej przycisk jest jedyną główną akcją, drugi „Uporządkuj” pod nią znika (uwaga 1).
   if (state.askConsent) return { primary: "consent", sortButton: "hidden", textCollapsed: false };
