@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  contextNote,
   dumpView,
   LATER_NOTE,
   laterNote,
@@ -105,6 +106,13 @@ describe("zdania przy „Biorę to” (S-12)", () => {
     expect(leftOutNote(["oddać książki"])).toBe("Nie ma tu: „oddać książki”.");
     expect(leftOutNote(["oddać książki", "spacer"])).toBe("Nie ma tu: „oddać książki”, „spacer”.");
     expect(leftOutNote(["a", "b", "c"])).toBe("Nie wszystko z Twojego tekstu tu jest.");
+  });
+
+  it("nastrój i tło: cytat w całości, także długi (S-26)", () => {
+    expect(contextNote([])).toBe("");
+    expect(contextNote(["jestem dziś padnięty"])).toBe("Przeczytane, to nie sprawa: „jestem dziś padnięty”.");
+    const long = "bardzo się dziś stresuję tą całą rozmową w pracy";
+    expect(contextNote([long, "pada"])).toBe(`Przeczytane, to nie sprawy: „${long}”, „pada”.`);
   });
 
   it("z długich tytułów widać początek każdego, a nie tylko pierwszego", () => {

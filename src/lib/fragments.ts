@@ -129,11 +129,15 @@ export function leftOut(text: string, sources: string[]): string[] {
     const quote = normalizeKey(source);
     if (quote === "") continue;
     const places: (typeof pieces)[] = [];
+    const insideWords: (typeof pieces)[] = [];
     for (let at = dump.indexOf(quote); at !== -1; at = dump.indexOf(quote, at + quote.length)) {
       // „spać” w „wyspać” to nie ten cytat.
       if (/[\p{L}\p{N}]/u.test(dump.charAt(at - 1)) && /^[\p{L}\p{N}]/u.test(quote)) continue;
-      places.push(pieces.filter((piece) => piece.start < at + quote.length && piece.end > at));
+      // „spa” w „spać” tylko wtedy, gdy nie ma go jako całego słowa: model mógł urwać cytat w środku wyrazu.
+      const cut = /[\p{L}\p{N}]$/u.test(quote) && /[\p{L}\p{N}]/u.test(dump.charAt(at + quote.length));
+      (cut ? insideWords : places).push(pieces.filter((piece) => piece.start < at + quote.length && piece.end > at));
     }
+    if (places.length === 0) places.push(...insideWords);
     // Ten sam cytat w kilku miejscach („mleko” i „odebrać mleko”): cały kawałek przed wyrwanym słowem, a wolny przed
     // użytym. Lepiej pokazać coś drugi raz, niż przemilczeć.
     const whole = normalizeKey(clean(source));

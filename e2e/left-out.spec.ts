@@ -70,6 +70,24 @@ test("AI nie widzi nic nowego, ale reszta tekstu dalej jest do dodania", async (
   await islandsReady(page);
 });
 
+test("zdanie o nastroju jest przeczytane, a nie pominięte: bez „Dodaj” i po odświeżeniu też", async ({ page }) => {
+  await signIn(page);
+  await sortDump(page, [REPLY_LINE, "jestem dziś padnięty, umyć okna"].join("\n"));
+  const note = page.getByText("Przeczytane, to nie sprawa: „jestem dziś padnięty”.");
+  await expect(note).toBeInViewport();
+  await expect(panel(page).getByRole("listitem")).toHaveText([/^umyć okna/]);
+  await expect(page.getByText("Nie ma tu: „umyć okna”.")).toBeVisible();
+
+  await reload(page);
+  await expect(note).toBeVisible();
+  await expect(panel(page).getByRole("listitem")).toHaveText([/^umyć okna/]);
+
+  // Zmiana tekstu chowa wynik razem ze zdaniem.
+  await page.getByRole("button", { name: "Popraw tekst" }).click();
+  await page.getByRole("textbox").fill(REPLY_LINE);
+  await expect(note).toHaveCount(0);
+});
+
 test("po „Dodaj” widać dopisek w tym samym wierszu, także na długiej liście", async ({ page }) => {
   const own = ["oddać książki", "umyć rower", "umyć okna", "podlać kwiaty", "wynieść karton"];
   await signIn(page);

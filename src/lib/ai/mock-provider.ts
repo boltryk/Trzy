@@ -1,3 +1,4 @@
+import { pieceKey, type ContextJudge } from "./context-judge";
 import { AIProviderError, type AIProvider, type ProposalInput } from "./provider";
 
 // Wersja testowa dostawcy: deterministyczna, bez sieci.
@@ -100,5 +101,19 @@ export class MockProvider implements AIProvider {
 
   propose(_input: ProposalInput): Promise<unknown> {
     return scenarios[this.scenario]();
+  }
+}
+
+/** Zdania, które `MockJudge` uznaje za nastrój; każdy inny kawałek to dla niego sprawa. */
+export const MOCK_MOODS = ["jestem dziś padnięty", "ale mi się nic nie chce"];
+
+/** Wersja testowa oceny nastroju (S-26): kształt odpowiedzi jak z Decisions API. */
+export class MockJudge implements ContextJudge {
+  judge(pieces: string[]): Promise<unknown> {
+    const answers = pieces.map((piece, index) => {
+      const context = MOCK_MOODS.includes(piece.toLowerCase()) ? 1 : 0;
+      return [pieceKey(index), { type: "choice", probabilities: { task: 1 - context, context } }];
+    });
+    return Promise.resolve({ answers: Object.fromEntries(answers) as unknown });
   }
 }

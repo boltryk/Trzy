@@ -1,9 +1,11 @@
 import { z } from "astro/zod";
 
+import { MAX_JUDGED, readContext, type ContextJudge } from "./ai/context-judge";
 import { AIProviderError, type AIProvider } from "./ai/provider";
 import { hasCurrentConsent, type ConsentStore } from "./consent";
 import { CONSENT_REQUIRED_MESSAGE } from "./consent-text";
 import { dayKey, type DayClock } from "./day";
+import { leftOut } from "./fragments";
 import type { PlannedItem } from "./plan-merge";
 import { InvalidProposalError, MAX_TODAY, validatePlan, validateProposal, type ProposalItem } from "./proposal";
 
@@ -68,6 +70,8 @@ export interface ProposalDeps {
   /** Zgoda na wysyłanie tekstu do AI (S-09); bez niej model nie jest wołany. */
   consent: ConsentStore;
   provider: AIProvider;
+  /** Ocena pominiętych kawałków (S-26); null = bez niej. */
+  judge: ContextJudge | null;
   providerName: string;
   model: string | null;
   /** Początek dnia użytkownika (B3); endpoint czyta go przez `withDayClock`. */
@@ -140,7 +144,25 @@ function logStoreError(label: string, err: unknown) {
   console.warn(label, { code });
 }
 
-/** „Uporządkuj”: zgoda → limit → dostawca → walidacja. Zapisuje tylko metadane w ai_runs, nigdy planu ani treści. */
+/**
+ * Kawałki, których nie użyła żadna sprawa, a które na pewno są nastrojem albo tłem (S-26). To dodatek do gotowej
+ * propozycji: każdy błąd daje pustą listę, a ekran pokazuje te kawałki jako pominięte, z „Dodaj” (S-25).
+ */
+async function contextPieces(judge: ContextJudge | null, dump: string, items: ProposalItem[]): Promise<string[]> {
+  // Bez żadnej sprawy ekran nie pokazuje listy pominiętych, więc nie ma czego oceniać.
+  if (!judge || items.length === 0) return [];
+  try {
+    const sources = items.map((item) => item.source_text);
+    const pieces = leftOut(dump, sources).slice(0, MAX_JUDGED);
+    return pieces.length === 0 ? [] : readContext(await judge.judge(pieces), pieces);
+  } catch (err) {
+    // eslint-disable-next-line no-console -- celowy log samego rodzaju błędu do wrangler tail
+    console.warn("plan.context.failed", { kind: err instanceof AIProviderError ? err.kind : "unknown" });
+    return [];
+  }
+}
+
+/** „Uporządkuj”: zgoda → limit → dostawca → walidacja → ocena pominiętych. Zapisuje tylko metadane w ai_runs, nigdy planu ani treści. */
 export async function runProposal(input: unknown, deps: ProposalDeps): Promise<ServiceResult> {
   const parsed = proposalRequest.safeParse(input);
   if (!parsed.success) return error(400, MESSAGES.badDump);
@@ -179,11 +201,14 @@ export async function runProposal(input: unknown, deps: ProposalDeps): Promise<S
 
   const started = now().getTime();
   let result: ServiceResult;
+  let answeredAt: number | null = null;
   let run: Pick<AiRun, "outcome" | "rejected_count">;
   try {
     const raw = await deps.provider.propose({ dumpText: parsed.data.dumpText, laterTitles });
+    answeredAt = now().getTime();
     const proposal = validateProposal(raw, parsed.data.dumpText, today);
-    result = { status: 200, body: { ...proposal } };
+    const context = await contextPieces(deps.judge, parsed.data.dumpText, [...proposal.today, ...proposal.later]);
+    result = { status: 200, body: { ...proposal, context } };
     run = { outcome: "ok", rejected_count: proposal.rejected };
   } catch (err) {
     if (err instanceof InvalidProposalError) {
@@ -206,7 +231,8 @@ export async function runProposal(input: unknown, deps: ProposalDeps): Promise<S
       day_key: today,
       provider: deps.providerName,
       model: deps.model,
-      latency_ms: Math.max(0, now().getTime() - started),
+      // Czas samego modelu z kolumny `model`, bez drugiej oceny.
+      latency_ms: Math.max(0, (answeredAt ?? now().getTime()) - started),
       ...run,
     });
   } catch (err) {

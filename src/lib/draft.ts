@@ -30,15 +30,18 @@ export interface Draft {
   proposal: DayProposal | null;
   /** Kawałki tekstu, których nie ma w propozycji (S-25). Bez pola, gdy nic nie zostało. */
   leftOut?: string[];
+  /** Kawałki przeczytane jako nastrój albo tło (S-26). Bez pola, gdy ich nie ma. */
+  context?: string[];
 }
 
 interface StoredDraft {
   text: string;
   proposal: DayProposal | null;
-  /** Tekst, z którego powstał wynik (propozycja albo sama lista pominiętych). */
+  /** Tekst, z którego powstał wynik (propozycja albo same listy kawałków). */
   proposalText: string | null;
   dayKey: string;
   leftOut?: unknown;
+  context?: unknown;
 }
 
 const draftKey = (userId: string) => `${DRAFT_PREFIX}${userId}`;
@@ -78,8 +81,8 @@ function isStoredDraft(value: unknown): value is StoredDraft {
   );
 }
 
-/** Szkic sprzed S-25 nie ma tego pola. Kawałek spoza tekstu serwer i tak by odrzucił, więc go nie pokazujemy. */
-const readLeftOut = (value: unknown, text: string): string[] =>
+/** Starszy szkic nie ma tych pól. Kawałek spoza tekstu serwer i tak by odrzucił, więc go nie pokazujemy. */
+const readPieces = (value: unknown, text: string): string[] =>
   Array.isArray(value)
     ? value.filter((piece): piece is string => typeof piece === "string" && piece !== "" && text.includes(piece))
     : [];
@@ -98,13 +101,14 @@ export function saveDraft(storage: DraftStorage, userId: string, draft: Draft, n
     clearDraft(storage, userId);
     return;
   }
-  const leftOut = draft.leftOut ?? [];
+  const { leftOut = [], context = [] } = draft;
   const stored: StoredDraft = {
     text: draft.text,
     proposal: draft.proposal,
-    proposalText: draft.proposal || leftOut.length > 0 ? draft.text : null,
+    proposalText: draft.proposal || leftOut.length + context.length > 0 ? draft.text : null,
     dayKey: dayKey(now, clock),
     leftOut,
+    context,
   };
   try {
     storage.setItem(draftKey(userId), JSON.stringify(stored));
@@ -139,11 +143,13 @@ export function loadDraft(storage: DraftStorage, userId: string, now: Date, cloc
   }
 
   const resultValid = parsed.proposalText === parsed.text && parsed.dayKey === dayKey(now, clock);
-  const leftOut = resultValid ? readLeftOut(parsed.leftOut, parsed.text) : [];
+  const leftOut = resultValid ? readPieces(parsed.leftOut, parsed.text) : [];
+  const context = resultValid ? readPieces(parsed.context, parsed.text) : [];
   return {
     text: parsed.text,
     proposal: resultValid ? parsed.proposal : null,
     ...(leftOut.length > 0 ? { leftOut } : {}),
+    ...(context.length > 0 ? { context } : {}),
   };
 }
 

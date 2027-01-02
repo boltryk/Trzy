@@ -42,7 +42,7 @@ Pełna lista z uzasadnieniem: [`AGENTS.md`](AGENTS.md#reguły-których-nie-wolno
 3. **AI proponuje, człowiek zatwierdza** — jedyne zapisy to akcje użytkownika.
 4. **Odpowiedź modelu to dane niezaufane** — schemat, potem reguły; pozycja bez `source_text` w zrzucie jest odrzucana.
 5. **Działa bez LLM** — przy błędzie modelu zrzut zostaje, a użytkownik wybiera do 3 fragmentów ręcznie.
-6. **Prywatność** — treść zrzutów nie trafia do logów; do modelu idą tylko zrzut, data i godzina oraz tytuły z „Później”; usunięcie wszystkich danych jednym przyciskiem.
+6. **Prywatność** — treść zrzutów nie trafia do logów; do modelu idą tylko zrzut, data i godzina oraz tytuły z „Później”, a do drugiego tylko kawałki, z których nie powstała sprawa; usunięcie wszystkich danych jednym przyciskiem.
 7. **Twardy termin na dziś nie znika** — jeśli nie ma go w planie, jest w sekcji „Z terminem na dziś”.
 
 ## Architektura
@@ -53,12 +53,14 @@ flowchart LR
   W -->|HTML + wyspy| U
   W -->|RLS, sesja użytkownika| DB[(Supabase Postgres<br/>dumps · items · ai_runs · ai_consents · user_settings)]
   W -->|zrzut + data/godzina + tytuły „Później”| AI["OpenRouter<br/>zdr, data_collection: deny, JSON schema"]
+  W -->|tylko pominięte kawałki| J["OpenRouter: Jev<br/>sprawa czy nastrój?"]
+  J -->|ocena = dane niezaufane| W
   AI -->|propozycja = dane niezaufane| V[Walidator<br/>src/lib/proposal.ts]
   V --> W
 ```
 
 - **Warstwy:** strony i API w `src/pages/` (endpointy walidują wejście `zod`), logika w `src/lib/` (czyste funkcje + magazyny `*-store.ts`), komponenty w `src/components/` (shadcn w `ui/`).
-- **AI za adapterem** `AIProvider` (`src/lib/ai/`): `OpenRouterProvider` na produkcji, `MockProvider` z nazwanymi scenariuszami w testach i CI — testy nigdy nie wołają prawdziwego modelu. Każde żądanie do OpenRoutera wymusza routing tylko do dostawców bez retencji: `provider: { zdr: true, data_collection: "deny", require_parameters: true }` ([`openrouter-provider.ts`](src/lib/ai/openrouter-provider.ts)).
+- **AI za adapterem** `AIProvider` (`src/lib/ai/`): `OpenRouterProvider` na produkcji, `MockProvider` z nazwanymi scenariuszami w testach i CI — testy nigdy nie wołają prawdziwego modelu. Każde żądanie do OpenRoutera wymusza routing tylko do dostawców bez retencji: `provider: { zdr: true, data_collection: "deny" }` ([`openrouter-provider.ts`](src/lib/ai/openrouter-provider.ts), [`jev-judge.ts`](src/lib/ai/jev-judge.ts)). Drugi model (`ContextJudge`) ocenia tylko, czy pominięty kawałek tekstu to sprawa, czy nastrój; gdy nie odpowie w 2 s, propozycja działa bez niego.
 - **Model danych:** `items` z osobnym typem i koszykiem (`today` / `later`), `day_key` z początkiem dnia użytkownika (domyślnie 4:00), plan dnia łączący sprawy z różnych zrzutów, `done_at` ustawiany triggerem. Zmiana planu w jednej transakcji z blokadą i sprawdzeniem, czy plan się nie zmienił (`change_plan`), „Weź na dziś” w jednej transakcji z blokadą (`take_for_today`).
 - **UI:** tokeny jasne i ciemne w `src/styles/global.css`, motyw według urządzenia z przełącznikiem, wcięcia iPhone'a; `npm run lint:ui` blokuje literalne kolory w CI. Interfejs jest **projektowany zgodnie z WCAG 2.2 AA**, bez formalnego audytu dostępności. Zweryfikowane: kontrast tekstu (≥ 7:1, zmierzony na wyrenderowanych stronach w obu motywach), widoczny fokus, cele dotyku 44 px, fokus niezasłonięty przez przyklejone paski, „Przejdź do treści”, powiązanie błędów formularza z polem, statusy rozpoznawalne bez koloru.
 

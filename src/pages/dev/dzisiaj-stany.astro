@@ -11,7 +11,7 @@ import { buttonVariants } from "@/components/ui/button";
 import Layout from "@/layouts/Layout.astro";
 import type { TodayItem } from "@/lib/today-plan";
 import { manualOptions } from "@/lib/fragments";
-import { makesRoomNote, waitingNote } from "@/lib/dump-view";
+import { contextNote, makesRoomNote, waitingNote } from "@/lib/dump-view";
 import { STAGE_SURFACE } from "@/lib/stage";
 import { traceText } from "@/lib/today-move";
 import { SAVE_ERROR } from "@/lib/today-undo";
@@ -289,6 +289,7 @@ const heading = "text-sm font-semibold tracking-widest text-muted-foreground upp
             propozycji.
           </p>
           <div class="mt-3 flex flex-col gap-3">
+            <p class="text-muted-foreground text-sm">{contextNote(["jestem dziś padnięty"])}</p>
             <LeftOut
               pieces={[
                 { text: "oddać książki", addedTo: null },

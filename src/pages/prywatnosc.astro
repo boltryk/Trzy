@@ -6,7 +6,7 @@ import AppPage from "@/layouts/AppPage.astro";
 // Polityka prywatności (G-2, art. 13 RODO). Publiczna: ma być dostępna, zanim ktoś poda e-mail, więc nie dopisuj jej
 // do PROTECTED_ROUTES. Opisuje stan faktyczny: nowa tabela z danymi, nowa usługa albo zmiana danych dla AI
 // wymaga poprawki tutaj i nowej daty. Co idzie do AI, opisuje dokładnie zgoda (src/lib/consent-text.ts).
-const UPDATED = "26 grudnia 2026";
+const UPDATED = "2 stycznia 2027";
 
 const user = Astro.locals.user;
 const link =
@@ -23,6 +23,11 @@ const services = [
     name: "OpenRouter i dostawca modelu Claude",
     role: "układanie propozycji, tylko za Twoją zgodą",
     href: "https://openrouter.ai/privacy",
+  },
+  {
+    name: "TypeSafe (model Jev)",
+    role: "sprawdzanie, czy pominięty kawałek tekstu to sprawa, czy nastrój, tylko za Twoją zgodą",
+    href: "https://typesafe.ai/legal/privacy-policy",
   },
 ];
 ---
@@ -106,10 +111,11 @@ const services = [
         je wtedy chronią, opisują pod linkami powyżej.
       </p>
       <p>
-        Do AI idą tylko Twój tekst, data i godzina oraz tytuły z „Później”, bez e-maila. Pośrednik i dostawca modelu nie
-        przechowują tekstu ani nie uczą na nim modeli. Wyjątek: OpenRouter może automatycznie sprawdzać, czy tekst nie
-        zawiera treści przedstawiających seksualne wykorzystywanie dzieci. Oznaczony tekst może zachować, dać do
-        sprawdzenia człowiekowi i zgłosić, gdy wymaga tego prawo.
+        Do AI idą tylko Twój tekst, data i godzina oraz tytuły z „Później”, bez e-maila. Drugi model, Jev, dostaje tylko
+        te kawałki tekstu, z których nie powstała żadna sprawa. Pośrednik i dostawcy modeli nie przechowują tekstu ani
+        nie uczą na nim modeli. Wyjątek: OpenRouter może automatycznie sprawdzać, czy tekst nie zawiera treści
+        przedstawiających seksualne wykorzystywanie dzieci. Oznaczony tekst może zachować, dać do sprawdzenia
+        człowiekowi i zgłosić, gdy wymaga tego prawo.
       </p>
       <p>AI tylko proponuje. O tym, co trafi do planu, decydujesz Ty.</p>
     </section>
