@@ -67,6 +67,31 @@ const PROPOSAL: DayProposal = {
 };
 
 describe("saveDraft / loadDraft", () => {
+  it("pamięta pominięte kawałki, także bez propozycji, ale tylko dla tego samego tekstu i dnia (S-25)", () => {
+    const storage = new MemoryStorage();
+    const leftOut = ["oddać książkę"];
+    for (const proposal of [PROPOSAL, null]) {
+      saveDraft(storage, USER, { text: TEXT, proposal, leftOut }, MORNING, DEFAULT_CLOCK);
+      expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)).toEqual({ text: TEXT, proposal, leftOut });
+      expect(loadDraft(storage, USER, AT_FOUR, DEFAULT_CLOCK)).toEqual({ text: TEXT, proposal: null });
+    }
+    const key = `${DRAFT_PREFIX}${USER}`;
+    const stored = JSON.parse(storage.getItem(key) ?? "") as object;
+    storage.setItem(key, JSON.stringify({ ...stored, text: `${TEXT}, spacer` }));
+    expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)?.leftOut).toBeUndefined();
+  });
+
+  it("szkic sprzed S-25 i zepsuta lista nie gubią propozycji, a kawałek spoza tekstu odpada", () => {
+    const storage = new MemoryStorage();
+    const key = `${DRAFT_PREFIX}${USER}`;
+    saveDraft(storage, USER, { text: TEXT, proposal: PROPOSAL }, MORNING, DEFAULT_CLOCK);
+    const { leftOut: _none, ...old } = JSON.parse(storage.getItem(key) ?? "") as Record<string, unknown>;
+    for (const leftOut of [undefined, "oddać książkę", [1, "", "kupić jacht"]]) {
+      storage.setItem(key, JSON.stringify({ ...old, leftOut }));
+      expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)).toEqual({ text: TEXT, proposal: PROPOSAL });
+    }
+  });
+
   it("pamięta, która sprawa jest z zapisanego planu, a zepsute id odrzuca (S-12)", () => {
     const storage = new MemoryStorage();
     const planned = { ...PROPOSAL.today[0], source_text: "", plan_id: "p1" };

@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { dumpView, LATER_NOTE, laterNote, makesRoomNote, type DumpViewState, waitingNote } from "./dump-view";
+import {
+  dumpView,
+  LATER_NOTE,
+  laterNote,
+  leftOutNote,
+  makesRoomNote,
+  type DumpViewState,
+  waitingNote,
+} from "./dump-view";
 
 const base: DumpViewState = { askConsent: false, hasProposal: false, hasFragments: false, editing: false };
 
@@ -90,6 +98,13 @@ describe("zdania przy „Biorę to” (S-12)", () => {
     expect(makesRoomNote([])).toBe("");
     expect(waitingNote([])).toBe("");
     expect(waitingNote(["Kawa"])).toBe("Na dziś są już trzy. W „Później” czeka: „Kawa”.");
+  });
+
+  it("pominięte kawałki: nazwy przy jednym lub dwóch, przy większej liczbie samo zdanie bez liczby (S-25)", () => {
+    expect(leftOutNote([])).toBe("");
+    expect(leftOutNote(["oddać książki"])).toBe("Nie ma tu: „oddać książki”.");
+    expect(leftOutNote(["oddać książki", "spacer"])).toBe("Nie ma tu: „oddać książki”, „spacer”.");
+    expect(leftOutNote(["a", "b", "c"])).toBe("Nie wszystko z Twojego tekstu tu jest.");
   });
 
   it("z długich tytułów widać początek każdego, a nie tylko pierwszego", () => {
