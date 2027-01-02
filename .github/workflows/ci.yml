@@ -9,6 +9,7 @@ on:
 # Na main jeden przebieg naraz, od testów do wdrożenia, w kolejności scalania. Samo ustawianie w kolejkę joba deploy
 # nie wystarcza: liczy się tam chwila, w której skończyły się testy, więc 2.01.2027 starszy PR wdrożył się po nowszym.
 # Gdy czeka kilka przebiegów, zostaje najnowszy (ma też kod starszych). PR-y nie czekają na siebie.
+# Limity czasu w jobach są po to, żeby zawieszony przebieg nie zatrzymał następnych wdrożeń (domyślnie 6 godzin).
 concurrency:
   group: ci-${{ github.event_name == 'push' && github.ref || github.run_id }}
   cancel-in-progress: false
@@ -16,6 +17,7 @@ concurrency:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,6 +39,7 @@ jobs:
 
   smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -82,11 +85,18 @@ jobs:
     needs: [ci, smoke]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     concurrency:
       group: production-deploy
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
+      # „Re-run” starego przebiegu wdrożyłby stary kod; ponownie można wdrożyć tylko najnowszy commit z main.
+      - name: Refuse to redeploy an outdated commit
+        if: github.run_attempt != '1'
+        run: |
+          tip=$(git ls-remote origin refs/heads/main | cut -f1)
+          [ "$tip" = "$GITHUB_SHA" ] || { echo "::error::To nie jest najnowszy commit na main. Uruchom ponownie najnowszy przebieg."; exit 1; }
       - uses: actions/setup-node@v4
         with:
           node-version: 26
