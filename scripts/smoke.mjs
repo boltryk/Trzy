@@ -314,7 +314,7 @@ const patchDump = (id, content) => request(`/api/dumps/${id}`, { method: "PATCH"
 const deleteDump = (id) => request(`/api/dumps/${id}`, { method: "DELETE", json: {} });
 
 // Bieżąca wersja zgody (src/lib/consent-text.ts); smoke celowo nie importuje kodu aplikacji.
-const CONSENT_VERSION = 2;
+const CONSENT_VERSION = 3;
 
 // S-09: zgoda na AI. Odmowa ma być 403 z kodem consent_required (nie inny błąd), a stan zgody czytamy
 // z /zgoda (data-testid="consent-state"). Każda odmowa ma wcześniej pozytywnego strażnika (lekcja nr 7).
