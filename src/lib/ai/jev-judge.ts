@@ -1,0 +1,64 @@
+import { pieceKey, type ContextJudge } from "./context-judge";
+import { AIProviderError } from "./provider";
+
+// Jev firmy TypeSafe (model „System One”) przez Decisions API OpenRoutera (S-26). Ten sam klucz i ten sam tryb bez
+// przechowywania danych co przy propozycji. Model jest wpisany w kod, a nie w konfigurację, bo jego nazwę podaje
+// treść zgody: zmiana modelu = nowa CONSENT_VERSION. Treści nie logujemy, tylko status (reguła 6).
+
+const ENDPOINT = "https://openrouter.ai/api/v1/decisions";
+export const JEV_MODEL = "typesafe/jev-1.16";
+
+// Po angielsku, jak w dokumentacji modelu; kawałki są po polsku (sprawdzone w próbie, karta mood-not-lost).
+// „task” stoi pierwsze: model lekko woli pierwszą opcję, więc pomyłka zostawia kawałek na liście.
+const CRITERIA = {
+  task: "Something to do, buy, arrange, attend or remember, even if it is a single noun such as an object, place or person; also a wish to rest or sleep",
+  context: "Only a feeling, mood, physical state, opinion or a statement of fact, with nothing to do",
+};
+const instructions = (piece: string) =>
+  `The state is a list of fragments of a Polish brain dump. Consider only this fragment of it: "${piece}". Is the fragment something the writer may want to do, buy, arrange or remember, or is it only a feeling, physical state or background remark?`;
+
+export interface JevOptions {
+  apiKey: string;
+  /** Podstawiany w testach; domyślnie globalny fetch. */
+  fetch?: typeof fetch;
+  timeoutMs?: number;
+}
+
+export class JevJudge implements ContextJudge {
+  private readonly fetchFn: typeof fetch;
+  private readonly timeoutMs: number;
+
+  constructor(private readonly options: JevOptions) {
+    this.fetchFn = options.fetch ?? ((url, init) => fetch(url, init));
+    // Krótko i bez ponawiania: propozycja już jest, a bez tej oceny ekran działa jak w S-25.
+    this.timeoutMs = options.timeoutMs ?? 2_000;
+  }
+
+  /** Do modelu idą tylko pominięte kawałki: bez reszty tekstu, daty, tytułów i identyfikatorów. */
+  async judge(pieces: string[]): Promise<unknown> {
+    const body = {
+      model: JEV_MODEL,
+      state: pieces.join("\n"),
+      questions: Object.fromEntries(
+        pieces.map((piece, index) => [
+          pieceKey(index),
+          { type: "choice", instructions: instructions(piece), criteria: CRITERIA },
+        ]),
+      ),
+      provider: { data_collection: "deny", zdr: true },
+    };
+    let response: Response;
+    try {
+      response = await this.fetchFn(ENDPOINT, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${this.options.apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+      if (response.ok) return (await response.json()) as unknown;
+    } catch (error) {
+      throw new AIProviderError(error instanceof Error && error.name === "TimeoutError" ? "timeout" : "unavailable");
+    }
+    throw new AIProviderError("unavailable", `Jev ${String(response.status)}`);
+  }
+}
