@@ -22,11 +22,18 @@ FR-022, ciąg dalszy S-25. Uwaga autora: „jestem dziś padnięty” nie może 
 - Drugi, szybki model zamiast oznaczania nastroju przez samego Claude.
 - PR #77 (S-25) czeka i wchodzi tuż przed tą zmianą.
 
-## Próba (57 wymyślonych kawałków z 25 wpisów)
+## Próba po polsku (wymyślone zdania)
 
-Pytanie i próg 0,9 ustalone na 20 kawałkach, potem jeden przebieg na 37 nowych: 0 z 20 spraw schowanych, 14 z 14 zdań o nastroju rozpoznanych, 3 niejednoznaczne bez oceny. Najbliżej pomyłki było pojedyncze „śmieci” (0,83), więc próg w kodzie jest wyższy: 0,95.
+| Etap                                                                | Próg | Sprawy schowane            | Nastrój rozpoznany |
+| ------------------------------------------------------------------- | ---- | -------------------------- | ------------------ |
+| Pierwsze pytanie, 37 nowych kawałków                                | 0,9  | 0 z 20                     | 14 z 14            |
+| To samo pytanie, sprawy ukryte w stwierdzeniach (uwaga z przeglądu) | 0,95 | **1 z 8**: „boli mnie ząb” | 8 z 8              |
+| Nowe pytanie, 20 kolejnych nowych zdań                              | 0,8  | 0 z 10                     | 10 z 10            |
+| Nowe pytanie, powtórka pierwszego zestawu, gotowy kod, 3 przebiegi  | 0,8  | 0 z 93                     | 60 z 69            |
 
-Gotowy kod z prawdziwym modelem, trzy przebiegi na całym zestawie: 0 z 93 spraw schowanych, 68 z 69 zdań o nastroju rozpoznanych; mediana 162 ms, najdłużej 375 ms z maszyny autora. To nie jest już niezależny sprawdzian, bo zestaw był znany.
+Przy nowym pytaniu żadna sprawa nie przekroczyła 0,11. Próg 0,8 wybrany po zobaczeniu tych wyników, więc ostatecznym sprawdzianem jest codzienne używanie. „Głowa mnie boli” i „jestem głodny” zostają na liście z „Dodaj”: to bezpieczna strona pomyłki, bo może za nimi stać sprawa (leki, jedzenie).
+
+Mediana odpowiedzi 162 ms, najdłużej 420 ms, mierzone z maszyny agenta.
 
 ## Ustalenia
 
@@ -34,6 +41,10 @@ Gotowy kod z prawdziwym modelem, trzy przebiegi na całym zestawie: 0 z 93 spraw
 - Nazwa modelu jest w kodzie (`JEV_MODEL`), bo podaje ją treść zgody. Klucz OpenRouter ten sam, bez nowych ustawień na produkcji.
 - Pomyłka ma zostawić kawałek na liście: wysoki próg, „sprawa” jako pierwsza opcja, każdy błąd i zła odpowiedź = brak oceny.
 - `ai_runs` zapisuje jak dotąd jeden wiersz na uporządkowanie, z czasem samego Claude.
+
+## Przegląd Sonnetem (2.01.2027)
+
+Poprawione: pytanie do modelu (sprawy ukryte w stwierdzeniach), zdanie o nastroju stoi nad propozycją, bo niżej chowało się pod krawędzią telefonu, log ze statusem HTTP, brakujące testy, README. Przy okazji S-25: cytat „spa” nie zajmuje już „spać”. Poprawki nie były przeglądane drugi raz.
 
 ## Świadomie zostaje
 

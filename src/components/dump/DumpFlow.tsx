@@ -881,6 +881,13 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
         />
       ) : null}
 
+      {/* Nad propozycją: niżej na telefonie chowałoby się pod krawędzią, a to jedyne miejsce, gdzie widać pomyłkę. */}
+      {context.length > 0 ? (
+        <p id="context-note" className="text-muted-foreground text-sm wrap-anywhere">
+          {contextNote(context)}
+        </p>
+      ) : null}
+
       {proposal ? (
         /* Na komputerze o propozycji mówi nagłówek w polu koloru, więc tu zostają same karty. */
         <section
@@ -896,6 +903,8 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
           <h2
             id="proposal-heading"
             tabIndex={-1}
+            // Fokus po wyniku omija zdanie stojące wyżej, więc czytnik ekranu dostaje je razem z nagłówkiem.
+            aria-describedby={context.length > 0 ? "context-note" : undefined}
             className={`mt-1 text-xl font-bold tracking-tight focus:outline-none ${editing || byHand ? "" : "lg:sr-only"}`}
           >
             Dzisiaj
@@ -968,11 +977,6 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
       ) : null}
 
       {/* Jedno miejsce w drzewie, z propozycją i bez niej: inaczej region dla czytnika ekranu powstawałby od nowa. */}
-      {context.length > 0 ? (
-        <p data-testid="context-note" className="text-muted-foreground text-sm wrap-anywhere">
-          {contextNote(context)}
-        </p>
-      ) : null}
       {missingList}
 
       {proposal ? (

@@ -11,11 +11,13 @@ export const JEV_MODEL = "typesafe/jev-1.16";
 // Po angielsku, jak w dokumentacji modelu; kawałki są po polsku (sprawdzone w próbie, karta mood-not-lost).
 // „task” stoi pierwsze: model lekko woli pierwszą opcję, więc pomyłka zostawia kawałek na liście.
 const CRITERIA = {
-  task: "Something to do, buy, arrange, attend or remember, even if it is a single noun such as an object, place or person; also a wish to rest or sleep",
-  context: "Only a feeling, mood, physical state, opinion or a statement of fact, with nothing to do",
+  task: "Something to do, buy, arrange, attend, reply to or remember, even if it is a single noun such as an object, place or person; also a fact that may call for action: something ran out, broke, is due, is missing, or someone is waiting or needs help; also a wish to rest or sleep",
+  // „boli mnie ząb” i „skończyła się karma” to stwierdzenia, ale za nimi stoi sprawa.
+  context:
+    "Only the writer's own mood, tiredness or energy, an opinion about the day, the weather, or a finished past event; nothing that could need fixing, buying, answering or arranging",
 };
 const instructions = (piece: string) =>
-  `The state is a list of fragments of a Polish brain dump. Consider only this fragment of it: "${piece}". Is the fragment something the writer may want to do, buy, arrange or remember, or is it only a feeling, physical state or background remark?`;
+  `The state is a list of fragments of a Polish brain dump. Consider only this fragment of it: "${piece}". Could the fragment point to something the writer needs to do, buy, fix, answer, arrange or remember, or is it only about how the writer feels or a background remark?`;
 
 export interface JevOptions {
   apiKey: string;
@@ -59,6 +61,8 @@ export class JevJudge implements ContextJudge {
     } catch (error) {
       throw new AIProviderError(error instanceof Error && error.name === "TimeoutError" ? "timeout" : "unavailable");
     }
-    throw new AIProviderError("unavailable", `Jev ${String(response.status)}`);
+    // eslint-disable-next-line no-console -- celowy log samego statusu do wrangler tail (np. 402: brak środków)
+    console.warn("ai.jev.failed", { status: response.status });
+    throw new AIProviderError("unavailable");
   }
 }

@@ -76,6 +76,8 @@ describe("saveDraft / loadDraft", () => {
       expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)).toEqual({ text: TEXT, proposal, leftOut, context });
       expect(loadDraft(storage, USER, AT_FOUR, DEFAULT_CLOCK)).toEqual({ text: TEXT, proposal: null });
     }
+    saveDraft(storage, USER, { text: TEXT, proposal: null, context }, MORNING, DEFAULT_CLOCK);
+    expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)).toEqual({ text: TEXT, proposal: null, context });
     const key = `${DRAFT_PREFIX}${USER}`;
     const stored = JSON.parse(storage.getItem(key) ?? "") as object;
     storage.setItem(key, JSON.stringify({ ...stored, text: `${TEXT}, spacer` }));

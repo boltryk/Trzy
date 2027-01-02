@@ -74,7 +74,7 @@ test("zdanie o nastroju jest przeczytane, a nie pominięte: bez „Dodaj” i po
   await signIn(page);
   await sortDump(page, [REPLY_LINE, "jestem dziś padnięty, umyć okna"].join("\n"));
   const note = page.getByText("Przeczytane, to nie sprawa: „jestem dziś padnięty”.");
-  await expect(note).toBeVisible();
+  await expect(note).toBeInViewport();
   await expect(panel(page).getByRole("listitem")).toHaveText([/^umyć okna/]);
   await expect(page.getByText("Nie ma tu: „umyć okna”.")).toBeVisible();
 

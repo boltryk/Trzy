@@ -14,9 +14,9 @@ export const MAX_JUDGED = 30;
 
 /**
  * Próg wysoki celowo: schowana sprawa kosztuje więcej niż nastrój na liście z „Dodaj”. W próbie po polsku
- * (context/changes/mood-not-lost/change.md) pojedyncze „śmieci” miało 0,83, a zdania o nastroju od 0,95.
+ * (context/changes/mood-not-lost/change.md) żadna sprawa nie przekroczyła 0,11.
  */
-export const CONTEXT_THRESHOLD = 0.95;
+export const CONTEXT_THRESHOLD = 0.8;
 
 /** Klucz pytania o kawałek; odpowiedź wraca pod tym samym kluczem. */
 export const pieceKey = (index: number) => `p${String(index)}`;

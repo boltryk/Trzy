@@ -225,6 +225,8 @@ describe("leftOut (S-25)", () => {
   it("cytat ze środka innego słowa to nie ten cytat", () => {
     const text = "Muszę się w końcu wyspać\nDziś iść wcześniej spać";
     expect(leftOut(text, ["spać"])).toEqual(["Muszę się w końcu wyspać"]);
+    expect(leftOut("pójść spać\nzapisać się do spa", ["spa"])).toEqual(["pójść spać"]);
+    expect(leftOut("zadzwonić do Ani\numyć okna", ["zadzwoni"])).toEqual(["umyć okna"]);
     expect(leftOut("Kupić 12 jajek\nZnaleźć gate 2", ["2"])).toEqual(["Kupić 12 jajek"]);
   });
 

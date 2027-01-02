@@ -126,6 +126,7 @@ Sięga po produkt rano przed startem dnia oraz w ciągu dnia, gdy wpadają nowe 
   > Dodane 2026-12-26 po raporcie testerki, priorytet potwierdzony przez autora 26.12. Przed S-12 drugie „Biorę to” zastępowało cały plan, a „nowe sprawy w ciągu dnia” to jeden z dwóch momentów użycia z opisu problemu.
 - FR-022: Użytkownik po „Uporządkuj” widzi fragmenty zrzutu, które nie stały się sprawą, i może je dodać sam. Priority: must-have
   > Dodane 2026-12-26 po raporcie testerki, priorytet potwierdzony przez autora 26.12. Dziś sprawa pominięta przez model albo odrzucona przez walidator znika z propozycji bez słowa. Ton neutralny: fragment może być emocją albo kontekstem, więc nie jest to błąd użytkownika ani zaległość.
+  > 2027-01-02 (S-26, decyzja autora): fragment rozpoznany jako nastrój albo tło jest pokazany zdaniem „Przeczytane, to nie sprawa: „…””, celowo bez przycisku dodania.
 
 ## Non-Functional Requirements
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTEXT_THRESHOLD, readContext } from "./context-judge";
 import { JEV_MODEL, JevJudge } from "./jev-judge";
@@ -7,11 +7,17 @@ const reply = (...values: unknown[]) => ({
   answers: Object.fromEntries(values.map((context, i) => [`p${String(i)}`, { probabilities: { context } }])),
 });
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe("readContext (S-26)", () => {
   const pieces = ["jestem dziś padnięty", "śmieci", "umyć rower"];
 
   it("za nastrój uznaje tylko to, czego model jest pewny", () => {
-    expect(readContext(reply(CONTEXT_THRESHOLD, 0.94, 0), pieces)).toEqual(["jestem dziś padnięty"]);
+    expect(readContext(reply(CONTEXT_THRESHOLD, CONTEXT_THRESHOLD - 0.01, 0), pieces)).toEqual([
+      "jestem dziś padnięty",
+    ]);
   });
 
   it.each([
@@ -31,6 +37,21 @@ describe("readContext (S-26)", () => {
 });
 
 describe("JevJudge", () => {
+  it("każdy kawałek ma własne pytanie pod własnym kluczem, a „sprawa” stoi pierwsza", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(ok);
+    await new JevJudge({ apiKey: "test-key", fetch: fetchMock }).judge(["boli mnie głowa", "umyć rower"]);
+    const body = JSON.parse(fetchMock.mock.calls[0]?.[1]?.body as string) as {
+      questions: Record<string, { instructions: string; criteria: object }>;
+    };
+    expect(Object.keys(body.questions)).toEqual(["p0", "p1"]);
+    expect(body.questions.p0.instructions).toContain("boli mnie głowa");
+    expect(body.questions.p0.instructions).not.toContain("umyć rower");
+    expect(body.questions.p1.instructions).toContain("umyć rower");
+    expect(Object.keys(body.questions.p0.criteria)).toEqual(["task", "context"]);
+    expect(timeout).toHaveBeenCalledWith(2_000);
+  });
+
   const ok = () => Promise.resolve(new Response(JSON.stringify(reply(1)), { status: 200 }));
 
   it("wysyła same kawałki, w trybie bez przechowywania danych", async () => {
@@ -49,6 +70,7 @@ describe("JevJudge", () => {
   });
 
   it("błąd serwera i sieci: unavailable, bez ponawiania i bez treści w błędzie", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const failing = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(new Response("echo: boli mnie głowa", { status: 502 }))
@@ -60,6 +82,7 @@ describe("JevJudge", () => {
       expect(String(error)).not.toContain("głowa");
     }
     expect(failing).toHaveBeenCalledTimes(2);
+    expect(warn.mock.calls).toEqual([["ai.jev.failed", { status: 502 }]]);
   });
 
   it("po przekroczeniu czasu przerywa zapytanie", async () => {

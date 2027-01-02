@@ -218,6 +218,23 @@ describe("runProposal: nastrój i tło (S-26)", () => {
     expect(result.body.context).toEqual(["Jestem dziś padnięty"]);
   });
 
+  it("kawałek sprawy z „Później” nie jest pominięty, więc nie idzie do oceny", async () => {
+    const judge = vi.spyOn(MockJudge.prototype, "judge");
+    await runProposal({ dumpText: "Umówić przegląd auta. Umyć rower" }, deps(new FakeStore()));
+    expect(judge).toHaveBeenCalledExactlyOnceWith(["Umyć rower"]);
+  });
+
+  it("czas w ai_runs to czas Claude, bez oceny", async () => {
+    let clock = NOW().getTime();
+    vi.spyOn(MockJudge.prototype, "judge").mockImplementation(() => {
+      clock += 1_500;
+      return Promise.resolve({});
+    });
+    const store = new FakeStore();
+    await runProposal({ dumpText: dump }, { ...deps(store), now: () => new Date(clock) });
+    expect(store.runs[0]?.latency_ms).toBe(0);
+  });
+
   it("nic nie pominięto, brak spraw albo brak konfiguracji: bez oceny", async () => {
     const judge = vi.spyOn(MockJudge.prototype, "judge");
     const used = { dumpText: "Odpisać Michałowi w sprawie weekendu." };
