@@ -19,7 +19,7 @@ FR-022. Odpowiedź na uwagę 5 z raportu testerki (26.12.2026): wpisane trzy spr
 
 ## Decyzje autora (2.01.2027)
 
-- „Dodaj” kieruje zawsze do „Później”; na dziś bierze sprawę „Na dziś”.
+- „Dodaj” kieruje do „Później”; na dziś bierze sprawę „Na dziś”.
 - Lista jest od razu widoczna, a nie zwinięta.
 
 ## Ustalenia
@@ -36,8 +36,20 @@ FR-022. Odpowiedź na uwagę 5 z raportu testerki (26.12.2026): wpisane trzy spr
 - Z „oddać książki i umyć rower” AI może wziąć tylko rower i nikt tego nie zauważy: po „i” nie dzielimy (S-14).
 - Kopie tej samej sprawy a `done_at` (uwaga z karty `take-from-later`): poza tą zmianą.
 
+## Przegląd Sonnetem (2.01.2027)
+
+Poprawione:
+
+- Potwierdzenie „Dodaj” chowało się za „Biorę to”. Teraz wiersz zostaje na miejscu i mówi, gdzie jest sprawa.
+- Tekst dało się zmienić w trakcie „Porządkuję…”, a wtedy serwer odrzucał dodaną sprawę bez słowa. Pole jest wtedy tylko do odczytu.
+- Sprawa, którą plan już ma do zrobienia, nie jest na liście pominiętych.
+- Region dla czytnika ekranu ma stałe miejsce w drzewie, a Tab po „Dodaj” idzie do następnego wiersza.
+- Cytat „spać” nie zajmuje już „wyspać”. Doszły testy brakujących przypadków.
+
+Zostaje do obserwacji: gdy AI zacytuje całą linię z kilkoma sprawami, a zrobi z niej jedną, reszta nie pojawi się na liście (prompt każe cytować krótko). Skrót z kropką („o godz. 12”) dzieli zdanie, więc „Jutro o godz” może wyglądać jak pominięty kawałek (podział z S-14).
+
 ## Test autora na iPhonie
 
 - [ ] Wpisz kilka spraw i zdanie o nastroju: zdanie jest na liście „Tego nie ma w propozycji”.
-- [ ] „Dodaj”: komunikat pod palcem, sprawa w „Później”, strona nie skacze.
+- [ ] „Dodaj”: dopisek „Dodane do „Później”” w tym samym wierszu, sprawa w „Później”, strona nie skacze.
 - [ ] Odśwież stronę przed „Biorę to”: lista i dodana sprawa zostają.

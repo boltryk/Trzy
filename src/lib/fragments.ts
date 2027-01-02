@@ -130,6 +130,8 @@ export function leftOut(text: string, sources: string[]): string[] {
     if (quote === "") continue;
     const places: (typeof pieces)[] = [];
     for (let at = dump.indexOf(quote); at !== -1; at = dump.indexOf(quote, at + quote.length)) {
+      // „spać” w „wyspać” to nie ten cytat.
+      if (/[\p{L}\p{N}]/u.test(dump.charAt(at - 1)) && /^[\p{L}\p{N}]/u.test(quote)) continue;
       places.push(pieces.filter((piece) => piece.start < at + quote.length && piece.end > at));
     }
     // Ten sam cytat w kilku miejscach („mleko” i „odebrać mleko”): cały kawałek przed wyrwanym słowem, a wolny przed

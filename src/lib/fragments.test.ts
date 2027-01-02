@@ -216,6 +216,18 @@ describe("leftOut (S-25)", () => {
     expect(leftOut("zadzwonić do Ani, napisać do Ani", ["do Ani", "do Ani"])).toEqual([]);
   });
 
+  it("cytat stykający się z sąsiadem go nie zajmuje, a interpunkcja cytatu nie zmienia wyboru miejsca", () => {
+    expect(leftOut("mleko,karma", ["mleko,"])).toEqual(["karma"]);
+    expect(leftOut("mleko, karma", [", karma"])).toEqual(["mleko"]);
+    expect(leftOut("odebrać mleko. mleko.", ["mleko."])).toEqual(["odebrać mleko"]);
+  });
+
+  it("cytat ze środka innego słowa to nie ten cytat", () => {
+    const text = "Muszę się w końcu wyspać\nDziś iść wcześniej spać";
+    expect(leftOut(text, ["spać"])).toEqual(["Muszę się w końcu wyspać"]);
+    expect(leftOut("Kupić 12 jajek\nZnaleźć gate 2", ["2"])).toEqual(["Kupić 12 jajek"]);
+  });
+
   it("cytat spoza tekstu (sprawa odrzucona) niczego nie zajmuje", () => {
     expect(leftOut("Kupić karmę", ["Kupić masło", ""])).toEqual(["Kupić karmę"]);
   });
