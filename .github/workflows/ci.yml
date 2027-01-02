@@ -6,6 +6,13 @@ on:
   pull_request:
     branches: [main]
 
+# Na main jeden przebieg naraz, od testów do wdrożenia, w kolejności scalania. Samo ustawianie w kolejkę joba deploy
+# nie wystarcza: liczy się tam chwila, w której skończyły się testy, więc 2.01.2027 starszy PR wdrożył się po nowszym.
+# Gdy czeka kilka przebiegów, zostaje najnowszy (ma też kod starszych). PR-y nie czekają na siebie.
+concurrency:
+  group: ci-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   ci:
     runs-on: ubuntu-latest
