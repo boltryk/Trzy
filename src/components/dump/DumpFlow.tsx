@@ -26,7 +26,15 @@ import {
 import { CONSENT_REQUIRED_MESSAGE, CONSENT_VERSION } from "@/lib/consent-text";
 import { dayKey, type DayClock } from "@/lib/day";
 import { useDesktop } from "@/lib/desktop";
-import { CROWDED_NOTE, dumpView, laterNote, leftOutNote, makesRoomNote, waitingNote } from "@/lib/dump-view";
+import {
+  contextNote,
+  CROWDED_NOTE,
+  dumpView,
+  laterNote,
+  leftOutNote,
+  makesRoomNote,
+  waitingNote,
+} from "@/lib/dump-view";
 import { clearDraft, createDirtyFlag, type DraftStorage, loadDraft, saveDraft, SIGNOUT_EVENT } from "@/lib/draft";
 import { isManualItem, leftOut, manualItem, manualOptions, MAX_FRAGMENTS, type ManualOption } from "@/lib/fragments";
 import {
@@ -268,6 +276,8 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
   const [options, setOptions] = useState<ManualOption[] | null>(null);
   // Kawałki tekstu, których nie użyła żadna sprawa (S-25), i ten dodany przed chwilą.
   const [missing, setMissing] = useState<string[]>([]);
+  // Kawałki, które są nastrojem albo tłem (S-26): zdanie z cytatem zamiast miejsca na liście.
+  const [context, setContext] = useState<string[]>([]);
   const [added, setAdded] = useState<string | null>(null);
   const addedRow = useRef<HTMLLIElement>(null);
   const focusMissing = useRef(false);
@@ -287,8 +297,8 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
   const draftDone = useRef(false);
   const signedOut = useRef(false);
   const dirty = useRef(createDirtyFlag());
-  const latest = useRef({ text, proposal, leftOut: missing });
-  latest.current = { text, proposal, leftOut: missing };
+  const latest = useRef({ text, proposal, leftOut: missing, context });
+  latest.current = { text, proposal, leftOut: missing, context };
 
   // Odczyt szkicu tylko po zamontowaniu: serwer renderuje puste pole, więc odczyt w render rozjechałby hydrację.
   // Celowy setState w efekcie: to jednorazowa synchronizacja z zewnętrznym magazynem po hydracji.
@@ -302,6 +312,7 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
       setProposal(joined && hasNew(joined) ? joined : null);
       setLaterOpen(joined !== null && waitingForPlace(joined).length > 0);
       setMissing(draft.leftOut ?? []);
+      setContext(draft.context ?? []);
       setRestored(true);
     }
     setDraftLoaded(true);
@@ -320,7 +331,7 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
     };
     // persistDraft czyta aktualny stan z `latest`, więc wystarczą tu zmiany tekstu i wyniku.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, proposal, missing, draftLoaded]);
+  }, [text, proposal, missing, context, draftLoaded]);
 
   // System telefonu może zamknąć kartę bez ostrzeżenia: zapis bez czekania na opóźnienie.
   useEffect(() => {
@@ -408,6 +419,7 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
 
   function clearMissing() {
     setMissing([]);
+    setContext([]);
     setAdded(null);
   }
 
@@ -470,12 +482,14 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
       return;
     }
     // Liczone z odpowiedzi, a nie z tego, co widać: sprawa, którą plan już ma, znika z propozycji, ale nie zginęła.
-    setMissing(
-      leftOut(
-        text,
-        [...next.today, ...next.later].map((item) => item.source_text),
-      ),
+    const unused = leftOut(
+      text,
+      [...next.today, ...next.later].map((item) => item.source_text),
     );
+    const judged = Array.isArray(data.context) ? (data.context as unknown[]) : [];
+    const mood = unused.filter((piece) => judged.includes(piece));
+    setMissing(unused.filter((piece) => !mood.includes(piece)));
+    setContext(mood);
     setEditing(false);
     focusResult.current = true;
     showWithPlan(next);
@@ -954,6 +968,11 @@ export default function DumpFlow({ hasConsent, userId, clock, plan: planOnLoad, 
       ) : null}
 
       {/* Jedno miejsce w drzewie, z propozycją i bez niej: inaczej region dla czytnika ekranu powstawałby od nowa. */}
+      {context.length > 0 ? (
+        <p data-testid="context-note" className="text-muted-foreground text-sm wrap-anywhere">
+          {contextNote(context)}
+        </p>
+      ) : null}
       {missingList}
 
       {proposal ? (

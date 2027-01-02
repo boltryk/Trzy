@@ -66,6 +66,12 @@ export function leftOutNote(pieces: string[]): string {
   return pieces.length > 2 ? "Nie wszystko z Twojego tekstu tu jest." : `Nie ma tu: ${quoted(pieces)}.`;
 }
 
+/** Zdanie o kawałkach, które są nastrojem albo tłem (S-26): cytat w całości, żeby było widać ewentualną pomyłkę. */
+export const contextNote = (pieces: string[]) =>
+  pieces.length === 0
+    ? ""
+    : `Przeczytane, to nie ${pieces.length > 1 ? "sprawy" : "sprawa"}: ${pieces.map((piece) => `„${piece}”`).join(", ")}.`;
+
 export function dumpView(state: DumpViewState): DumpView {
   // Karta zgody: jej przycisk jest jedyną główną akcją, drugi „Uporządkuj” pod nią znika (uwaga 1).
   if (state.askConsent) return { primary: "consent", sortButton: "hidden", textCollapsed: false };

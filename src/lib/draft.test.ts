@@ -70,9 +70,10 @@ describe("saveDraft / loadDraft", () => {
   it("pamięta pominięte kawałki, także bez propozycji, ale tylko dla tego samego tekstu i dnia (S-25)", () => {
     const storage = new MemoryStorage();
     const leftOut = ["oddać książkę"];
+    const context = ["oddać"];
     for (const proposal of [PROPOSAL, null]) {
-      saveDraft(storage, USER, { text: TEXT, proposal, leftOut }, MORNING, DEFAULT_CLOCK);
-      expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)).toEqual({ text: TEXT, proposal, leftOut });
+      saveDraft(storage, USER, { text: TEXT, proposal, leftOut, context }, MORNING, DEFAULT_CLOCK);
+      expect(loadDraft(storage, USER, MORNING, DEFAULT_CLOCK)).toEqual({ text: TEXT, proposal, leftOut, context });
       expect(loadDraft(storage, USER, AT_FOUR, DEFAULT_CLOCK)).toEqual({ text: TEXT, proposal: null });
     }
     const key = `${DRAFT_PREFIX}${USER}`;
